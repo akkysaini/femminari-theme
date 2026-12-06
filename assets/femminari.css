@@ -1010,13 +1010,13 @@ h2 {
   letter-spacing: .12em;
 }
 
-.add:hover,
+.add:hover:not(:disabled),
 .add.fill {
   background: var(--ink);
   color: #fff;
 }
 
-.add.fill:hover {
+.add.fill:hover:not(:disabled) {
   background: var(--or);
   border-color: var(--or);
   color: var(--ink);

@@ -152,7 +152,9 @@
               <span>${formatINR(p.price)}</span>
               ${cmp ? `<del>${formatINR(cmp)}</del><span class="card-off">${pct}% OFF</span>` : ''}
             </div>
-            <button class="add" type="button" data-fn-qsz data-handle="${p.handle}">Choose size</button>
+            ${p.available
+              ? `<button class="add" type="button" data-fn-qsz data-handle="${p.handle}">Choose size</button>`
+              : `<button class="add" type="button" disabled>Out of stock</button>`}
             <script type="application/json" data-fn-card-json>${cardData}</script>
           </article>`;
       })
@@ -293,11 +295,38 @@
     });
     const data = await res.json();
     if (!res.ok) {
-      toast(data.description || data.message || 'Could not add to bag');
+      const msg = data.description || data.message || 'Could not add to bag';
+      toast(msg);
+      if (/sold out|out of stock|unavailable|no longer available/i.test(msg)) {
+        markPdpVariantOutOfStock(variantId);
+      }
       return false;
     }
     await refreshCartDrawer(true);
     return true;
+  }
+
+  function markPdpVariantOutOfStock(variantId) {
+    const pdp = $('[data-fn-pdp]');
+    if (!pdp) return;
+    const activeBtn = $(`[data-fn-size-btn][data-variant-id="${variantId}"]`, pdp);
+    if (activeBtn) {
+      activeBtn.dataset.available = 'false';
+      activeBtn.disabled = true;
+    }
+    $$('[data-fn-pdp-add]', pdp).forEach(btn => {
+      btn.disabled = true;
+      btn.textContent = 'Out of stock';
+    });
+    const buyBtn = $('[data-fn-buy-now]', pdp);
+    if (buyBtn) buyBtn.disabled = true;
+    const stat = $('.pd-stat', pdp);
+    if (stat) {
+      const p = document.createElement('p');
+      p.className = 'warn';
+      p.textContent = 'Out of stock';
+      stat.replaceWith(p);
+    }
   }
 
   async function changeCartLine(line, quantity) {
@@ -609,9 +638,9 @@
         addBtns.forEach(btn => {
           btn.disabled = !avail;
           if (btn.dataset.fnPdpAdd === 'main') {
-            btn.textContent = avail ? `Add to bag — ${priceFmt}` : 'Sold out';
+            btn.textContent = avail ? `Add to bag — ${priceFmt}` : 'Out of stock';
           } else {
-            btn.textContent = avail ? 'Add to bag' : 'Sold out';
+            btn.textContent = avail ? 'Add to bag' : 'Out of stock';
           }
         });
         if (buyBtn) buyBtn.disabled = !avail;

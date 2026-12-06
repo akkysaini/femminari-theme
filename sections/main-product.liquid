@@ -119,12 +119,14 @@
           <div class="pd-story">{{ product.description }}</div>
         {%- endif -%}
 
-        {%- if is_ltd -%}
+        {%- if product.available == false -%}
+          <p class="warn">{{ 'femminari.product.out_of_stock' | t }}</p>
+        {%- elsif is_ltd -%}
           <p class="warn">{{ 'femminari.product.limited_note' | t }}</p>
         {%- elsif current_variant.available -%}
           <div class="pd-stat"><i></i><span>{{ 'femminari.product.in_stock' | t }}</span></div>
         {%- else -%}
-          <p class="warn">Currently sold out in this size.</p>
+          <p class="warn">Out of stock in this size.</p>
         {%- endif -%}
 
         <div class="szh">
@@ -165,7 +167,7 @@
               {%- if current_variant.available -%}
                 {{ 'femminari.product.add_to_bag' | t }} — {{ current_variant.price | money_without_trailing_zeros }}
               {%- else -%}
-                {{ 'products.product.sold_out' | t }}
+                {{ 'femminari.product.out_of_stock' | t }}
               {%- endif -%}
             </button>
 
@@ -336,7 +338,7 @@
       data-fn-pdp-add="sticky"
       {% unless current_variant.available %}disabled{% endunless %}
     >
-      {%- if current_variant.available -%}Add to bag{%- else -%}Sold out{%- endif -%}
+      {%- if current_variant.available -%}Add to bag{%- else -%}{{ 'femminari.product.out_of_stock' | t }}{%- endif -%}
     </button>
   </div>
 </div>
