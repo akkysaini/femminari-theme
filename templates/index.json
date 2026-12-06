@@ -1,285 +1,256 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */{
+{
   "sections": {
-    "hero_jVaWmY": {
-      "type": "hero",
+    "hero_slider": {
+      "type": "hero-card-slider",
       "blocks": {
-        "text_YLPk4p": {
-          "type": "text",
-          "name": "t:names.heading",
+        "slide_1": {
+          "type": "slide",
           "settings": {
-            "text": "<p>Browse our latest products</p>",
-            "text_color": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "max_width": "normal",
-            "alignment": "left",
-            "type_preset": "h2",
-            "font": "var(--font-body--family)",
-            "font_size": "1rem",
-            "line_height": "normal",
-            "letter_spacing": "normal",
-            "case": "none",
-            "wrap": "pretty",
-            "background": false,
-            "background_color": "#00000026",
-            "corner_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
+            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-first-banner.png?v=1795819847",
+            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-first-banner.png?v=1795819847",
+            "link": "/collections/all",
+            "alt": "FemmiNari — Heritage Jewellery for the Modern Woman"
+          }
         },
-        "button_H9gpTf": {
-          "type": "button",
-          "name": "t:names.button",
+        "slide_2": {
+          "type": "slide",
           "settings": {
-            "label": "Shop all",
-            "link": "shopify://collections/all",
-            "open_in_new_tab": false,
-            "style_class": "button-custom",
-            "custom_button_background": "rgba(0,0,0,0)",
-            "custom_button_text": "{{ settings.color_palette.background }}",
-            "custom_button_border": "{{ settings.color_palette.background }}",
-            "width": "fit-content",
-            "custom_width": 100,
-            "width_mobile": "fit-content",
-            "custom_width_mobile": 100
-          },
-          "blocks": {}
+            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-second-banner.png?v=1795819847",
+            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-second-banner.png?v=1795819847",
+            "link": "/collections/bridal-wedding",
+            "alt": "FemmiNari — Timeless Artisan Elegance"
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-third-banner.png?v=1795819846",
+            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-third-banner.png?v=1795819847",
+            "link": "/collections/limited-edition",
+            "alt": "FemmiNari — Timeless Artistry in Every Bangle"
+          }
         }
       },
-      "block_order": [
-        "text_YLPk4p",
-        "button_H9gpTf"
-      ],
-      "name": "t:names.hero",
+      "block_order": ["slide_1", "slide_2", "slide_3"]
+    },
+    "story_trust": {
+      "type": "story-trust",
+      "blocks": {
+        "t1": { "type": "trust_item", "settings": { "icon": "star", "title": "Handcrafted in India", "subtitle": "Artisan-made small batches" } },
+        "t2": { "type": "trust_item", "settings": { "icon": "gem", "title": "1-of-1 Limited Editions", "subtitle": "Made once, never recreated" } },
+        "t3": { "type": "trust_item", "settings": { "icon": "gift", "title": "Gift-Ready Unboxing", "subtitle": "Silk ribbon & wax-sealed box" } },
+        "t4": { "type": "trust_item", "settings": { "icon": "shield", "title": "Insured Pan-India Delivery", "subtitle": "Safe packaging & easy sizing" } }
+      },
+      "block_order": ["t1", "t2", "t3", "t4"],
       "settings": {
-        "media_type_1": "image",
-        "media_type_2": "image",
-        "stack_media_on_mobile": false,
-        "custom_mobile_media": false,
-        "media_type_1_mobile": "image",
-        "media_type_2_mobile": "image",
-        "open_in_new_tab": false,
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "space-between",
-        "vertical_alignment": "flex-end",
-        "align_baseline": true,
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 24,
-        "section_width": "page-width",
-        "section_height": "medium",
-        "section_height_custom": 50,
-        "background_color": "rgba(0,0,0,0)",
-        "toggle_overlay": true,
-        "overlay_color": "#12121266",
-        "overlay_style": "solid",
-        "gradient_direction": "to bottom",
-        "blurred_reflection": false,
-        "reflection_opacity": 75,
-        "padding-block-start": 100,
-        "padding-block-end": 72
+        "band_surface": "white",
+        "eyebrow": "The FemmiNari story",
+        "lead_before": "FemmiNari is more than a name. It is a declaration of ",
+        "lead_highlight": "feminine grace",
+        "lead_after": " and the living legacy of Indian artisanal mastery.",
+        "button_label": "Read our story",
+        "button_link": "/pages/about"
       }
     },
-    "product_list_fa6P9H": {
-      "type": "product-list",
+    "collection_list": {
+      "type": "collection-list",
       "blocks": {
-        "static-header": {
-          "type": "_product-list-content",
-          "name": "t:names.header",
-          "static": true,
+        "c1": { "type": "collection_tile", "settings": { "collection": "everyday-stacks", "custom_title": "Everyday Stacks", "subtitle": "Stack them, mix them, make them yours." } },
+        "c2": { "type": "collection_tile", "settings": { "collection": "statement-kadas", "custom_title": "Statement Kadas", "subtitle": "The finishing touch that completes the look." } },
+        "c3": { "type": "collection_tile", "settings": { "collection": "bridal-wedding", "custom_title": "Bridal & Wedding", "subtitle": "For brides, bridesmaids and wedding guests." } },
+        "c4": { "type": "collection_tile", "settings": { "collection": "gifting", "custom_title": "Gifting", "subtitle": "Wrapped with care, remembered for years." } },
+        "c5": { "type": "collection_tile", "settings": { "collection": "limited-edition", "custom_title": "Limited Edition", "subtitle": "One pair. One design." } }
+      },
+      "block_order": ["c1", "c2", "c3", "c4", "c5"],
+      "settings": {
+        "band_surface": "ivory",
+        "heading_before": "Shop by ",
+        "heading_highlight": "collection",
+        "view_all_label": "View all bangles",
+        "view_all_link": "/collections/all"
+      }
+    },
+    "pieces_we_love": {
+      "type": "product-slider",
+      "settings": {
+        "band_surface": "white",
+        "collection": "all",
+        "products_limit": 8,
+        "heading_before": "Pieces we ",
+        "heading_highlight": "love",
+        "subtitle": "Handcrafted icons and most-adored stacks from our atelier.",
+        "view_all_label": "View all",
+        "view_all_link": "/collections/all"
+      }
+    },
+    "made_by_hand": {
+      "type": "split-editorial",
+      "settings": {
+        "band_surface": "warm",
+        "image_position": "left",
+        "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Artisan_Painting_an_Enamel_Bangle.png?v=1795823707",
+        "image_alt": "Artisan painting an enamel bangle",
+        "image_height": 560,
+        "eyebrow": "Made by hand",
+        "heading_before": "Every bangle carries a story of ",
+        "heading_highlight": "rebirth",
+        "heading_after": ".",
+        "body_1": "Where ancient Indian craft traditions meet the language of contemporary luxury. Raw metal, enamel and hand-set stones, shaped by artisans into wearable art.",
+        "body_2": "This is not merely jewellery. It is heritage, reimagined.",
+        "button_label": "Discover the craft",
+        "button_link": "/pages/about",
+        "button_style": "dark"
+      }
+    },
+    "everyday_stacks_slider": {
+      "type": "product-slider",
+      "settings": {
+        "band_surface": "ivory",
+        "collection": "everyday-stacks",
+        "products_limit": 8,
+        "heading_before": "Everyday ",
+        "heading_highlight": "stacks & kadas",
+        "subtitle": "Effortless wrist-stacking from morning coffee to festive evenings.",
+        "view_all_label": "View all",
+        "view_all_link": "/collections/everyday-stacks"
+      }
+    },
+    "limited_edition_banner": {
+      "type": "limited-edition",
+      "settings": {
+        "band_surface": "white",
+        "eyebrow": "Limited edition",
+        "heading": "One pair. One design. Entirely yours.",
+        "body": "Our limited-edition creations are made just once, never to be recreated, so that particular FemmiNari stack is yours alone.",
+        "button_label": "Shop limited edition",
+        "button_link": "/collections/limited-edition",
+        "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png?v=1795821469",
+        "image_alt": "Limited edition Kundan bangles on burgundy velvet"
+      }
+    },
+    "bridal_slider": {
+      "type": "product-slider",
+      "settings": {
+        "band_surface": "warm",
+        "collection": "bridal-wedding",
+        "products_limit": 8,
+        "heading_before": "Bridal, gifting & ",
+        "heading_highlight": "1-of-1",
+        "heading_after": " exclusives",
+        "subtitle": "Heirloom wedding sets, wax-sealed gift boxes and singular creations.",
+        "view_all_label": "View all",
+        "view_all_link": "/collections/bridal-wedding"
+      }
+    },
+    "unboxing_ritual": {
+      "type": "unboxing-ritual",
+      "blocks": {
+        "u1": {
+          "type": "step",
           "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-end",
-            "align_baseline": true,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_list_text_YFtzcL": {
-              "type": "_product-list-text",
-              "name": "t:names.collection_title",
-              "settings": {
-                "text": "<h3>{{ closest.collection.title }}</h3>",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_list_button_MWeP9V": {
-              "type": "_product-list-button",
-              "name": "t:names.product_list_button",
-              "settings": {
-                "label": "View all",
-                "open_in_new_tab": false,
-                "style_class": "link",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
-          ]
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261",
+            "title": "Wrapped with care",
+            "description": "Textured paper and silk ribbon in warm orange."
+          }
         },
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
+        "u2": {
+          "type": "step",
           "settings": {
-            "product_card_gap": 4,
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_677WP3": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "adapt",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_title_YXxMTj": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_JQzVV4": {
-              "type": "price",
-              "name": "t:names.product_price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
-          ]
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-champagne-hearts-lifestyle.png?v=1796576261",
+            "title": "A note, just for them",
+            "description": "Personalised notes and fabric pouches."
+          }
+        },
+        "u3": {
+          "type": "step",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Ornate_Gold_Femminari_Monogram.png?v=1795823625",
+            "title": "Sealed with heritage",
+            "description": "Metallic embossed boxes and wax seals."
+          }
         }
       },
-      "name": "t:names.product_list",
+      "block_order": ["u1", "u2", "u3"],
       "settings": {
-        "collection": "all",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
-        "section_width": "page-width",
-        "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "background_color": "{{ settings.color_palette.background }}",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "band_surface": "ivory",
+        "eyebrow": "Gifting",
+        "heading_before": "The ",
+        "heading_highlight": "unboxing",
+        "heading_after": " ritual",
+        "button_label": "Shop gifting",
+        "button_link": "/collections/gifting"
+      }
+    },
+    "founder_story": {
+      "type": "split-editorial",
+      "settings": {
+        "band_surface": "white",
+        "image_position": "left",
+        "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Bangle_Artisan_in_a_Warm_Studio.png?v=1795821696",
+        "image_alt": "Nandini — Founder of FemmiNari",
+        "image_height": 480,
+        "eyebrow": "From the founder",
+        "heading_before": "The girl ",
+        "heading_highlight": "behind",
+        "heading_after": " the bangles.",
+        "body_1": "Hi, I’m Nandini, founder of FemmiNari, a girl with a soft spot for pretty bangles, big dreams and the belief that getting dressed should always be a little fun.",
+        "body_2": "",
+        "button_label": "Read more",
+        "button_link": "/pages/about",
+        "button_style": "outline"
+      }
+    },
+    "reviews_marquee": {
+      "type": "reviews-marquee",
+      "blocks": {
+        "r1": { "type": "review", "settings": { "quote": "I wore the Champagne Hearts stack for my sister’s sangeet and didn’t take it off all night. The Kundan work looks heirloom-grade yet feels super light on the wrist.", "author": "Meera Kapoor", "city": "New Delhi", "initials": "MK", "product_name": "Champagne Hearts" } },
+        "r2": { "type": "review", "settings": { "quote": "Gifted Ivory Blooms to my best friend on her birthday—the wax seal, silk ribbon, and handwritten note made her tear up before she even opened the box.", "author": "Ananya Iyer", "city": "Bengaluru", "initials": "AI", "product_name": "Ivory Blooms" } },
+        "r3": { "type": "review", "settings": { "quote": "Finally a bangle brand that understands contemporary styling! I wear Blush Drops with my watch for office days and it elevates every kurta and blazer.", "author": "Rhea Malhotra", "city": "Mumbai", "initials": "RM", "product_name": "Blush Drops" } },
+        "r4": { "type": "review", "settings": { "quote": "Knowing my Limited Edition Ivory Dome stack will never be recreated makes it my most treasured piece. The tassel and pearl setting are truly museum-worthy.", "author": "Kavya Nair", "city": "Kochi", "initials": "KN", "product_name": "Ivory Dome" } },
+        "r5": { "type": "review", "settings": { "quote": "Ordered Golden Bells stacks for all five bridesmaids. Sizing was spot-on with the 2.4/2.6 chart and every box arrived safely packed.", "author": "Sana Mirza", "city": "Hyderabad", "initials": "SM", "product_name": "Golden Bells" } },
+        "r6": { "type": "review", "settings": { "quote": "Golden Glow has this warm artisanal glow you just don’t find in regular stores. Got compliments at three consecutive Diwali dinners.", "author": "Divya Joshi", "city": "Jaipur", "initials": "DJ", "product_name": "Golden Glow" } }
+      },
+      "block_order": ["r1", "r2", "r3", "r4", "r5", "r6"],
+      "settings": {
+        "band_surface": "warm",
+        "anchor_id": "reviews",
+        "heading_before": "Words from our ",
+        "heading_highlight": "community",
+        "badge_text": "4.9 / 5 from bangle collectors across India"
+      }
+    },
+    "follow_gallery": {
+      "type": "follow-gallery",
+      "blocks": {
+        "f1": { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-blush-drops-wrist-detail.png?v=1796576261", "alt": "Blush Drops wrist detail" } },
+        "f2": { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-champagne-hearts-wrist-detail.png?v=1796576261", "alt": "Champagne Hearts wrist detail" } },
+        "f3": { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-crystal-drops-wrist-detail.png?v=1796576261", "alt": "Crystal Drops wrist detail" } },
+        "f4": { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-golden-bells-wrist-detail.png?v=1796576261", "alt": "Golden Bells wrist detail" } },
+        "f5": { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-golden-glow-wrist-detail.png?v=1796576261", "alt": "Golden Glow wrist detail" } },
+        "f6": { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-ivory-lace-product-detail.png?v=1796576261", "alt": "Ivory Lace detail" } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4", "f5", "f6"],
+      "settings": {
+        "band_surface": "ivory",
+        "heading_before": "Follow ",
+        "heading_highlight": "along",
+        "handle_label": "@femminari.official",
+        "handle_link": "/pages/contact"
       }
     }
   },
   "order": [
-    "hero_jVaWmY",
-    "product_list_fa6P9H"
+    "hero_slider",
+    "story_trust",
+    "collection_list",
+    "pieces_we_love",
+    "made_by_hand",
+    "everyday_stacks_slider",
+    "limited_edition_banner",
+    "bridal_slider",
+    "unboxing_ritual",
+    "founder_story",
+    "reviews_marquee",
+    "follow_gallery"
   ]
 }

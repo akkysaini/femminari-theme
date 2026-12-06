@@ -1,0 +1,237 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+
+  assign vp_id = 'rv-vp-' | append: section.id
+-%}
+
+<div class="{{ band_class }}">
+  <section class="w sec" id="{{ section.settings.anchor_id | default: 'reviews' }}">
+    <div class="sh sh-pro">
+      <div>
+        <h2>
+          {{ section.settings.heading_before | escape }}
+          {%- if section.settings.heading_highlight != blank -%}
+            <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
+          {%- endif -%}
+        </h2>
+        {%- if section.settings.badge_text != blank -%}
+          <div class="rv-badge">
+            <i>★★★★★</i>
+            <span>{{ section.settings.badge_text | escape }}</span>
+          </div>
+        {%- endif -%}
+      </div>
+      <div class="sh-act">
+        <button
+          class="ps-nav"
+          type="button"
+          data-fn-scroll-target="{{ vp_id }}"
+          data-fn-scroll-dir="prev"
+          aria-label="Previous reviews"
+        >
+          {% render 'icon', name: 'chevron-left', size: 20 %}
+        </button>
+        <button
+          class="ps-nav"
+          type="button"
+          data-fn-scroll-target="{{ vp_id }}"
+          data-fn-scroll-dir="next"
+          aria-label="Next reviews"
+        >
+          {% render 'icon', name: 'chevron-right', size: 20 %}
+        </button>
+      </div>
+    </div>
+
+    <div class="rv-vp" id="{{ vp_id }}" data-fn-rv-vp>
+      <div class="rv-trk">
+        {%- for block in section.blocks -%}
+          <article class="rv" {{ block.shopify_attributes }}>
+            <div>
+              <div class="rv-top">
+                <div class="st" aria-label="5 out of 5 stars">★★★★★</div>
+                <span class="rv-ver">Verified Buyer</span>
+              </div>
+              <p class="rv-q">“{{ block.settings.quote | escape }}”</p>
+            </div>
+            <div class="rv-ft">
+              <div class="rv-av" aria-hidden="true">{{ block.settings.initials | escape }}</div>
+              <div>
+                <b>{{ block.settings.author | escape }} · {{ block.settings.city | escape }}</b>
+                <span class="rv-meta">Purchased: {{ block.settings.product_name | escape }}</span>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+
+        {%- for block in section.blocks -%}
+          <article class="rv" aria-hidden="true">
+            <div>
+              <div class="rv-top">
+                <div class="st">★★★★★</div>
+                <span class="rv-ver">Verified Buyer</span>
+              </div>
+              <p class="rv-q">“{{ block.settings.quote | escape }}”</p>
+            </div>
+            <div class="rv-ft">
+              <div class="rv-av">{{ block.settings.initials | escape }}</div>
+              <div>
+                <b>{{ block.settings.author | escape }} · {{ block.settings.city | escape }}</b>
+                <span class="rv-meta">Purchased: {{ block.settings.product_name | escape }}</span>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Reviews Marquee",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "warm"
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Section anchor ID",
+      "default": "reviews"
+    },
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading (before highlight)",
+      "default": "Words from our "
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted word",
+      "default": "community"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Rating badge text",
+      "default": "4.9 / 5 from bangle collectors across India"
+    }
+  ],
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Customer name"
+        },
+        {
+          "type": "text",
+          "id": "city",
+          "label": "City"
+        },
+        {
+          "type": "text",
+          "id": "initials",
+          "label": "Avatar initials"
+        },
+        {
+          "type": "text",
+          "id": "product_name",
+          "label": "Purchased piece"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Reviews Marquee",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "quote": "I wore the Champagne Hearts stack for my sister’s sangeet and didn’t take it off all night. The Kundan work looks heirloom-grade yet feels super light on the wrist.",
+            "author": "Meera Kapoor",
+            "city": "New Delhi",
+            "initials": "MK",
+            "product_name": "Champagne Hearts"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Gifted Ivory Blooms to my best friend on her birthday—the wax seal, silk ribbon, and handwritten note made her tear up before she even opened the box.",
+            "author": "Ananya Iyer",
+            "city": "Bengaluru",
+            "initials": "AI",
+            "product_name": "Ivory Blooms"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Finally a bangle brand that understands contemporary styling! I wear Blush Drops with my watch for office days and it elevates every kurta and blazer.",
+            "author": "Rhea Malhotra",
+            "city": "Mumbai",
+            "initials": "RM",
+            "product_name": "Blush Drops"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Knowing my Limited Edition Ivory Dome stack will never be recreated makes it my most treasured piece. The tassel and pearl setting are truly museum-worthy.",
+            "author": "Kavya Nair",
+            "city": "Kochi",
+            "initials": "KN",
+            "product_name": "Ivory Dome"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Ordered Golden Bells stacks for all five bridesmaids. Sizing was spot-on with the 2.4/2.6 chart and every box arrived safely packed.",
+            "author": "Sana Mirza",
+            "city": "Hyderabad",
+            "initials": "SM",
+            "product_name": "Golden Bells"
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "quote": "Golden Glow has this warm artisanal glow you just don’t find in regular stores. Got compliments at three consecutive Diwali dinners.",
+            "author": "Divya Joshi",
+            "city": "Jaipur",
+            "initials": "DJ",
+            "product_name": "Golden Glow"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

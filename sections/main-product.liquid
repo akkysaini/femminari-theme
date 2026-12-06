@@ -1,0 +1,356 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign primary_col = product.collections.first
+  assign badge_label = product.metafields.femminari.badge.value | default: ''
+  assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
+  assign rating_val = product.metafields.femminari.rating.value | default: '4.9'
+  assign story_copy = product.metafields.femminari.story.value
+  assign details_copy = product.metafields.femminari.details.value
+  assign material_copy = product.metafields.femminari.material.value
+  assign care_copy = product.metafields.femminari.care.value
+
+  assign is_ltd = false
+  if badge_tone == 'ltd' or product.tags contains 'limited-edition'
+    assign is_ltd = true
+  endif
+
+  assign discount_pct = 0
+  if current_variant.compare_at_price > current_variant.price
+    assign diff = current_variant.compare_at_price | minus: current_variant.price
+    assign discount_pct = diff | times: 100 | divided_by: current_variant.compare_at_price
+  endif
+
+  assign current_size = current_variant.option1 | default: '2.4'
+  assign size_mm = '2½ in / 64 mm'
+  case current_size
+    when '2.2'
+      assign size_mm = '2¼ in / 57 mm'
+    when '2.4'
+      assign size_mm = '2½ in / 64 mm'
+    when '2.6'
+      assign size_mm = '2¾ in / 70 mm'
+    when '2.8'
+      assign size_mm = '3 in / 76 mm'
+    when '2.10'
+      assign size_mm = '3¼ in / 83 mm'
+  endcase
+-%}
+
+<div data-fn-pdp>
+  <section class="w sec" style="padding-top:36px">
+    <p class="bc">
+      <a href="{{ routes.root_url }}">Home</a> /
+      <a href="{{ routes.all_products_collection_url }}">Shop</a>
+      {%- if primary_col != blank -%}
+        / <a href="{{ primary_col.url }}">{{ primary_col.title | escape }}</a>
+      {%- endif -%}
+    </p>
+
+    <div class="pd">
+      <div class="pd-gal">
+        <div class="ph r34">
+          {%- if product.featured_image != blank -%}
+            <img
+              id="mi"
+              src="{{ product.featured_image | image_url: width: 1080 }}"
+              alt="{{ product.title | escape }}"
+              width="{{ product.featured_image.width | default: 1086 }}"
+              height="{{ product.featured_image.height | default: 1448 }}"
+              loading="eager"
+              fetchpriority="high"
+            >
+          {%- endif -%}
+          {%- if is_ltd -%}
+            <i class="tag tag-ltd">LIMITED · 1 OF 1</i>
+          {%- elsif badge_label != blank -%}
+            <i class="tag{% if badge_tone != blank %} tag-{{ badge_tone }}{% endif %}">{{ badge_label | escape }}</i>
+          {%- endif -%}
+        </div>
+
+        {%- if product.images.size > 1 -%}
+          <div class="th">
+            {%- for img in product.images limit: 4 -%}
+              <div
+                class="ph r11{% if forloop.first %} on{% endif %}"
+                data-fn-thumb
+                data-src="{{ img | image_url: width: 1080 }}"
+              >
+                <img
+                  src="{{ img | image_url: width: 320 }}"
+                  alt="{{ product.title | escape }} view {{ forloop.index }}"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div>
+        <div class="pd-meta">
+          <span class="pd-cat">{{ primary_col.title | default: product.type | default: 'FemmiNari' | escape }}</span>
+          <a
+            class="pd-rat"
+            href="#pdp-reviews"
+            onclick="event.preventDefault();document.getElementById('pdp-reviews')?.scrollIntoView({behavior:'smooth'})"
+          >
+            <i>★★★★★</i>
+            <span>{{ rating_val | escape }} (48 reviews)</span>
+          </a>
+        </div>
+
+        <h1 class="pd-title">{{ product.title | escape }}</h1>
+
+        <div class="pr-wrap">
+          <p class="pr">{{ current_variant.price | money_without_trailing_zeros }}</p>
+          {%- if current_variant.compare_at_price > current_variant.price -%}
+            <del>{{ current_variant.compare_at_price | money_without_trailing_zeros }}</del>
+            <span class="card-off">{{ discount_pct }}% OFF</span>
+          {%- endif -%}
+          <span class="pr-tax">{{ 'femminari.product.tax_note' | t }}</span>
+        </div>
+
+        {%- if story_copy != blank -%}
+          <p class="pd-story">{{ story_copy | escape }}</p>
+        {%- elsif product.description != blank -%}
+          <div class="pd-story">{{ product.description }}</div>
+        {%- endif -%}
+
+        {%- if is_ltd -%}
+          <p class="warn">{{ 'femminari.product.limited_note' | t }}</p>
+        {%- elsif current_variant.available -%}
+          <div class="pd-stat"><i></i><span>{{ 'femminari.product.in_stock' | t }}</span></div>
+        {%- else -%}
+          <p class="warn">Currently sold out in this size.</p>
+        {%- endif -%}
+
+        <div class="szh">
+          <div>
+            <b style="font-weight:500">{{ 'femminari.product.select_size' | t }}</b>
+            <span class="sz-val" id="sz-val">{{ current_size }} ({{ size_mm }})</span>
+          </div>
+          <button class="lnk" type="button" data-fn-size-guide>{{ 'femminari.product.size_guide' | t }}</button>
+        </div>
+
+        <div class="sbs">
+          {%- for variant in product.variants -%}
+            <button
+              class="sb{% if variant.id == current_variant.id %} on{% endif %}"
+              type="button"
+              data-fn-size-btn
+              data-variant-id="{{ variant.id }}"
+              data-size="{{ variant.option1 | escape }}"
+              data-available="{{ variant.available }}"
+              data-price="{{ variant.price | money_without_trailing_zeros | escape }}"
+              {% unless variant.available %}disabled{% endunless %}
+            >
+              {{ variant.option1 | escape }}
+            </button>
+          {%- endfor -%}
+        </div>
+
+        {%- form 'product', product, data-fn-product-form: '' -%}
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+
+          <div class="pd-cta">
+            <button
+              class="add fill"
+              type="submit"
+              data-fn-pdp-add="main"
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {%- if current_variant.available -%}
+                {{ 'femminari.product.add_to_bag' | t }} — {{ current_variant.price | money_without_trailing_zeros }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- endif -%}
+            </button>
+
+            <button
+              class="pd-wish"
+              type="button"
+              data-fn-wish
+              data-handle="{{ product.handle }}"
+              aria-label="{{ 'femminari.wishlist.save' | t }}"
+              aria-pressed="false"
+            >
+              {% render 'icon', name: 'heart', size: 20 %}
+            </button>
+          </div>
+
+          <button
+            class="pd-buy"
+            type="button"
+            data-fn-buy-now
+            {% unless current_variant.available %}disabled{% endunless %}
+          >
+            {{ 'femminari.product.buy_now' | t }}
+          </button>
+
+          <div class="pd-gift" id="pd-gift">
+            <label for="gift-cb">
+              <input type="checkbox" id="gift-cb">
+              Add a complimentary handwritten gift note
+            </label>
+            <input
+              type="text"
+              id="gift-msg"
+              name="properties[Gift Note]"
+              placeholder="Write your personal message for the wax-sealed card…"
+              aria-label="Gift note message"
+            >
+          </div>
+        {%- endform -%}
+
+        <div class="pd-deliv">
+          <b style="font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:500">
+            Check delivery &amp; COD availability
+          </b>
+          <div class="pd-deliv-row">
+            <input
+              id="pin-in"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="Enter 6-digit pincode"
+              aria-label="Pincode"
+            >
+            <button type="button" data-fn-pin-check>Check</button>
+          </div>
+          <p class="pd-deliv-msg" id="pin-msg"></p>
+        </div>
+
+        <div class="pd-trust">
+          <div><b>7-Day Exchange</b>Easy size swap</div>
+          <div><b>Artisan Made</b>Small-batch craft</div>
+          <div><b>Gift Ready</b>Ribbon &amp; wax seal</div>
+        </div>
+
+        {%- if section.settings.payment_icons_url != blank -%}
+          <img
+            class="pd-pay"
+            src="{{ section.settings.payment_icons_url }}"
+            alt="Accepted payment methods"
+            width="280"
+            height="22"
+            loading="lazy"
+            decoding="async"
+          >
+        {%- endif -%}
+
+        <details open>
+          <summary>Product details</summary>
+          {%- if details_copy != blank -%}
+            <p>{{ details_copy | escape | newline_to_br }}</p>
+          {%- else -%}
+            <p>Handcrafted brass-alloy base with multi-layer gold-tone finish and precision-set stones.</p>
+          {%- endif -%}
+        </details>
+
+        <details>
+          <summary>Material &amp; care</summary>
+          {%- if material_copy != blank -%}
+            <p><b>Material:</b> {{ material_copy | escape }}</p>
+          {%- endif -%}
+          {%- if care_copy != blank -%}
+            <p><b>Care:</b> {{ care_copy | escape }}</p>
+          {%- endif -%}
+          {%- if material_copy == blank and care_copy == blank -%}
+            <p>Keep away from water, perfume and harsh chemicals. Wipe gently with a soft, dry cloth and store in an airtight box.</p>
+          {%- endif -%}
+        </details>
+
+        <details>
+          <summary>Shipping &amp; easy returns</summary>
+          <p>Dispatched within 24–48 hours in protective keepsake packaging. Free insured shipping across India on orders above ₹1,999, with 7-day easy size exchange.</p>
+        </details>
+
+        <details>
+          <summary>The unboxing &amp; gifting ritual</summary>
+          <p>Every order arrives in a rigid textured box with soft velvet inserts, warm-orange silk ribbon and a personalised wax-sealed note card.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  {%- assign rel_collection = primary_col | default: collections.all -%}
+  <section class="w sec">
+    <div class="sh sh-pro">
+      <div>
+        <h2>Complete the <span class="hl">set</span></h2>
+        <p class="sh-sub">Pair your bangles with complementary stacks and statement kadas.</p>
+      </div>
+      <div class="sh-act">
+        <a class="pill-btn" href="{{ routes.all_products_collection_url }}">View all</a>
+        <button
+          class="ps-nav"
+          type="button"
+          data-fn-scroll-target="ps-pdp-rel"
+          data-fn-scroll-dir="prev"
+          aria-label="Previous complementary pieces"
+        >
+          {% render 'icon', name: 'chevron-left', size: 20 %}
+        </button>
+        <button
+          class="ps-nav"
+          type="button"
+          data-fn-scroll-target="ps-pdp-rel"
+          data-fn-scroll-dir="next"
+          aria-label="Next complementary pieces"
+        >
+          {% render 'icon', name: 'chevron-right', size: 20 %}
+        </button>
+      </div>
+    </div>
+    <div class="ps-trk" id="ps-pdp-rel">
+      {%- for item in rel_collection.products limit: 8 -%}
+        {%- if item.id != product.id -%}
+          {% render 'product-card', product: item %}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- for item in collections.all.products limit: 8 -%}
+        {%- if item.id != product.id -%}
+          {%- assign already = false -%}
+          {%- for r_item in rel_collection.products -%}
+            {%- if r_item.id == item.id -%}{%- assign already = true -%}{%- endif -%}
+          {%- endfor -%}
+          {%- unless already -%}
+            {% render 'product-card', product: item %}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+
+  <div class="pdp-sticky">
+    <div>
+      <b>{{ product.title | escape }}</b>
+      <span>{{ current_variant.price | money_without_trailing_zeros }} · Size <em id="st-sz" style="font-style:normal">{{ current_size }}</em></span>
+    </div>
+    <button
+      class="add fill"
+      type="button"
+      data-fn-pdp-add="sticky"
+      {% unless current_variant.available %}disabled{% endunless %}
+    >
+      {%- if current_variant.available -%}Add to bag{%- else -%}Sold out{%- endif -%}
+    </button>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "FemmiNari Product",
+  "settings": [
+    {
+      "type": "text",
+      "id": "payment_icons_url",
+      "label": "Payment icons URL",
+      "default": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp"
+    }
+  ]
+}
+{% endschema %}

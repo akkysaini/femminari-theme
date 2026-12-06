@@ -7,156 +7,79 @@
   dir="{{ request.locale.direction | default: 'ltr' }}"
 >
   <head>
-    {%- if settings.favicon != blank -%}
-      <link
-        rel="icon"
-        type="image/png"
-        href="{{ settings.favicon | image_url: width: 32, height: 32 }}"
-      >
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
     {%- endif -%}
 
-    {%- render 'view-transition-opt-in' -%}
+    <link rel="canonical" href="{{ canonical_url }}">
 
-    {%- render 'meta-tags' -%}
-    {%- render 'stylesheets' -%}
-    {%- render 'card-hover-effect-styles' -%}
-    {%- render 'scripts' -%}
-    {%- render 'theme-styles-variables' -%}
-    {%- render 'color-palette' -%}
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
+    {%- elsif settings.fn_favicon_url != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.fn_favicon_url | escape }}">
+    {%- endif -%}
 
-    {% if request.design_mode %}
-      {%- render 'theme-editor' -%}
-    {% endif %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&display=swap"
+    >
+
+    {{ 'femminari.css' | asset_url | stylesheet_tag: preload: true }}
+
+    <script>
+      window.FemmiNariRoutes = {
+        cartAdd: '{{ routes.cart_add_url | append: ".js" }}',
+        cartChange: '{{ routes.cart_change_url | append: ".js" }}',
+        cartUpdate: '{{ routes.cart_update_url | append: ".js" }}',
+        cartUrl: '{{ routes.cart_url }}',
+        suggestUrl: '{{ routes.predictive_search_url }}.json',
+        checkoutUrl: '/checkout'
+      };
+    </script>
+    <script src="{{ 'femminari.js' | asset_url }}" defer="defer"></script>
 
     {{ content_for_header }}
   </head>
 
-  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
-    {% render 'skip-to-content-link', href: '#MainContent', text: 'accessibility.skip_to_text' %}
+  <body class="template-{{ template.name }}">
+    <a class="sr-only" href="#MainContent">{{ 'accessibility.skip_to_text' | t }}</a>
 
-    {% render 'chat-drawer' %}
+    {% sections 'header-group' %}
 
-    <div class="page-wrapper">
-      <div id="header-group">
-        {% sections 'header-group' %}
-      </div>
+    <main id="MainContent" role="main">
+      {{ content_for_layout }}
+    </main>
 
-      <script>
-        /**
-         * Sets `--header-height` and `--header-group-height` to measured values before first paint.
-         *
-         * A few CSS rules position content relative to the header at first paint — a hero sized to
-         * the remaining viewport, a transparent header's negative margin. Without a measured value
-         * those rules use the `60px` fallback from `sections/header.liquid`, and the content visibly
-         * jumps once `header.js` corrects the values after load.
-         *
-         * Measuring forces layout mid-parse, so it only runs where a consuming rule exists.
-         * Callers opt in: the transparent-header branch below, or `snippets/measure-header-heights.liquid`,
-         * which any new first-paint consumer must render too.
-         *
-         * Measures once per page; after load, header.js's ResizeObservers keep the values fresh.
-         * The group-height walk mimics calculateHeaderGroupHeight() in utilities.js — keep them
-         * in sync.
-         */
-        window.measureHeaderHeights = (function () {
-          let measured = false;
+    {% sections 'footer-group' %}
 
-          return function measureHeaderHeights() {
-            if (measured) return;
+    {% section 'cart-drawer' %}
 
-            const header = document.querySelector('#header-component');
-            const headerGroup = document.querySelector('#header-group');
+    <div id="ov" data-fn-close></div>
+    <div id="md"></div>
+    <div id="ts" role="status" aria-live="polite"></div>
 
-            if (!header || !headerGroup) return;
-            measured = true;
-
-            const headerHeight = header.offsetHeight;
-
-            let headerGroupHeight = 0;
-            for (const element of headerGroup.children) {
-              if (element instanceof HTMLElement) headerGroupHeight += element.offsetHeight;
-            }
-
-            /**
-             * A transparent header is absolutely positioned, so the loop above counts its section
-             * wrapper as 0px. When a section follows it in the group, header.liquid pushes that
-             * section down by the header's height using a margin, which offsetHeight also
-             * excludes — so the header's height has to be added back manually.
-             */
-            if (header.hasAttribute('transparent') && header.parentElement?.nextElementSibling) {
-              headerGroupHeight += headerHeight;
-            }
-
-            document.body.style.setProperty('--header-height', `${headerHeight}px`);
-            document.body.style.setProperty('--header-group-height', `${headerGroupHeight}px`);
-          };
-        })();
-
-        /**
-         * Transparent-header rules consume the measured heights at first paint on every
-         * template, so the transparent case opts in globally here instead of per-section.
-         */
-        if (document.querySelector('#header-component')?.hasAttribute('transparent')) {
-          measureHeaderHeights();
-        }
-
-        /**
-         * Sets `--top-row-height`, consumed by the header underlays and submenus. Deferred to a
-         * rAF so the height read doesn't force layout mid-parse, and scoped to the
-         * header, where all consumers live, so the write only invalidates the header subtree.
-         * Mimics the `--top-row-height` write in updateHeaderHeights() in utilities.js
-         */
-        (function setTopRowHeight() {
-          const header = document.querySelector('#header-component');
-          const headerTopRow = header?.querySelector('.header__row--top');
-          if (!headerTopRow) return;
-
-          window.requestAnimationFrame(function () {
-            header.style.setProperty('--top-row-height', `${headerTopRow.getBoundingClientRect().height}px`);
-          });
-        })();
-
-        /**
-         * Sets `--transparent-header-offset-boolean` when the first section must offset itself
-         * under a transparent header. The non-offset case relies on the `0` default declared in
-         * sections/header.liquid — unlike updateTransparentHeaderOffset() in utilities.js, which
-         * re-runs on editor changes and must write '0' to reset a previously written '1'.
-         */
-        (function updateTransparentHeaderOffset() {
-          const header = document.querySelector('#header-component');
-          const headerSection = document.querySelector('#header-group .header-section');
-          if (!headerSection || !header?.hasAttribute('transparent')) return;
-
-          const hasImmediateSection = headerSection.nextElementSibling?.classList.contains('shopify-section');
-          if (!hasImmediateSection) {
-            document.body.style.setProperty('--transparent-header-offset-boolean', '1');
-          }
-        })();
-      </script>
-
-      <main
-        id="MainContent"
-        class="content-for-layout"
-        role="main"
-        data-page-transition-enabled="{{ settings.page_transition_enabled }}"
-        data-product-transition="{{ settings.transition_to_main_product }}"
-        data-template="{{ template }}"
+    {%- if settings.fn_whatsapp_number != blank -%}
+      {%- assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode -%}
+      <a
+        class="wa-fab"
+        href="https://wa.me/{{ settings.fn_whatsapp_number | remove: '+' | remove: ' ' }}?text={{ wa_msg }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with FemmiNari on WhatsApp"
       >
-        {{ content_for_layout }}
-      </main>
-
-      <footer>
-        {% sections 'footer-group' %}
-      </footer>
-    </div>
-
-    {% render 'cart-drawer', render_wrapper: true %}
-    {% render 'theme-drawer' %}
-
-    {% render 'search-modal' %}
-
-    {% if settings.quick_add or settings.mobile_quick_add %}
-      {% render 'quick-add-modal' %}
-    {% endif %}
+        {% render 'icon', name: 'whatsapp', size: 30 %}
+      </a>
+    {%- endif -%}
   </body>
 </html>

@@ -103,11 +103,18 @@
     "variant_button_radius": 14,
     "variant_button_width": "equal-width-buttons",
     "color_palette": {
-      "background": "#ffffff",
-      "foreground": "#000000",
-      "color1": "#333333",
-      "color2": "#DFDFDF"
-    }
+      "background": "#F9F6F2",
+      "foreground": "#1F1410",
+      "color1": "#6A5A50",
+      "color2": "#E4DBD0"
+    },
+    "fn_logo_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/main-logo.png?v=1796033579",
+    "fn_favicon_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/favicon_2.png?v=1796033582",
+    "fn_free_shipping_threshold": 1999,
+    "fn_whatsapp_number": "919999384431",
+    "fn_whatsapp_message": "Hi FemmiNari, I would love to know more about your bangles!",
+    "fn_atelier_email": "care@femminari.com",
+    "fn_atelier_hours": "Mon–Sat · 10 AM – 7 PM"
   },
   "presets": {
     "Horizon": {

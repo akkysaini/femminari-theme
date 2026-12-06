@@ -1,0 +1,129 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+-%}
+
+<div class="{{ band_class }}">
+  <section class="w sec">
+    <div class="sh">
+      <h2>
+        {{ section.settings.heading_before | escape }}
+        {%- if section.settings.heading_highlight != blank -%}
+          <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
+        {%- endif -%}
+      </h2>
+      {%- if section.settings.handle_label != blank -%}
+        <a href="{{ section.settings.handle_link | default: '/pages/contact' }}">
+          {{ section.settings.handle_label | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <div class="g6">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign img_url = block.settings.image_url
+          if block.settings.image != blank
+            assign img_url = block.settings.image | image_url: width: 480
+          endif
+        -%}
+        <div class="ph r11" {{ block.shopify_attributes }}>
+          {%- if img_url != blank -%}
+            <img
+              src="{{ img_url }}"
+              alt="{{ block.settings.alt | default: 'FemmiNari handcrafted bangles' | escape }}"
+              width="400"
+              height="400"
+              loading="lazy"
+              decoding="async"
+            >
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Follow Gallery",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "ivory"
+    },
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading (before highlight)",
+      "default": "Follow "
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted word",
+      "default": "along"
+    },
+    {
+      "type": "text",
+      "id": "handle_label",
+      "label": "Social handle label",
+      "default": "@femminari.official"
+    },
+    {
+      "type": "url",
+      "id": "handle_link",
+      "label": "Social handle link"
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "photo",
+      "name": "Gallery Tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_url",
+          "label": "Fallback CDN image URL"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alt text",
+          "default": "FemmiNari handcrafted bangles"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Follow Gallery",
+      "blocks": [
+        { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-blush-drops-wrist-detail.png?v=1796576261", "alt": "Blush Drops wrist detail" } },
+        { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-champagne-hearts-wrist-detail.png?v=1796576261", "alt": "Champagne Hearts wrist detail" } },
+        { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-crystal-drops-wrist-detail.png?v=1796576261", "alt": "Crystal Drops wrist detail" } },
+        { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-golden-bells-wrist-detail.png?v=1796576261", "alt": "Golden Bells wrist detail" } },
+        { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-golden-glow-wrist-detail.png?v=1796576261", "alt": "Golden Glow wrist detail" } },
+        { "type": "photo", "settings": { "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/03-ivory-lace-product-detail.png?v=1796576261", "alt": "Ivory Lace detail" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

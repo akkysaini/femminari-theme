@@ -1,0 +1,176 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+-%}
+
+<div class="{{ band_class }}">
+  <section class="w sec ctr">
+    {%- if section.settings.eyebrow != blank -%}
+      <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+    {%- endif -%}
+
+    <h2>
+      {{ section.settings.heading_before | escape }}
+      {%- if section.settings.heading_highlight != blank -%}
+        <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
+      {%- endif -%}
+      {{ section.settings.heading_after | escape }}
+    </h2>
+
+    <div class="rule"></div>
+
+    <div class="g3" style="text-align:left">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign img_url = block.settings.image_url
+          if block.settings.image != blank
+            assign img_url = block.settings.image | image_url: width: 720
+          endif
+        -%}
+        <div {{ block.shopify_attributes }}>
+          <div class="ph" style="height:300px">
+            {%- if img_url != blank -%}
+              <img
+                src="{{ img_url }}"
+                alt="{{ block.settings.title | escape }}"
+                width="600"
+                height="300"
+                loading="lazy"
+                decoding="async"
+              >
+            {%- endif -%}
+          </div>
+          <h3 style="font-size:24px;margin:14px 0 4px">{{ block.settings.title | escape }}</h3>
+          <p style="margin:0;color:var(--mu)">{{ block.settings.description | escape }}</p>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.button_label != blank -%}
+      <div style="height:28px"></div>
+      <a class="btn" href="{{ section.settings.button_link | default: '/collections/gifting' }}">
+        {{ section.settings.button_label | escape }}
+      </a>
+    {%- endif -%}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Unboxing Ritual",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "ivory"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Gifting"
+    },
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading (before highlight)",
+      "default": "The "
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted word",
+      "default": "unboxing"
+    },
+    {
+      "type": "text",
+      "id": "heading_after",
+      "label": "Heading (after highlight)",
+      "default": " ritual"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop gifting"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Ritual Step",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_url",
+          "label": "Fallback CDN image URL"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Wrapped with care"
+        },
+        {
+          "type": "text",
+          "id": "description",
+          "label": "Description",
+          "default": "Textured paper and silk ribbon in warm orange."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Unboxing Ritual",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261",
+            "title": "Wrapped with care",
+            "description": "Textured paper and silk ribbon in warm orange."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-champagne-hearts-lifestyle.png?v=1796576261",
+            "title": "A note, just for them",
+            "description": "Personalised notes and fabric pouches."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Ornate_Gold_Femminari_Monogram.png?v=1795823625",
+            "title": "Sealed with heritage",
+            "description": "Metallic embossed boxes and wax seals."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

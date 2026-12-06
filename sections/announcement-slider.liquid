@@ -1,0 +1,95 @@
+<div
+  class="bar"
+  id="ann-{{ section.id }}"
+  data-fn-ann
+  aria-roledescription="carousel"
+  aria-label="Announcements"
+>
+  <div class="bar-in">
+    <button
+      class="bar-btn"
+      type="button"
+      data-fn-ann-prev
+      aria-label="Previous announcement"
+    >
+      {% render 'icon', name: 'chevron-left', size: 14 %}
+    </button>
+    <div class="bar-vp">
+      <div class="bar-trk">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.link != blank -%}
+            <a class="bar-it" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>
+              {{- block.settings.text | escape -}}
+            </a>
+          {%- else -%}
+            <span class="bar-it" {{ block.shopify_attributes }}>
+              {{- block.settings.text | escape -}}
+            </span>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+    <button
+      class="bar-btn"
+      type="button"
+      data-fn-ann-next
+      aria-label="Next announcement"
+    >
+      {% render 'icon', name: 'chevron-right', size: 14 %}
+    </button>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Announcement Slider",
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Free insured shipping across India on orders above ₹1,999"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement Slider",
+      "blocks": [
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Limited-edition pieces: made once, never recreated",
+            "link": "/collections/limited-edition"
+          }
+        },
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Free insured shipping across India on orders above ₹1,999",
+            "link": "/collections/all"
+          }
+        },
+        {
+          "type": "announcement",
+          "settings": {
+            "text": "Complimentary gift box, silk ribbon & wax-sealed note",
+            "link": "/collections/gifting"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

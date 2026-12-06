@@ -1,0 +1,134 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+
+  assign col = section.settings.collection | default: collections.all
+  assign track_id = 'ps-' | append: section.id
+  assign view_url = section.settings.view_all_link | default: col.url | default: '/collections/all'
+  assign plain_title = section.settings.heading_before | append: section.settings.heading_highlight | append: section.settings.heading_after
+-%}
+
+<div class="{{ band_class }}">
+  <section class="w sec">
+    <div class="sh sh-pro">
+      <div>
+        <h2>
+          {{ section.settings.heading_before | escape }}
+          {%- if section.settings.heading_highlight != blank -%}
+            <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
+          {%- endif -%}
+          {{ section.settings.heading_after | escape }}
+        </h2>
+        {%- if section.settings.subtitle != blank -%}
+          <p class="sh-sub">{{ section.settings.subtitle | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="sh-act">
+        {%- if section.settings.view_all_label != blank -%}
+          <a class="pill-btn" href="{{ view_url }}">{{ section.settings.view_all_label | escape }}</a>
+        {%- endif -%}
+        <button
+          class="ps-nav"
+          type="button"
+          data-fn-scroll-target="{{ track_id }}"
+          data-fn-scroll-dir="prev"
+          aria-label="Previous {{ plain_title | escape }}"
+        >
+          {% render 'icon', name: 'chevron-left', size: 20 %}
+        </button>
+        <button
+          class="ps-nav"
+          type="button"
+          data-fn-scroll-target="{{ track_id }}"
+          data-fn-scroll-dir="next"
+          aria-label="Next {{ plain_title | escape }}"
+        >
+          {% render 'icon', name: 'chevron-right', size: 20 %}
+        </button>
+      </div>
+    </div>
+
+    <div class="ps-trk" id="{{ track_id }}">
+      {%- for product in col.products limit: section.settings.products_limit -%}
+        {% render 'product-card', product: product %}
+      {%- endfor -%}
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Product Slider",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "white"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Max products",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading (before highlight)",
+      "default": "Pieces we "
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted word",
+      "default": "love"
+    },
+    {
+      "type": "text",
+      "id": "heading_after",
+      "label": "Heading (after highlight)"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Handcrafted icons and most-adored stacks from our atelier."
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all pill label",
+      "default": "View all"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all link (optional)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product Slider"
+    }
+  ]
+}
+{% endschema %}

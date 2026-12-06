@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "settings": {
+        "eyebrow": "Our story",
+        "heading": "Heritage, reimagined for the radiant modern woman.",
+        "show_brand_story": true
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

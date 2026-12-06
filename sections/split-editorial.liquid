@@ -1,0 +1,190 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+
+  assign img_url = section.settings.image_url
+  if section.settings.image != blank
+    assign img_url = section.settings.image | image_url: width: 1080
+  endif
+-%}
+
+<div class="{{ band_class }}">
+  <section class="w sec">
+    <div class="split">
+      {%- capture media_html -%}
+        <div class="ph" style="height:{{ section.settings.image_height }}px">
+          {%- if img_url != blank -%}
+            <img
+              src="{{ img_url }}"
+              alt="{{ section.settings.image_alt | default: section.settings.eyebrow | escape }}"
+              width="720"
+              height="{{ section.settings.image_height }}"
+              loading="lazy"
+              decoding="async"
+            >
+          {%- endif -%}
+        </div>
+      {%- endcapture -%}
+
+      {%- capture text_html -%}
+        <div>
+          {%- if section.settings.eyebrow != blank -%}
+            <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+          {%- endif -%}
+          <h2>
+            {{ section.settings.heading_before | escape }}
+            {%- if section.settings.heading_highlight != blank -%}
+              <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
+            {%- endif -%}
+            {{ section.settings.heading_after | escape }}
+          </h2>
+          <div class="rule"></div>
+          {%- if section.settings.body_1 != blank -%}
+            <p>{{ section.settings.body_1 | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.body_2 != blank -%}
+            <p>{{ section.settings.body_2 | escape }}</p>
+          {%- endif -%}
+          {%- if section.settings.button_label != blank -%}
+            <a
+              class="btn{% if section.settings.button_style == 'dark' %} bk{% endif %}"
+              href="{{ section.settings.button_link | default: '/pages/about' }}"
+            >
+              {{ section.settings.button_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endcapture -%}
+
+      {%- if section.settings.image_position == 'right' -%}
+        {{ text_html }}
+        {{ media_html }}
+      {%- else -%}
+        {{ media_html }}
+        {{ text_html }}
+      {%- endif -%}
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Split Editorial",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "warm"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Editorial image"
+    },
+    {
+      "type": "text",
+      "id": "image_url",
+      "label": "Editorial image CDN URL (fallback)",
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Artisan_Painting_an_Enamel_Bangle.png?v=1795823707"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Artisan painting an enamel bangle"
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Image container height",
+      "min": 360,
+      "max": 640,
+      "step": 20,
+      "unit": "px",
+      "default": 560
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Made by hand"
+    },
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading (before highlight)",
+      "default": "Every bangle carries a story of "
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted word",
+      "default": "rebirth"
+    },
+    {
+      "type": "text",
+      "id": "heading_after",
+      "label": "Heading (after highlight)",
+      "default": "."
+    },
+    {
+      "type": "textarea",
+      "id": "body_1",
+      "label": "Paragraph 1",
+      "default": "Where ancient Indian craft traditions meet the language of contemporary luxury. Raw metal, enamel and hand-set stones, shaped by artisans into wearable art."
+    },
+    {
+      "type": "textarea",
+      "id": "body_2",
+      "label": "Paragraph 2",
+      "default": "This is not merely jewellery. It is heritage, reimagined."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Discover the craft"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "options": [
+        { "value": "dark", "label": "Solid ink" },
+        { "value": "outline", "label": "Outline" }
+      ],
+      "default": "dark"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Split Editorial"
+    }
+  ]
+}
+{% endschema %}

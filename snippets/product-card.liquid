@@ -1,119 +1,147 @@
-{%- doc -%}
-  This snippet is used to render a product card.
-  It is used in the product block, featured product block, and the product card block.
-  The product object is null or when placeholders are rendered.
+{% doc %}
+  Renders a FemmiNari product card with hover image swap, wishlist button, rating pill,
+  color-coded badge, INR pricing with compare-at discount pill, and quick-size modal trigger.
 
-  @param {object} product - The product object
-  @param {object} children - The children of the product card
-  @param {object} [block] - The block object
-  @param {number} [product_card_gap] - The gap between the product card children (overrides block settings)
-  @param {string} [product_view_context] - The context in which the product card is being rendered. Used for standard events.
-{%- enddoc -%}
+  @param {object} product - Shopify Product object
+  @example
+  {% render 'product-card', product: product %}
+{% enddoc %}
+{%- liquid
+  assign primary_image = product.featured_image
+  assign secondary_image = product.images[1]
+  assign badge_label = product.metafields.femminari.badge.value | default: ''
+  assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
+  assign rating_val = product.metafields.femminari.rating.value | default: '4.9'
 
-{% assign block_settings = block.settings %}
-
-{% if request.visual_preview_mode %}
-  {% style %}
-    product-card[data-product-transition] {
-      width: 100%;
-      min-width: 250px;
-    }
-  {% endstyle %}
-{% endif %}
-
-{% liquid
-  assign has_quick_add = false
-  if settings.quick_add and product.available
-    assign has_quick_add = true
+  if badge_label == blank
+    for tag in product.tags
+      if tag contains 'badge:'
+        assign badge_label = tag | remove: 'badge:'
+      elsif tag contains 'badge-tone:'
+        assign badge_tone = tag | remove: 'badge-tone:'
+      elsif tag contains 'rating:'
+        assign rating_val = tag | remove: 'rating:'
+      endif
+    endfor
   endif
 
-  assign has_mobile_quick_add = false
-  if has_quick_add and settings.mobile_quick_add
-    assign has_mobile_quick_add = true
+  assign discount_pct = 0
+  if product.compare_at_price_max > product.price
+    assign price_diff = product.compare_at_price_max | minus: product.price
+    assign discount_pct = price_diff | times: 100 | divided_by: product.compare_at_price_max
   endif
 
-  assign product_card_id = 'product-card-link-' | append: block.id | append: '-' | append: product.id
-  assign product_card_gap_value = product_card_gap | default: block_settings.product_card_gap
-
-  # variant_to_link drives the featured image used by the main-product view transition.
-  assign variant_to_link = product.selected_or_first_available_variant
-
-  if settings.transition_to_main_product
-    assign featured_image = variant_to_link.featured_image
-    if featured_image == blank
-      assign featured_image = product.featured_media.preview_image
-    endif
-
-    if featured_image != blank
-      assign featured_media_url = featured_image | image_url: width: 500
-    endif
+  if badge_label == blank and discount_pct > 0
+    assign badge_label = 'Save ' | append: discount_pct | append: '%'
+    assign badge_tone = 'save'
   endif
 
-  assign onboarding = false
-  if product.id == blank
-    assign onboarding = true
+  assign is_ltd = false
+  if badge_tone == 'ltd' or product.tags contains 'limited-edition'
+    assign is_ltd = true
   endif
+-%}
 
-  if block_settings.background_color != blank
-    render 'contrast-override', background_color: block_settings.background_color, text_color: block_settings.text_color, section_id: block.id
-  endif
-%}
-
-<product-card
-  class="product-card size-style"
-  style="{% render 'size-style', settings: block_settings %}"
-  data-product-id="{{ product.id }}"
-  id="product-card-{{ block.id }}"
-  {% if settings.transition_to_main_product %}
-    data-product-transition="true"
-    data-featured-media-url="{{ featured_media_url }}"
-    on:click="/handleViewTransition"
-  {% endif %}
-  {{ block.shopify_attributes }}
-  {% if onboarding %}
-    data-placeholder="true"
-  {% endif %}
-  {%- unless onboarding -%}
-    view-event-payload="{{ product | standard_event_data: 'view', context: product_view_context | escape }}"
-  {%- endunless -%}
->
-  <a
-    id="{{ product_card_id | md5 }}"
-    {% unless onboarding %}
-      {% # Link to product.url so algorithmic variant relevance and tracking params are maintained. %}
-      href="{{ product.url }}"
-    {% endunless %}
-    class="product-card__link"
-    ref="productCardLink"
-    aria-label="{{ product.title | escape }}"
-  ></a>
-  <div
-    class="
-      product-card__content
-      layout-panel-flex
-      layout-panel-flex--column
-      product-grid__card
-      spacing-style
-      border-style
-      gap-style
-      {% if block_settings.background_color != blank %} color-custom-{{ block.id }}{% endif %}
-    "
-    style="
-      {% render 'border-override', settings: block_settings %}
-      {% render 'layout-panel-style', settings: block_settings %}
-      {% render 'spacing-style', settings: block_settings %}
-      {% render 'gap-style', value: product_card_gap_value, name: 'product-card-gap' %}
-      --quick-add-display: {% if has_quick_add %}flex{% else %}none{% endif %};
-      --quick-add-mobile-display: {% if has_mobile_quick_add %}flex{% else %}none{% endif %};
-      --quick-add-mobile-opacity: {% if has_mobile_quick_add %}1{% else %}0{% endif %};
-      {% if block_settings.padding-inline-start > 0 %}--zoom-out-padding-inline-start: min(var(--padding-xs), {{ block_settings.padding-inline-start | times: 0.7}}px);{% endif %}
-      {% if block_settings.padding-inline-end > 0 %}--zoom-out-padding-inline-end: min(var(--padding-xs), {{ block_settings.padding-inline-end | times: 0.7}}px);{% endif %}
-      {% if block_settings.padding-block-start > 0 %}--zoom-out-padding-block-start: min(var(--padding-xs), {{ block_settings.padding-block-start | times: 0.7}}px);{% endif %}
-      {% if block_settings.padding-block-end > 0 %}--zoom-out-padding-block-end: min(var(--padding-xs), {{ block_settings.padding-block-end | times: 0.7}}px);{% endif %}
-    "
-  >
-    {{ children }}
+<article class="card" data-product-handle="{{ product.handle }}">
+  <div class="card-media">
+    <a href="{{ product.url }}">
+      <div class="ph r34">
+        {%- if primary_image != blank -%}
+          <img
+            src="{{ primary_image | image_url: width: 720 }}"
+            srcset="{{ primary_image | image_url: width: 400 }} 400w, {{ primary_image | image_url: width: 720 }} 720w"
+            sizes="(max-width: 860px) 68vw, 24vw"
+            alt="{{ primary_image.alt | default: product.title | escape }}"
+            width="{{ primary_image.width | default: 720 }}"
+            height="{{ primary_image.height | default: 960 }}"
+            loading="lazy"
+            decoding="async"
+          >
+        {%- endif -%}
+        {%- if secondary_image != blank -%}
+          <img
+            class="h2"
+            src="{{ secondary_image | image_url: width: 720 }}"
+            alt=""
+            width="{{ secondary_image.width | default: 720 }}"
+            height="{{ secondary_image.height | default: 960 }}"
+            loading="lazy"
+            decoding="async"
+          >
+        {%- endif -%}
+        {%- if badge_label != blank -%}
+          <i class="tag{% if badge_tone != blank %} tag-{{ badge_tone }}{% endif %}">{{ badge_label | escape }}</i>
+        {%- endif -%}
+        {%- if rating_val != blank -%}
+          <span class="card-rat" aria-label="{{ 'femminari.product.rated_out_of' | t: rating: rating_val }}">
+            <i>★</i>{{ rating_val | escape }}
+          </span>
+        {%- endif -%}
+      </div>
+    </a>
+    <button
+      class="sv-ic"
+      type="button"
+      data-fn-wish
+      data-handle="{{ product.handle }}"
+      data-title="{{ product.title | escape }}"
+      aria-label="{{ 'femminari.wishlist.save' | t }}"
+      aria-pressed="false"
+    >
+      {% render 'icon', name: 'heart', size: 16 %}
+    </button>
   </div>
-</product-card>
 
-{% render 'product-card-styles' %}
+  <a href="{{ product.url }}">
+    <h3>{{ product.title | escape }}</h3>
+  </a>
+
+  <div class="card-pr">
+    <span>{{ product.price | money_without_trailing_zeros }}</span>
+    {%- if product.compare_at_price_max > product.price -%}
+      <del>{{ product.compare_at_price_max | money_without_trailing_zeros }}</del>
+      <span class="card-off">{{ discount_pct }}% OFF</span>
+    {%- endif -%}
+  </div>
+
+  {%- if product.available -%}
+    <button
+      class="add"
+      type="button"
+      data-fn-qsz
+      data-handle="{{ product.handle }}"
+    >
+      {{ 'femminari.product.choose_size' | t }}
+    </button>
+  {%- else -%}
+    <button class="add" type="button" disabled>
+      {{ 'products.product.sold_out' | t }}
+    </button>
+  {%- endif -%}
+
+  <script type="application/json" data-fn-card-json>
+    {
+      "id": {{ product.id }},
+      "handle": {{ product.handle | json }},
+      "title": {{ product.title | json }},
+      "type": {{ product.type | json }},
+      "url": {{ product.url | json }},
+      "price": {{ product.price | json }},
+      "priceFormatted": {{ product.price | money_without_trailing_zeros | json }},
+      "image": {{ primary_image | image_url: width: 320 | json }},
+      "isLimited": {{ is_ltd | json }},
+      "variants": [
+        {%- for v in product.variants -%}
+          {
+            "id": {{ v.id }},
+            "title": {{ v.title | json }},
+            "option1": {{ v.option1 | json }},
+            "available": {{ v.available | json }},
+            "priceFormatted": {{ v.price | money_without_trailing_zeros | json }},
+            "inventoryQuantity": {{ v.inventory_quantity | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+</article>

@@ -1,263 +1,170 @@
-
-
-{% liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+{%- liquid
+  assign logo_url = settings.fn_logo_url
+  if settings.logo != blank
+    assign logo_url = settings.logo | image_url: width: 320
   endif
-%}
+  assign artwork_url = section.settings.heritage_artwork_url
+  if section.settings.heritage_artwork != blank
+    assign artwork_url = section.settings.heritage_artwork | image_url: width: 2172
+  endif
+  assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode
+-%}
 
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
-<div
-  class="section section--{{ section.settings.section_width }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
->
-  {% liquid
-    assign total_blocks = section.blocks.size
+<footer class="ft">
+  <div class="w">
+    <div class="fg">
+      <div id="fl">
+        {%- if logo_url != blank -%}
+          <img
+            class="ft-brand-logo"
+            src="{{ logo_url }}"
+            alt="{{ shop.name | escape }}"
+            width="150"
+            height="36"
+            loading="lazy"
+            decoding="async"
+          >
+        {%- endif -%}
+        <p class="ft-tag">{{ section.settings.tagline | escape }}</p>
+        <p class="ft-desc">{{ section.settings.brand_description | escape }}</p>
+        <div class="ft-soc">
+          <a href="{{ settings.fn_instagram_url | default: '/pages/contact' }}">Instagram</a>
+          {%- if settings.fn_whatsapp_number != blank -%}
+            <a
+              href="https://wa.me/{{ settings.fn_whatsapp_number | remove: '+' | remove: ' ' }}?text={{ wa_msg }}"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp Concierge
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
 
-    # Grid layout calculations
-    assign grid_columns = total_blocks | at_most: 4
+      <div>
+        <h4>Shop</h4>
+        <a href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
+        <a href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
+        <a href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
+        <a href="{{ routes.collections_url }}/gifting">Gifting</a>
+        <a href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+      </div>
 
-    # Calculate last row counts using modulo arithmetic
-    # last_row_count = (total_blocks - 1) % N + 1
-    assign last_row_count = total_blocks | minus: 1 | modulo: 4 | plus: 1
-    assign tablet_last_row_count = total_blocks | minus: 1 | modulo: 2 | plus: 1
+      <div>
+        <h4>Atelier &amp; Care</h4>
+        <a href="{{ section.settings.about_url | default: '/pages/about' }}">Our Story</a>
+        <button class="ft-btn" type="button" data-fn-size-guide>Bangle Size Guide</button>
+        <a href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}">Wishlist</a>
+        <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact Us</a>
+      </div>
 
-    # Check if there are orphaned elements (single item in last row)
-    assign has_isolated_grid_item_desktop = false
-    assign has_isolated_grid_item_tablet = false
+      <div class="ft-nl-box">
+        <h4>{{ section.settings.newsletter_heading | escape }}</h4>
+        <p>{{ section.settings.newsletter_copy | escape }}</p>
+        {%- form 'customer', class: 'nl' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <input
+            type="email"
+            name="contact[email]"
+            required
+            aria-label="Email address"
+            placeholder="Your email"
+            value="{{ form.email | escape }}"
+          >
+          <button type="submit">Join</button>
+        {%- endform -%}
+      </div>
+    </div>
 
-    if total_blocks > 4 and last_row_count == 1
-      assign has_isolated_grid_item_desktop = true
-    endif
-
-    if total_blocks == 5
-      assign has_isolated_grid_item_tablet = true
-    endif
-  %}
-  <div
-    class="
-      footer-content
-      spacing-style
-      {% if has_isolated_grid_item_desktop %}footer-content--isolated-grid-item-desktop{% endif %}
-      {% if has_isolated_grid_item_tablet %}footer-content--isolated-grid-item-tablet{% endif %}
-    "
-    style="
-      {%  render 'spacing-style', settings: section.settings %}
-      --footer-gap: {{ section.settings.gap }}px;
-      --grid-columns: {{ grid_columns }};
-      --last-row-count: {{ last_row_count }};
-      --tablet-last-row-count: {{ tablet_last_row_count }};
-    "
-  >
-    {% content_for 'blocks' %}
+    <div class="cp">
+      <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. All rights reserved.</span>
+      {%- if section.settings.payment_icons_url != blank -%}
+        <img
+          class="ft-pay"
+          src="{{ section.settings.payment_icons_url }}"
+          alt="Accepted payment methods"
+          width="280"
+          height="24"
+          loading="lazy"
+          decoding="async"
+        >
+      {%- endif -%}
+    </div>
   </div>
-</div>
 
-{% stylesheet %}
-  .footer-content {
-    contain: content;
-    content-visibility: auto;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--footer-gap);
-    align-items: start;
-  }
-
-  .footer-content .menu__heading__default {
-    font-weight: var(--font-heading--weight);
-  }
-
-  @media screen and (min-width: 750px) and (max-width: 989px) {
-    .footer-content {
-      grid-template-columns: repeat(min(var(--grid-columns), 3), 1fr);
-      grid-auto-flow: row;
-    }
-
-    .footer-content[style*='--grid-columns: 4'] {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .footer-content--isolated-grid-item-tablet > :last-child {
-      grid-column: 1 / -1;
-    }
-  }
-
-  @media screen and (min-width: 990px) {
-    .footer-content {
-      grid-template-columns: repeat(var(--grid-columns), 1fr);
-    }
-
-    /* Single item centered */
-    .footer-content[style*='--grid-columns: 1'] {
-      justify-items: center;
-    }
-
-    .footer-content--isolated-grid-item-desktop > :last-child {
-      grid-column: 1 / -1;
-    }
-  }
-{% endstylesheet %}
+  {%- if artwork_url != blank -%}
+    <div class="ft-art">
+      <img
+        src="{{ artwork_url }}"
+        alt="Hand-painted heritage bangle craft"
+        width="2172"
+        height="724"
+        loading="lazy"
+        decoding="async"
+      >
+    </div>
+  {%- endif -%}
+</footer>
 
 {% schema %}
 {
-  "name": "t:names.footer",
-  "class": "section-wrapper",
-  "blocks": [
-    {
-      "type": "_divider"
-    },
-    {
-      "type": "@app"
-    },
-    {
-      "type": "button"
-    },
-    {
-      "type": "follow-on-shop"
-    },
-    {
-      "type": "group"
-    },
-    {
-      "type": "icon"
-    },
-    {
-      "type": "image"
-    },
-    {
-      "type": "menu"
-    },
-    {
-      "type": "payment-icons"
-    },
-    {
-      "type": "text"
-    },
-    {
-      "type": "logo"
-    },
-    {
-      "type": "jumbo-text"
-    },
-    {
-      "type": "social-links"
-    },
-    {
-      "type": "email-signup"
-    }
-  ],
-  "enabled_on": {
-    "groups": ["footer"]
-  },
+  "name": "FemmiNari Footer",
   "settings": [
     {
-      "type": "select",
-      "id": "section_width",
-      "label": "t:settings.width",
-      "options": [
-        {
-          "value": "page-width",
-          "label": "t:options.page"
-        },
-        {
-          "value": "full-width",
-          "label": "t:options.full"
-        }
-      ],
-      "default": "page-width"
+      "type": "text",
+      "id": "tagline",
+      "label": "Brand tagline",
+      "default": "Where tradition meets elegance."
     },
     {
-      "type": "range",
-      "id": "gap",
-      "label": "t:settings.gap",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
+      "type": "textarea",
+      "id": "brand_description",
+      "label": "Brand description",
+      "default": "Handcrafted Indian bangles reimagined for the radiant modern woman."
     },
     {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:settings.background_color",
-      "default": "{{ settings.color_palette.foreground }}"
+      "type": "url",
+      "id": "about_url",
+      "label": "Our Story page URL"
     },
     {
-      "type": "header",
-      "content": "t:content.padding"
+      "type": "url",
+      "id": "wishlist_url",
+      "label": "Wishlist page URL"
     },
     {
-      "type": "range",
-      "id": "padding-block-start",
-      "label": "t:settings.top",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 20
+      "type": "url",
+      "id": "contact_url",
+      "label": "Contact page URL"
     },
     {
-      "type": "range",
-      "id": "padding-block-end",
-      "label": "t:settings.bottom",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 20
-    }
-  ],
-  "presets": [
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter heading",
+      "default": "Join the circle"
+    },
     {
-      "name": "t:names.footer",
-      "category": "t:categories.footer",
-      "settings": {
-        "gap": 20,
-        "padding-block-start": 36,
-        "padding-block-end": 36
-      },
-      "blocks": {
-        "newsletter-group": {
-          "type": "group",
-          "settings": {
-            "content_direction": "column",
-            "vertical_on_mobile": true,
-            "horizontal_alignment": "flex-start",
-            "vertical_alignment": "center",
-            "gap": 6,
-            "width": "fill"
-          },
-          "blocks": {
-            "newsletter-heading": {
-              "type": "text",
-              "settings": {
-                "text": "t:html_defaults.join_our_email_list",
-                "width": "100%",
-                "alignment": "left",
-                "type_preset": "h3"
-              }
-            },
-            "newsletter-text": {
-              "type": "text",
-              "settings": {
-                "text": "t:html_defaults.get_exclusive_deals_and_early_access_to_new_products",
-                "width": "100%",
-                "alignment": "left",
-                "type_preset": "rte"
-              }
-            }
-          },
-          "block_order": ["newsletter-heading", "newsletter-text"]
-        },
-        "newsletter-form": {
-          "type": "email-signup",
-          "settings": {
-            "width": "fill"
-          }
-        }
-      },
-      "block_order": ["newsletter-group", "newsletter-form"]
+      "type": "text",
+      "id": "newsletter_copy",
+      "label": "Newsletter description",
+      "default": "Early access to 1-of-1 limited editions, bridal drops and atelier stories."
+    },
+    {
+      "type": "text",
+      "id": "payment_icons_url",
+      "label": "Payment icons image URL",
+      "default": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp"
+    },
+    {
+      "type": "image_picker",
+      "id": "heritage_artwork",
+      "label": "Footer heritage artwork"
+    },
+    {
+      "type": "text",
+      "id": "heritage_artwork_url",
+      "label": "Footer heritage artwork CDN URL (fallback)",
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Hand-Painted_Heritage_Bangle_Craft.png?v=1795822602"
     }
   ]
 }

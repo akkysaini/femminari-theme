@@ -1,274 +1,235 @@
-
-
-<script
-  src="{{ 'results-list.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
-
-{% javascript %}
-  const url = new URL(window.location.href);
-  if (url.hash) {
-    document.addEventListener(
-      'DOMContentLoaded',
-      () => {
-        const card = document.getElementById(url.hash.slice(1));
-        if (card) {
-          card.scrollIntoView({ behavior: 'instant' });
-        }
-      },
-      { once: true }
-    );
-  }
-{% endjavascript %}
-
-{% comment %} We always render this full-width, as the child blocks have width: page/full settings {% endcomment %}
-{% liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+{%- liquid
+  assign col_desc = collection.description | strip_html
+  if col_desc == blank
+    assign col_desc = 'Handcrafted Indian bangles, statement kadas, bridal stacks and 1-of-1 limited editions.'
   endif
-%}
+-%}
 
-{% render 'collection-wrapper-styles' %}
+<section class="w sec" style="padding-top:36px">
+  <p class="bc">
+    <a href="{{ routes.root_url }}">Home</a> /
+    <a href="{{ routes.all_products_collection_url }}">Shop</a>
+    {%- if collection.handle != 'all' -%}
+      / {{ collection.title | escape }}
+    {%- endif -%}
+  </p>
 
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
-<collection-component view-event-payload="{{ collection | standard_event_data: 'view' | escape }}">
-  <results-list
-    class="section product-grid-container{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-    style="--padding-block-start: {{ section.settings.padding-block-start }}px; --padding-block-end: {{ section.settings.padding-block-end }}px;"
-    section-id="{{ section.id }}"
-    infinite-scroll="{{ section.settings.enable_infinite_scroll }}"
-  >
-    {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
-
-    <div
-      class="collection-wrapper grid gap-style{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
-    >
-      {% content_for 'block',
-        type: 'filters',
-        id: 'filters',
-        results: collection,
-        results_size: collection.products_count
-      %}
-
-      {% assign products_per_page = 24 %}
-
-      {% if section.settings.enable_infinite_scroll == false %}
-        {% assign products_per_page = section.settings.products_per_page %}
-      {% endif %}
-
-      {% paginate collection.products by products_per_page %}
-        {% capture children %}
-          {% for product in collection.products %}
-            <li
-              id="{{ section.id }}-{{ product.id }}"
-              class="product-grid__item product-grid__item--{{ forloop.index0 }}"
-              data-page="{{ paginate.current_page }}"
-              data-product-id="{{ product.id }}"
-              ref="cards[]"
-            >
-              {% content_for 'block',
-                type: '_product-card',
-                id: 'product-card',
-                closest.product: product,
-                product_view_context: 'collection'
-              %}
-            </li>
-          {% endfor %}
-        {% endcapture %}
-
-        {% render 'product-grid',
-          section: section,
-          children: children,
-          products: collection.products,
-          paginate: paginate,
-          enable_infinite_scroll: section.settings.enable_infinite_scroll
-        %}
-      {% endpaginate %}
+  <div class="col-hero">
+    <div>
+      <div class="eye">
+        {%- if collection.handle == 'all' -%}The collection{%- else -%}Collection{%- endif -%}
+      </div>
+      <h1>
+        {%- if collection.handle == 'all' -%}All bangles{%- else -%}{{ collection.title | escape }}{%- endif -%}
+      </h1>
+      <p class="col-hero-desc">{{ col_desc | escape }}</p>
     </div>
-  </results-list>
-</collection-component>
+    <span class="col-count" id="ct">
+      {{ collection.products_count }} {% if collection.products_count == 1 %}piece{% else %}pieces{% endif %}
+    </span>
+  </div>
+
+  <div class="fl">
+    <div class="fl-chips">
+      <a class="chip{% if collection.handle == 'all' %} on{% endif %}" href="{{ routes.all_products_collection_url }}">All</a>
+      <a class="chip{% if collection.handle == 'everyday-stacks' %} on{% endif %}" href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
+      <a class="chip{% if collection.handle == 'statement-kadas' %} on{% endif %}" href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
+      <a class="chip{% if collection.handle == 'bridal-wedding' %} on{% endif %}" href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
+      <a class="chip{% if collection.handle == 'gifting' %} on{% endif %}" href="{{ routes.collections_url }}/gifting">Gifting</a>
+      <a class="chip{% if collection.handle == 'limited-edition' %} on{% endif %}" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+    </div>
+
+    <div class="fl-ctrls">
+      <select id="fp" aria-label="Filter by price">
+        <option value="">Any price</option>
+        <option value="1">Under ₹2,500</option>
+        <option value="2">₹2,500 to ₹3,500</option>
+        <option value="3">Above ₹3,500</option>
+      </select>
+      <select id="fo" aria-label="Sort products">
+        <option value="">Featured</option>
+        <option value="a">Price: low to high</option>
+        <option value="d">Price: high to low</option>
+        <option value="n">Name: A to Z</option>
+      </select>
+    </div>
+  </div>
+
+  {%- paginate collection.products by 48 -%}
+    <div class="g4" id="gr">
+      {%- for product in collection.products -%}
+        <div
+          class="card-wrap"
+          style="display:contents"
+          data-price="{{ product.price }}"
+          data-title="{{ product.title | escape }}"
+        ></div>
+      {%- endfor -%}
+
+      {%- if collection.products.size > 0 -%}
+        {%- for product in collection.products -%}
+          {%- liquid
+            assign primary_image = product.featured_image
+            assign secondary_image = product.images[1]
+            assign badge_label = product.metafields.femminari.badge.value | default: ''
+            assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
+            assign rating_val = product.metafields.femminari.rating.value | default: '4.9'
+
+            if badge_label == blank
+              for tag in product.tags
+                if tag contains 'badge:'
+                  assign badge_label = tag | remove: 'badge:'
+                elsif tag contains 'badge-tone:'
+                  assign badge_tone = tag | remove: 'badge-tone:'
+                elsif tag contains 'rating:'
+                  assign rating_val = tag | remove: 'rating:'
+                endif
+              endfor
+            endif
+
+            assign discount_pct = 0
+            if product.compare_at_price_max > product.price
+              assign price_diff = product.compare_at_price_max | minus: product.price
+              assign discount_pct = price_diff | times: 100 | divided_by: product.compare_at_price_max
+            endif
+
+            if badge_label == blank and discount_pct > 0
+              assign badge_label = 'Save ' | append: discount_pct | append: '%'
+              assign badge_tone = 'save'
+            endif
+
+            assign is_ltd = false
+            if badge_tone == 'ltd' or product.tags contains 'limited-edition'
+              assign is_ltd = true
+            endif
+          -%}
+          <article
+            class="card"
+            data-product-handle="{{ product.handle }}"
+            data-price="{{ product.price }}"
+            data-title="{{ product.title | escape }}"
+          >
+            <div class="card-media">
+              <a href="{{ product.url }}">
+                <div class="ph r34">
+                  {%- if primary_image != blank -%}
+                    <img
+                      src="{{ primary_image | image_url: width: 720 }}"
+                      srcset="{{ primary_image | image_url: width: 400 }} 400w, {{ primary_image | image_url: width: 720 }} 720w"
+                      sizes="(max-width: 860px) 46vw, 24vw"
+                      alt="{{ primary_image.alt | default: product.title | escape }}"
+                      width="{{ primary_image.width | default: 720 }}"
+                      height="{{ primary_image.height | default: 960 }}"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                  {%- endif -%}
+                  {%- if secondary_image != blank -%}
+                    <img
+                      class="h2"
+                      src="{{ secondary_image | image_url: width: 720 }}"
+                      alt=""
+                      width="{{ secondary_image.width | default: 720 }}"
+                      height="{{ secondary_image.height | default: 960 }}"
+                      loading="lazy"
+                      decoding="async"
+                    >
+                  {%- endif -%}
+                  {%- if badge_label != blank -%}
+                    <i class="tag{% if badge_tone != blank %} tag-{{ badge_tone }}{% endif %}">{{ badge_label | escape }}</i>
+                  {%- endif -%}
+                  {%- if rating_val != blank -%}
+                    <span class="card-rat" aria-label="{{ 'femminari.product.rated_out_of' | t: rating: rating_val }}">
+                      <i>★</i>{{ rating_val | escape }}
+                    </span>
+                  {%- endif -%}
+                </div>
+              </a>
+              <button
+                class="sv-ic"
+                type="button"
+                data-fn-wish
+                data-handle="{{ product.handle }}"
+                aria-label="{{ 'femminari.wishlist.save' | t }}"
+                aria-pressed="false"
+              >
+                {% render 'icon', name: 'heart', size: 16 %}
+              </button>
+            </div>
+
+            <a href="{{ product.url }}">
+              <h3>{{ product.title | escape }}</h3>
+            </a>
+
+            <div class="card-pr">
+              <span>{{ product.price | money_without_trailing_zeros }}</span>
+              {%- if product.compare_at_price_max > product.price -%}
+                <del>{{ product.compare_at_price_max | money_without_trailing_zeros }}</del>
+                <span class="card-off">{{ discount_pct }}% OFF</span>
+              {%- endif -%}
+            </div>
+
+            {%- if product.available -%}
+              <button class="add" type="button" data-fn-qsz data-handle="{{ product.handle }}">
+                {{ 'femminari.product.choose_size' | t }}
+              </button>
+            {%- else -%}
+              <button class="add" type="button" disabled>
+                {{ 'products.product.sold_out' | t }}
+              </button>
+            {%- endif -%}
+
+            <script type="application/json" data-fn-card-json>
+              {
+                "id": {{ product.id }},
+                "handle": {{ product.handle | json }},
+                "title": {{ product.title | json }},
+                "type": {{ product.type | json }},
+                "url": {{ product.url | json }},
+                "price": {{ product.price | json }},
+                "priceFormatted": {{ product.price | money_without_trailing_zeros | json }},
+                "image": {{ primary_image | image_url: width: 320 | json }},
+                "isLimited": {{ is_ltd | json }},
+                "variants": [
+                  {%- for v in product.variants -%}
+                    {
+                      "id": {{ v.id }},
+                      "title": {{ v.title | json }},
+                      "option1": {{ v.option1 | json }},
+                      "available": {{ v.available | json }},
+                      "priceFormatted": {{ v.price | money_without_trailing_zeros | json }},
+                      "inventoryQuantity": {{ v.inventory_quantity | json }}
+                    }{% unless forloop.last %},{% endunless %}
+                  {%- endfor -%}
+                ]
+              }
+            </script>
+          </article>
+        {%- endfor -%}
+      {%- else -%}
+        <div class="col-empty">
+          <p style="margin:0 0 14px">{{ 'content.no_products_found' | t }}</p>
+          <a class="pill-btn" href="{{ routes.all_products_collection_url }}">View all bangles</a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if paginate.pages > 1 -%}
+      <div style="margin-top:36px;text-align:center">
+        {{ paginate | default_pagination }}
+      </div>
+    {%- endif -%}
+  {%- endpaginate -%}
+
+  <div class="col-help">
+    <p><b>Unsure of your bangle size?</b> Measure your hand in seconds with our quick guide.</p>
+    <button class="pill-btn" type="button" data-fn-size-guide>Open size guide</button>
+  </div>
+</section>
 
 {% schema %}
 {
-  "name": "t:names.collection_container",
-  "enabled_on": {
-    "templates": ["collection"]
-  },
-  "settings": [
-    {
-      "type": "select",
-      "id": "layout_type",
-      "label": "t:settings.type",
-      "options": [
-        {
-          "value": "grid",
-          "label": "t:options.grid"
-        },
-        {
-          "value": "organic",
-          "label": "t:options.editorial"
-        }
-      ],
-      "default": "grid"
-    },
-    {
-      "type": "select",
-      "id": "product_card_size",
-      "label": "t:settings.card_size",
-      "options": [
-        {
-          "value": "small",
-          "label": "t:options.small"
-        },
-        {
-          "value": "medium",
-          "label": "t:options.medium"
-        },
-        {
-          "value": "large",
-          "label": "t:options.large"
-        },
-        {
-          "value": "extra-large",
-          "label": "t:options.extra_large"
-        }
-      ],
-      "default": "medium",
-      "visible_if": "{{ section.settings.layout_type == 'grid' }}"
-    },
-    {
-      "type": "select",
-      "id": "mobile_product_card_size",
-      "label": "t:settings.mobile_card_size",
-      "options": [
-        {
-          "value": "small",
-          "label": "t:options.small"
-        },
-        {
-          "value": "large",
-          "label": "t:options.large"
-        }
-      ],
-      "default": "small"
-    },
-    {
-      "type": "checkbox",
-      "id": "enable_infinite_scroll",
-      "label": "t:settings.auto_load_products",
-      "default": true
-    },
-    {
-      "type": "range",
-      "id": "products_per_page",
-      "label": "t:settings.products_per_page",
-      "min": 8,
-      "max": 36,
-      "step": 4,
-      "default": 24,
-      "visible_if": "{{ section.settings.enable_infinite_scroll == false }}"
-    },
-    {
-      "type": "header",
-      "content": "t:content.layout"
-    },
-    {
-      "type": "select",
-      "id": "product_grid_width",
-      "label": "t:settings.width",
-      "options": [
-        {
-          "value": "centered",
-          "label": "t:options.page"
-        },
-        {
-          "value": "full-width",
-          "label": "t:options.full"
-        }
-      ],
-      "default": "centered"
-    },
-    {
-      "type": "checkbox",
-      "id": "full_width_on_mobile",
-      "label": "t:settings.full_width_on_mobile",
-      "default": true,
-      "visible_if": "{{ section.settings.product_grid_width != 'full-width' }}"
-    },
-    {
-      "type": "range",
-      "id": "columns_gap_horizontal",
-      "label": "t:settings.horizontal_gap",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "columns_gap_vertical",
-      "label": "t:settings.vertical_gap",
-      "min": 0,
-      "max": 50,
-      "step": 1,
-      "unit": "px",
-      "default": 16
-    },
-    {
-      "type": "range",
-      "id": "padding-inline-start",
-      "label": "t:settings.left_padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "padding-inline-end",
-      "label": "t:settings.right_padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "header",
-      "content": "t:content.section_layout"
-    },
-    {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:settings.background_color",
-      "placeholder": "t:settings.default"
-    },
-    {
-      "type": "range",
-      "id": "padding-block-start",
-      "label": "t:settings.top_padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 8
-    },
-    {
-      "type": "range",
-      "id": "padding-block-end",
-      "label": "t:settings.bottom_padding",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 8
-    }
-  ],
-  "presets": []
+  "name": "FemmiNari Collection",
+  "settings": []
 }
 {% endschema %}

@@ -400,5 +400,35 @@
       "default_title": "Default Title",
       "sticky_add_to_cart": "Quick add to cart bar"
     }
+  },
+  "femminari": {
+    "product": {
+      "choose_size": "Choose size",
+      "rated_out_of": "Rated {{ rating }} out of 5",
+      "add_to_bag": "Add to bag",
+      "buy_now": "Buy it now",
+      "size_guide": "Size guide",
+      "select_size": "Select size",
+      "in_stock": "In stock · Dispatches within 24–48 hours",
+      "limited_note": "Limited edition: only 1 piece crafted — never recreated.",
+      "tax_note": "Incl. all taxes · Free shipping above ₹1,999"
+    },
+    "wishlist": {
+      "title": "Wishlist",
+      "save": "Save to wishlist",
+      "remove": "Remove from wishlist",
+      "empty": "Nothing saved yet. Tap the heart icon on any piece you love."
+    },
+    "cart": {
+      "title": "Your bag",
+      "empty": "Your bag is empty.",
+      "subtotal": "Subtotal",
+      "checkout": "Checkout",
+      "gift_note_label": "Complimentary gift note",
+      "gift_note_placeholder": "Add a personal message for the wax-sealed card…"
+    },
+    "search": {
+      "placeholder": "Search bangles, kadas, gifts…"
+    }
   }
 }

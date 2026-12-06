@@ -1,0 +1,72 @@
+{%- assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode -%}
+
+<section class="w sec" style="padding-top:56px;max-width:760px">
+  <div class="eye">Atelier concierge</div>
+  <h1>{{ page.title | default: 'Say hello' | escape }}</h1>
+  <div class="rule"></div>
+  <p>Questions about bangle sizing, bridal party customisation, gifting or an order? Send us a note.</p>
+
+  {%- form 'contact', class: 'cf2' -%}
+    {%- if form.posted_successfully? -%}
+      <p style="padding:14px 16px;background:#EDF5EE;color:#1F5B2C;border-radius:8px;font-weight:500">
+        {{ 'blocks.contact_form.post_success' | t }}
+      </p>
+    {%- elsif form.errors -%}
+      <div class="warn">{{ form.errors | default_errors }}</div>
+    {%- endif -%}
+
+    <input
+      required
+      name="contact[name]"
+      aria-label="{{ 'blocks.contact_form.name' | t }}"
+      placeholder="Your name"
+      value="{{ form.name | escape }}"
+    >
+    <input
+      type="email"
+      required
+      name="contact[email]"
+      aria-label="{{ 'blocks.contact_form.email' | t }}"
+      placeholder="Your email"
+      value="{{ form.email | escape }}"
+    >
+    <textarea
+      required
+      rows="5"
+      name="contact[body]"
+      aria-label="{{ 'blocks.contact_form.comment' | t }}"
+      placeholder="Your message"
+    >{{ form.body | escape }}</textarea>
+    <button class="add fill" type="submit">Send message</button>
+  {%- endform -%}
+
+  <div class="ct-cards">
+    <div class="ct-card">
+      <b>Email</b>
+      <span>{{ settings.fn_atelier_email | default: 'care@femminari.com' | escape }}</span>
+    </div>
+    <div class="ct-card">
+      <b>WhatsApp</b>
+      <span>
+        <a
+          href="https://wa.me/{{ settings.fn_whatsapp_number | default: '919999384431' | remove: '+' | remove: ' ' }}?text={{ wa_msg }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          +{{ settings.fn_whatsapp_number | default: '919999384431' | remove: '+' }}
+        </a>
+      </span>
+    </div>
+    <div class="ct-card">
+      <b>Atelier Hours</b>
+      <span>{{ settings.fn_atelier_hours | default: 'Mon–Sat · 10 AM – 7 PM' | escape }}</span>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FemmiNari Contact",
+  "settings": []
+}
+{% endschema %}

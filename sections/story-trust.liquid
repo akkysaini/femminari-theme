@@ -1,0 +1,176 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+-%}
+
+<div class="{{ band_class }}">
+  <section class="w sec ctr">
+    {%- if section.settings.eyebrow != blank -%}
+      <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+    {%- endif -%}
+
+    {%- if section.settings.lead_before != blank or section.settings.lead_highlight != blank or section.settings.lead_after != blank -%}
+      <p class="lead">
+        {{ section.settings.lead_before | escape }}
+        {%- if section.settings.lead_highlight != blank -%}
+          <span class="hl">{{ section.settings.lead_highlight | escape }}</span>
+        {%- endif -%}
+        {{ section.settings.lead_after | escape }}
+      </p>
+    {%- endif -%}
+
+    <div class="rule"></div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="trust-row">
+        {%- for block in section.blocks -%}
+          <div class="trust-item" {{ block.shopify_attributes }}>
+            <span class="trust-ic" aria-hidden="true">
+              {% render 'icon', name: block.settings.icon, size: 18 %}
+            </span>
+            <div>
+              <b>{{ block.settings.title | escape }}</b>
+              <span>{{ block.settings.subtitle | escape }}</span>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.button_label != blank -%}
+      <a class="btn" href="{{ section.settings.button_link | default: '/pages/about' }}">
+        {{ section.settings.button_label | escape }}
+      </a>
+    {%- endif -%}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Story & Trust Strip",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "white"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The FemmiNari story"
+    },
+    {
+      "type": "text",
+      "id": "lead_before",
+      "label": "Lead text (before highlight)",
+      "default": "FemmiNari is more than a name. It is a declaration of "
+    },
+    {
+      "type": "text",
+      "id": "lead_highlight",
+      "label": "Highlighted phrase",
+      "default": "feminine grace"
+    },
+    {
+      "type": "text",
+      "id": "lead_after",
+      "label": "Lead text (after highlight)",
+      "default": " and the living legacy of Indian artisanal mastery."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Read our story"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "trust_item",
+      "name": "Trust Pillar",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "star", "label": "Star" },
+            { "value": "gem", "label": "Gem" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "shield", "label": "Shield" }
+          ],
+          "default": "star"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Handcrafted in India"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Artisan-made small batches"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Story & Trust Strip",
+      "blocks": [
+        {
+          "type": "trust_item",
+          "settings": {
+            "icon": "star",
+            "title": "Handcrafted in India",
+            "subtitle": "Artisan-made small batches"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "icon": "gem",
+            "title": "1-of-1 Limited Editions",
+            "subtitle": "Made once, never recreated"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "icon": "gift",
+            "title": "Gift-Ready Unboxing",
+            "subtitle": "Silk ribbon & wax-sealed box"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "icon": "shield",
+            "title": "Insured Pan-India Delivery",
+            "subtitle": "Safe packaging & easy sizing"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

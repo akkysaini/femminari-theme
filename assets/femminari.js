@@ -1,0 +1,887 @@
+(function () {
+  'use strict';
+
+  const SZ_INFO = {
+    '2.2': '2¼ in / 57 mm',
+    '2.4': '2½ in / 64 mm',
+    '2.6': '2¾ in / 70 mm',
+    '2.8': '3 in / 76 mm',
+    '2.10': '3¼ in / 83 mm'
+  };
+
+  const ROUTES = window.FemmiNariRoutes || {
+    cartAdd: '/cart/add.js',
+    cartChange: '/cart/change.js',
+    cartUpdate: '/cart/update.js',
+    cartUrl: '/cart',
+    suggestUrl: '/search/suggest.json',
+    checkoutUrl: '/checkout'
+  };
+
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  function formatINR(paise) {
+    const rupees = Math.round(Number(paise || 0) / 100);
+    return '₹' + rupees.toLocaleString('en-IN');
+  }
+
+  function toast(msg) {
+    const el = $('#ts');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(el._tid);
+    el._tid = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+
+  /* ---------- Wishlist (localStorage) ---------- */
+  const WISH_KEY = 'fn_wishlist_handles';
+  const GIFT_KEY = 'fn_gift_note';
+
+  function getWishlist() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(WISH_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveWishlist(list) {
+    try {
+      localStorage.setItem(WISH_KEY, JSON.stringify(list));
+    } catch (_) {}
+    syncWishlistUI();
+  }
+
+  function syncWishlistUI() {
+    const list = getWishlist();
+    $$('.wc').forEach(badge => {
+      badge.textContent = list.length;
+      badge.classList.toggle('has-items', list.length > 0);
+    });
+    $$('[data-fn-wish]').forEach(btn => {
+      const handle = btn.dataset.handle;
+      const on = list.includes(handle);
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (btn.classList.contains('sv-ic') || btn.classList.contains('pd-wish')) {
+        btn.setAttribute('aria-label', on ? 'Remove from wishlist' : 'Save to wishlist');
+      }
+    });
+  }
+
+  function toggleWishlist(handle) {
+    if (!handle) return;
+    const list = getWishlist();
+    const idx = list.indexOf(handle);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      toast('Removed from wishlist');
+    } else {
+      list.push(handle);
+      toast('Saved to wishlist');
+    }
+    saveWishlist(list);
+    if ($('#fn-wishlist-grid')) {
+      renderWishlistPage();
+    }
+  }
+
+  async function renderWishlistPage() {
+    const grid = $('#fn-wishlist-grid');
+    if (!grid) return;
+    const handles = getWishlist();
+    if (!handles.length) {
+      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--mu)">Nothing saved yet. Tap the heart icon on any piece you love.</p>';
+      return;
+    }
+    const items = await Promise.all(
+      handles.map(h =>
+        fetch('/products/' + encodeURIComponent(h) + '.js')
+          .then(r => (r.ok ? r.json() : null))
+          .catch(() => null)
+      )
+    );
+    const valid = items.filter(Boolean);
+    if (!valid.length) {
+      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--mu)">Nothing saved yet. Tap the heart icon on any piece you love.</p>';
+      return;
+    }
+    grid.innerHTML = valid
+      .map(p => {
+        const img = p.featured_image || (p.images && p.images[0]) || '';
+        const img2 = (p.images && p.images[1]) || '';
+        const cmp = p.compare_at_price && p.compare_at_price > p.price ? p.compare_at_price : 0;
+        const pct = cmp ? Math.round(((cmp - p.price) / cmp) * 100) : 0;
+        const cardData = JSON.stringify({
+          id: p.id,
+          handle: p.handle,
+          title: p.title,
+          type: p.type,
+          url: p.url,
+          price: p.price,
+          priceFormatted: formatINR(p.price),
+          image: img,
+          isLimited: (p.tags || []).includes('limited-edition'),
+          variants: (p.variants || []).map(v => ({
+            id: v.id,
+            title: v.title,
+            option1: v.option1,
+            available: v.available,
+            priceFormatted: formatINR(v.price)
+          }))
+        }).replace(/</g, '\\u003c');
+
+        return `
+          <article class="card" data-product-handle="${p.handle}">
+            <div class="card-media">
+              <a href="${p.url}">
+                <div class="ph r34">
+                  ${img ? `<img src="${img}" alt="${p.title.replace(/"/g, '&quot;')}" loading="lazy" decoding="async">` : ''}
+                  ${img2 ? `<img class="h2" src="${img2}" alt="" loading="lazy" decoding="async">` : ''}
+                </div>
+              </a>
+              <button class="sv-ic on" type="button" data-fn-wish data-handle="${p.handle}" aria-label="Remove from wishlist" aria-pressed="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+              </button>
+            </div>
+            <a href="${p.url}"><h3>${p.title}</h3></a>
+            <div class="card-pr">
+              <span>${formatINR(p.price)}</span>
+              ${cmp ? `<del>${formatINR(cmp)}</del><span class="card-off">${pct}% OFF</span>` : ''}
+            </div>
+            <button class="add" type="button" data-fn-qsz data-handle="${p.handle}">Choose size</button>
+            <script type="application/json" data-fn-card-json>${cardData}</script>
+          </article>`;
+      })
+      .join('');
+    syncWishlistUI();
+  }
+
+  /* ---------- Drawers & Modals ---------- */
+  function closeAll() {
+    $$('.dr').forEach(d => d.classList.remove('open'));
+    $('#ov')?.classList.remove('on');
+    $('#md')?.classList.remove('on');
+    $('#hres')?.classList.remove('on');
+    const hd = $('#hd');
+    if (hd) {
+      hd.classList.add('cl');
+      setTimeout(() => hd.classList.remove('cl'), 450);
+    }
+  }
+
+  function openDrawer(sel) {
+    closeAll();
+    const dr = $(sel);
+    if (!dr) return;
+    dr.classList.add('open');
+    $('#ov')?.classList.add('on');
+    if (sel === '#fn-search-drawer') {
+      setTimeout(() => $('#fn-drawer-q')?.focus(), 250);
+    }
+  }
+
+  function openModal(html) {
+    closeAll();
+    const md = $('#md');
+    if (!md) return;
+    md.innerHTML = `<div class="mb" role="dialog" aria-modal="true">${html}<button class="add fill" type="button" data-fn-close>Close</button></div>`;
+    md.classList.add('on');
+  }
+
+  function openSizeGuide() {
+    const rows = [
+      ['2.2', '2¼ in', '57 mm'],
+      ['2.4', '2½ in', '64 mm'],
+      ['2.6', '2¾ in', '70 mm'],
+      ['2.8', '3 in', '76 mm'],
+      ['2.10', '3¼ in', '83 mm']
+    ];
+    openModal(
+      `<h3>Size chart</h3>
+      <table>
+        <thead><tr><th>Size</th><th>Inches</th><th>Millimetres</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>
+      </table>
+      <p style="font-size:14px;color:var(--mu);margin:0 0 18px">Measure the widest part of your hand with your thumb tucked in and choose the closest inner diameter.</p>`
+    );
+  }
+
+  function openQuickSize(cardEl) {
+    const script = $('[data-fn-card-json]', cardEl);
+    if (!script) return;
+    let data;
+    try {
+      data = JSON.parse(script.textContent);
+    } catch (_) {
+      return;
+    }
+    const btns = (data.variants || [])
+      .map(v => {
+        const label = v.option1 || v.title;
+        const mm = SZ_INFO[label] ? SZ_INFO[label].split(' / ')[1] : '';
+        return `<button class="qsz-btn" type="button" data-fn-qsz-add data-variant-id="${v.id}" ${v.available ? '' : 'disabled'}>
+          ${label}${mm ? `<small>${mm}</small>` : ''}
+        </button>`;
+      })
+      .join('');
+
+    openModal(`
+      <div class="qsz-hd">
+        ${data.image ? `<img src="${data.image}" alt="${data.title.replace(/"/g, '&quot;')}">` : ''}
+        <div>
+          <div class="eye" style="margin-bottom:4px">${data.type || 'FemmiNari'}</div>
+          <h3 style="margin:0;font-size:24px">${data.title}</h3>
+          <p style="margin:4px 0 0;color:var(--mu)">${data.priceFormatted}</p>
+        </div>
+      </div>
+      <p style="margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:500">Select bangle size to add</p>
+      <div class="qsz-grid">${btns}</div>
+      <a class="lnk" href="${data.url}" style="display:inline-block;margin-bottom:16px">View full product details →</a>
+    `);
+  }
+
+  /* ---------- Cart Operations (Shopify AJAX + Section Rendering) ---------- */
+  function syncCartBadges(count) {
+    $$('.cc').forEach(b => {
+      b.textContent = count;
+      b.classList.toggle('has-items', count > 0);
+    });
+  }
+
+  async function refreshCartDrawer(openAfter) {
+    try {
+      const res = await fetch('/?section_id=cart-drawer');
+      if (!res.ok) return;
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const fresh = $('#fn-cart-drawer', doc);
+      const current = $('#fn-cart-drawer');
+      if (fresh && current) {
+        current.innerHTML = fresh.innerHTML;
+        const countEl = $('[data-fn-cart-count]', current);
+        if (countEl) {
+          syncCartBadges(Number(countEl.dataset.fnCartCount || 0));
+        }
+        syncGiftNoteInputs();
+      }
+      if (openAfter) {
+        openDrawer('#fn-cart-drawer');
+      }
+    } catch (err) {
+      console.error('Cart refresh failed', err);
+    }
+  }
+
+  async function addToCart(variantId, quantity, properties) {
+    const payload = {
+      items: [
+        {
+          id: Number(variantId),
+          quantity: Number(quantity || 1),
+          properties: properties || {}
+        }
+      ]
+    };
+    const res = await fetch(ROUTES.cartAdd, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast(data.description || data.message || 'Could not add to bag');
+      return false;
+    }
+    await refreshCartDrawer(true);
+    return true;
+  }
+
+  async function changeCartLine(line, quantity) {
+    const res = await fetch(ROUTES.cartChange, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ line: Number(line), quantity: Number(quantity) })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast(data.description || data.message || 'Maximum available quantity reached');
+    } else {
+      syncCartBadges(data.item_count || 0);
+    }
+    await refreshCartDrawer(false);
+  }
+
+  let noteTimer = null;
+  function syncGiftNoteInputs() {
+    let saved = '';
+    try {
+      saved = localStorage.getItem(GIFT_KEY) || '';
+    } catch (_) {}
+    const cartInput = $('#cart-note');
+    if (cartInput && !cartInput.value && saved) {
+      cartInput.value = saved;
+    }
+  }
+
+  function updateCartNote(val) {
+    try {
+      localStorage.setItem(GIFT_KEY, val);
+    } catch (_) {}
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      fetch(ROUTES.cartUpdate, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ note: val })
+      }).catch(() => {});
+    }, 350);
+  }
+
+  /* ---------- Announcement Bar ---------- */
+  function initAnnouncements() {
+    $$('[data-fn-ann]').forEach(bar => {
+      const trk = $('.bar-trk', bar);
+      if (!trk || !trk.children.length) return;
+      let idx = 0;
+      let timer = null;
+      const total = trk.children.length;
+
+      const go = n => {
+        idx = (n + total) % total;
+        trk.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+      };
+
+      const play = () => {
+        clearInterval(timer);
+        if (total <= 1 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+        timer = setInterval(() => go(idx + 1), 4500);
+      };
+
+      bar.addEventListener('click', e => {
+        if (e.target.closest('[data-fn-ann-prev]')) {
+          go(idx - 1);
+          play();
+        } else if (e.target.closest('[data-fn-ann-next]')) {
+          go(idx + 1);
+          play();
+        }
+      });
+
+      bar.addEventListener('mouseenter', () => clearInterval(timer));
+      bar.addEventListener('mouseleave', play);
+      play();
+    });
+  }
+
+  /* ---------- Hero Card-Peek Infinite Carousel ---------- */
+  function initHeroSliders() {
+    $$('[data-fn-hero]').forEach(sec => {
+      const trk = $('.trk', sec);
+      if (!trk) return;
+      const realSlides = Array.from(trk.children).filter(el => !el.hasAttribute('aria-hidden'));
+      const count = realSlides.length;
+      if (count <= 1) {
+        if (trk.children[0]) trk.children[0].classList.add('is-active');
+        return;
+      }
+
+      let si = 1;
+      let timer = null;
+      let locked = false;
+
+      const dots = $$('.dt', sec);
+
+      const syncUi = realIdx => {
+        Array.from(trk.children).forEach((el, idx) => el.classList.toggle('is-active', idx === si));
+        dots.forEach((d, i) => d.classList.toggle('on', i === realIdx));
+      };
+
+      const apply = instant => {
+        const slide = trk.children[si];
+        if (!slide) return;
+        const x = slide.offsetLeft;
+        if (instant) trk.style.transition = 'none';
+        trk.style.transform = `translate3d(-${x}px, 0, 0)`;
+        if (instant) {
+          trk.offsetWidth;
+          trk.style.transition = '';
+        }
+        const realIdx = ((si - 1) % count + count) % count;
+        syncUi(realIdx);
+      };
+
+      const go = (n, instant) => {
+        if (locked && !instant) return;
+        const reduced = instant || matchMedia('(prefers-reduced-motion:reduce)').matches;
+        si = Math.max(0, Math.min(count + 1, n));
+        if (reduced) {
+          if (si === 0) si = count;
+          if (si === count + 1) si = 1;
+          apply(true);
+          return;
+        }
+        if (si === 0 || si === count + 1) locked = true;
+        apply(false);
+      };
+
+      const play = () => {
+        clearInterval(timer);
+        if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+        timer = setInterval(() => go(si + 1, false), 5500);
+      };
+
+      apply(true);
+
+      trk.addEventListener('transitionend', e => {
+        if (e.target !== trk || e.propertyName !== 'transform') return;
+        if (si === 0) {
+          si = count;
+          apply(true);
+        } else if (si === count + 1) {
+          si = 1;
+          apply(true);
+        }
+        locked = false;
+      });
+
+      sec.addEventListener('click', e => {
+        const prev = e.target.closest('[data-fn-hero-prev]');
+        const next = e.target.closest('[data-fn-hero-next]');
+        const dot = e.target.closest('[data-fn-hero-dot]');
+        if (prev) {
+          go(si - 1, false);
+          play();
+        } else if (next) {
+          go(si + 1, false);
+          play();
+        } else if (dot) {
+          go(Number(dot.dataset.fnHeroDot) + 1, false);
+          play();
+        }
+      });
+
+      let x0 = 0;
+      sec.addEventListener('touchstart', e => {
+        x0 = e.touches[0].clientX;
+        clearInterval(timer);
+      }, { passive: true });
+
+      sec.addEventListener('touchend', e => {
+        const d = e.changedTouches[0].clientX - x0;
+        if (Math.abs(d) > 40) go(si + (d < 0 ? 1 : -1), false);
+        play();
+      });
+
+      sec.addEventListener('mouseenter', () => clearInterval(timer));
+      sec.addEventListener('mouseleave', play);
+      window.addEventListener('resize', () => apply(true));
+      play();
+    });
+  }
+
+  /* ---------- Reviews Marquee ---------- */
+  function initReviewsMarquee() {
+    $$('[data-fn-rv-vp]').forEach(vp => {
+      const trk = $('.rv-trk', vp);
+      if (!trk) return;
+      let tid = null;
+      const pause = () => {
+        clearTimeout(tid);
+        trk.classList.add('is-paused');
+      };
+      const resume = ms => {
+        clearTimeout(tid);
+        tid = setTimeout(() => trk.classList.remove('is-paused'), ms);
+      };
+      vp.addEventListener('touchstart', pause, { passive: true });
+      vp.addEventListener('touchend', () => resume(1400), { passive: true });
+      vp._rvNudge = dir => {
+        pause();
+        vp.scrollBy({ left: dir * Math.max(280, vp.clientWidth * 0.65), behavior: 'smooth' });
+        resume(1600);
+      };
+    });
+  }
+
+  /* ---------- Predictive Search ---------- */
+  let searchCtrl = null;
+  async function runSearch(query, targetEl) {
+    if (!targetEl) return;
+    const q = (query || '').trim();
+    if (!q) {
+      const chips = targetEl.dataset.popularHtml || '';
+      targetEl.innerHTML = chips;
+      return;
+    }
+    if (searchCtrl) searchCtrl.abort();
+    searchCtrl = new AbortController();
+    try {
+      const url = `${ROUTES.suggestUrl}?q=${encodeURIComponent(q)}&resources[type]=product&resources[limit]=6`;
+      const res = await fetch(url, { signal: searchCtrl.signal });
+      const json = await res.json();
+      const products = (json.resources && json.resources.results && json.resources.results.products) || [];
+      if (!products.length) {
+        targetEl.innerHTML = '<p style="margin:8px 0;color:var(--mu)">No pieces found. Try “bangle”, “kada” or “ivory”.</p>';
+        return;
+      }
+      targetEl.innerHTML = products
+        .map(p => {
+          const priceStr = p.price ? '₹' + Math.round(Number(p.price)).toLocaleString('en-IN') : '';
+          return `<a class="ci" href="${p.url}">
+            ${p.image ? `<img src="${p.image}" alt="" loading="lazy">` : ''}
+            <div>
+              <b style="font-weight:500">${p.title}</b>
+              <small>${p.type || 'FemmiNari'}${priceStr ? ' · ' + priceStr : ''}</small>
+            </div>
+          </a>`;
+        })
+        .join('');
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        targetEl.innerHTML = '';
+      }
+    }
+  }
+
+  /* ---------- PDP Controls ---------- */
+  function initProductPage() {
+    const pdp = $('[data-fn-pdp]');
+    if (!pdp) return;
+    document.body.classList.add('has-pdp-sticky');
+
+    const form = $('[data-fn-product-form]', pdp);
+    const idInput = $('input[name="id"]', form);
+    const mainImg = $('#mi', pdp);
+    const szVal = $('#sz-val', pdp);
+    const stSz = $('#st-sz', pdp);
+    const addBtns = $$('[data-fn-pdp-add]', pdp);
+    const buyBtn = $('[data-fn-buy-now]', pdp);
+    const giftCb = $('#gift-cb', pdp);
+    const giftWrap = $('#pd-gift', pdp);
+    const giftMsg = $('#gift-msg', pdp);
+
+    try {
+      const savedGift = localStorage.getItem(GIFT_KEY) || '';
+      if (savedGift && giftCb && giftMsg) {
+        giftCb.checked = true;
+        giftMsg.value = savedGift;
+        giftWrap?.classList.add('open');
+      }
+    } catch (_) {}
+
+    if (giftCb && giftWrap) {
+      giftCb.addEventListener('change', () => {
+        giftWrap.classList.toggle('open', giftCb.checked);
+        if (!giftCb.checked && giftMsg) {
+          giftMsg.disabled = true;
+        } else if (giftMsg) {
+          giftMsg.disabled = false;
+          giftMsg.focus();
+        }
+      });
+    }
+
+    pdp.addEventListener('click', e => {
+      const thumb = e.target.closest('[data-fn-thumb]');
+      if (thumb && mainImg) {
+        const src = thumb.dataset.src;
+        if (src) mainImg.src = src;
+        $$('.th .ph', pdp).forEach(el => el.classList.toggle('on', el === thumb));
+        return;
+      }
+
+      const szBtn = e.target.closest('[data-fn-size-btn]');
+      if (szBtn) {
+        const varId = szBtn.dataset.variantId;
+        const sizeName = szBtn.dataset.size;
+        const avail = szBtn.dataset.available === 'true';
+        const priceFmt = szBtn.dataset.price;
+
+        $$('[data-fn-size-btn]', pdp).forEach(b => b.classList.toggle('on', b === szBtn));
+        if (idInput && varId) idInput.value = varId;
+        if (szVal) szVal.textContent = `${sizeName}${SZ_INFO[sizeName] ? ' (' + SZ_INFO[sizeName] + ')' : ''}`;
+        if (stSz) stSz.textContent = sizeName;
+
+        addBtns.forEach(btn => {
+          btn.disabled = !avail;
+          if (btn.dataset.fnPdpAdd === 'main') {
+            btn.textContent = avail ? `Add to bag — ${priceFmt}` : 'Sold out';
+          } else {
+            btn.textContent = avail ? 'Add to bag' : 'Sold out';
+          }
+        });
+        if (buyBtn) buyBtn.disabled = !avail;
+
+        if (varId && history.replaceState) {
+          const url = new URL(window.location.href);
+          url.searchParams.set('variant', varId);
+          history.replaceState(null, '', url.toString());
+        }
+      }
+    });
+
+    if (form) {
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!idInput || !idInput.value) return;
+        const props = {};
+        if (giftCb && giftCb.checked && giftMsg && giftMsg.value.trim()) {
+          props['Gift Note'] = giftMsg.value.trim();
+          updateCartNote(giftMsg.value.trim());
+        }
+        await addToCart(idInput.value, 1, props);
+      });
+    }
+
+    if (buyBtn && form) {
+      buyBtn.addEventListener('click', async () => {
+        if (!idInput || !idInput.value || buyBtn.disabled) return;
+        const props = {};
+        if (giftCb && giftCb.checked && giftMsg && giftMsg.value.trim()) {
+          props['Gift Note'] = giftMsg.value.trim();
+          updateCartNote(giftMsg.value.trim());
+        }
+        const ok = await addToCart(idInput.value, 1, props);
+        if (ok) {
+          window.location.href = ROUTES.checkoutUrl || '/checkout';
+        }
+      });
+    }
+
+    const stickyAdd = $('[data-fn-pdp-add="sticky"]', pdp);
+    if (stickyAdd && form) {
+      stickyAdd.addEventListener('click', () => {
+        form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      });
+    }
+  }
+
+  /* ---------- Collection Price & Sort Controls ---------- */
+  function initCollectionFilters() {
+    const grid = $('#gr');
+    const fp = $('#fp');
+    const fo = $('#fo');
+    const ct = $('#ct');
+    if (!grid || (!fp && !fo)) return;
+
+    const cards = Array.from(grid.children).filter(el => el.classList.contains('card'));
+    cards.forEach((c, idx) => {
+      c.dataset.origIdx = String(idx);
+    });
+
+    function applyFilterSort() {
+      const pv = fp ? fp.value : '';
+      const ov = fo ? fo.value : '';
+      let visible = 0;
+
+      const sorted = [...cards].sort((a, b) => {
+        const pa = Number(a.dataset.price || 0);
+        const pb = Number(b.dataset.price || 0);
+        const ta = (a.dataset.title || '').toLowerCase();
+        const tb = (b.dataset.title || '').toLowerCase();
+        if (ov === 'a') return pa - pb;
+        if (ov === 'd') return pb - pa;
+        if (ov === 'n') return ta.localeCompare(tb);
+        return Number(a.dataset.origIdx) - Number(b.dataset.origIdx);
+      });
+
+      sorted.forEach(c => {
+        const rupees = Number(c.dataset.price || 0) / 100;
+        let show = true;
+        if (pv === '1') show = rupees < 2500;
+        else if (pv === '2') show = rupees >= 2500 && rupees <= 3500;
+        else if (pv === '3') show = rupees > 3500;
+        c.style.display = show ? '' : 'none';
+        if (show) visible++;
+        grid.appendChild(c);
+      });
+
+      let emptyBox = $('.col-empty', grid);
+      if (visible === 0) {
+        if (!emptyBox) {
+          emptyBox = document.createElement('div');
+          emptyBox.className = 'col-empty';
+          emptyBox.innerHTML = '<p style="margin:0 0 14px">No pieces match these filters.</p><button class="pill-btn" type="button" data-fn-clrfl>Reset filters</button>';
+          grid.appendChild(emptyBox);
+        }
+        emptyBox.style.display = '';
+      } else if (emptyBox) {
+        emptyBox.style.display = 'none';
+      }
+
+      if (ct) {
+        ct.textContent = visible + (visible === 1 ? ' piece' : ' pieces');
+      }
+    }
+
+    fp?.addEventListener('change', applyFilterSort);
+    fo?.addEventListener('change', applyFilterSort);
+
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-fn-clrfl]')) {
+        if (fp) fp.value = '';
+        if (fo) fo.value = '';
+        applyFilterSort();
+      }
+    });
+  }
+
+  /* ---------- Global Event Delegation ---------- */
+  document.addEventListener('click', async e => {
+    const wishBtn = e.target.closest('[data-fn-wish]');
+    if (wishBtn) {
+      e.preventDefault();
+      toggleWishlist(wishBtn.dataset.handle);
+      return;
+    }
+
+    const qszBtn = e.target.closest('[data-fn-qsz]');
+    if (qszBtn) {
+      e.preventDefault();
+      const cardEl = qszBtn.closest('.card');
+      if (cardEl) openQuickSize(cardEl);
+      return;
+    }
+
+    const qszAdd = e.target.closest('[data-fn-qsz-add]');
+    if (qszAdd) {
+      e.preventDefault();
+      const varId = qszAdd.dataset.variantId;
+      qszAdd.disabled = true;
+      closeAll();
+      await addToCart(varId, 1, {});
+      return;
+    }
+
+    if (e.target.closest('[data-fn-close]')) {
+      e.preventDefault();
+      closeAll();
+      return;
+    }
+
+    if (e.target.closest('[data-fn-open-cart]')) {
+      e.preventDefault();
+      openDrawer('#fn-cart-drawer');
+      return;
+    }
+
+    if (e.target.closest('[data-fn-open-search]')) {
+      e.preventDefault();
+      openDrawer('#fn-search-drawer');
+      return;
+    }
+
+    if (e.target.closest('[data-fn-open-menu]')) {
+      e.preventDefault();
+      openDrawer('#fn-menu-drawer');
+      return;
+    }
+
+    if (e.target.closest('[data-fn-size-guide]')) {
+      e.preventDefault();
+      openSizeGuide();
+      return;
+    }
+
+    const scrollBtn = e.target.closest('[data-fn-scroll-target]');
+    if (scrollBtn) {
+      e.preventDefault();
+      const target = document.getElementById(scrollBtn.dataset.fnScrollTarget);
+      if (!target) return;
+      const dir = scrollBtn.dataset.fnScrollDir === 'prev' ? -1 : 1;
+      if (target._rvNudge) {
+        target._rvNudge(dir);
+      } else {
+        target.scrollBy({ left: dir * Math.max(280, target.clientWidth * 0.78), behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const cartQtyBtn = e.target.closest('[data-fn-cart-qty]');
+    if (cartQtyBtn) {
+      e.preventDefault();
+      const line = cartQtyBtn.dataset.line;
+      const qty = cartQtyBtn.dataset.fnCartQty;
+      cartQtyBtn.disabled = true;
+      await changeCartLine(line, qty);
+      return;
+    }
+
+    const upsellBtn = e.target.closest('[data-fn-upsell-add]');
+    if (upsellBtn) {
+      e.preventDefault();
+      upsellBtn.disabled = true;
+      await addToCart(upsellBtn.dataset.fnUpsellAdd, 1, {});
+      return;
+    }
+
+    if (e.target.closest('[data-fn-pin-check]')) {
+      e.preventDefault();
+      const pinIn = $('#pin-in');
+      const pinMsg = $('#pin-msg');
+      if (!pinMsg) return;
+      const v = (pinIn?.value || '').trim();
+      if (!/^\d{6}$/.test(v)) {
+        pinMsg.style.color = '#7E1628';
+        pinMsg.textContent = 'Please enter a valid 6-digit Indian pincode.';
+      } else {
+        pinMsg.style.color = '#1F5B2C';
+        pinMsg.textContent = `✓ Delivery to ${v} in 3–5 business days · COD & Prepaid available.`;
+      }
+      return;
+    }
+
+    if (!e.target.closest('.sb2')) {
+      $('#hres')?.classList.remove('on');
+    }
+  });
+
+  document.addEventListener('input', e => {
+    if (e.target.id === 'hq') {
+      const hres = $('#hres');
+      if (hres) {
+        hres.classList.add('on');
+        runSearch(e.target.value, hres);
+      }
+    } else if (e.target.id === 'fn-drawer-q') {
+      runSearch(e.target.value, $('#fn-drawer-sres'));
+    } else if (e.target.id === 'cart-note' || e.target.id === 'gift-msg') {
+      updateCartNote(e.target.value);
+    }
+  });
+
+  document.addEventListener('focusin', e => {
+    if (e.target.id === 'hq') {
+      const hres = $('#hres');
+      if (hres) {
+        hres.classList.add('on');
+        if (!hres.innerHTML.trim()) {
+          runSearch(e.target.value, hres);
+        }
+      }
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeAll();
+  });
+
+  window.addEventListener('scroll', () => {
+    $('#hd')?.classList.toggle('scrolled', window.scrollY > 10);
+  }, { passive: true });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    syncWishlistUI();
+    syncGiftNoteInputs();
+    initAnnouncements();
+    initHeroSliders();
+    initReviewsMarquee();
+    initProductPage();
+    initCollectionFilters();
+    renderWishlistPage();
+  });
+})();

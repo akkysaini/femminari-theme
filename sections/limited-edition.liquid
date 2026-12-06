@@ -1,0 +1,116 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+
+  assign img_url = section.settings.image_url
+  if section.settings.image != blank
+    assign img_url = section.settings.image | image_url: width: 1080
+  endif
+-%}
+
+<div class="{{ band_class }}">
+  <section class="w sec">
+    <div class="ltd">
+      <div class="tx">
+        {%- if section.settings.eyebrow != blank -%}
+          <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+        {%- endif -%}
+        <h2>{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.body != blank -%}
+          <p>{{ section.settings.body | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank -%}
+          <a class="btn bo" href="{{ section.settings.button_link | default: '/collections/limited-edition' }}">
+            {{ section.settings.button_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+      <div class="ph">
+        {%- if img_url != blank -%}
+          <img
+            src="{{ img_url }}"
+            alt="{{ section.settings.image_alt | default: section.settings.heading | escape }}"
+            width="800"
+            height="640"
+            loading="lazy"
+            decoding="async"
+          >
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Limited Edition Banner",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "white"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Limited edition"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "One pair. One design. Entirely yours."
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body copy",
+      "default": "Our limited-edition creations are made just once, never to be recreated, so that particular FemmiNari stack is yours alone."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop limited edition"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Feature image"
+    },
+    {
+      "type": "text",
+      "id": "image_url",
+      "label": "Fallback CDN image URL",
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png?v=1795821469"
+    },
+    {
+      "type": "text",
+      "id": "image_alt",
+      "label": "Image alt text",
+      "default": "Limited edition Kundan bangles on burgundy velvet"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Limited Edition Banner"
+    }
+  ]
+}
+{% endschema %}

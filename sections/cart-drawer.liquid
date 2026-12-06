@@ -1,0 +1,153 @@
+{%- liquid
+  assign free_threshold_rupees = settings.fn_free_shipping_threshold | default: 1999 | plus: 0
+  assign free_threshold_paise = free_threshold_rupees | times: 100
+  assign cart_total = cart.total_price
+  assign remaining_paise = free_threshold_paise | minus: cart_total
+  if remaining_paise < 0
+    assign remaining_paise = 0
+  endif
+  assign pct = cart_total | times: 100 | divided_by: free_threshold_paise
+  if pct > 100
+    assign pct = 100
+  endif
+
+  assign upsell_product = nil
+  for p in collections.all.products
+    assign in_cart = false
+    for item in cart.items
+      if item.product_id == p.id
+        assign in_cart = true
+      endif
+    endfor
+    unless in_cart or p.tags contains 'limited-edition'
+      if p.available
+        assign upsell_product = p
+        break
+      endif
+    endunless
+  endfor
+-%}
+
+<aside id="fn-cart-drawer" class="dr" aria-label="Shopping bag">
+  <span class="sr-only" data-fn-cart-count="{{ cart.item_count }}"></span>
+  <div class="ch">
+    <h3>{{ 'femminari.cart.title' | t }}</h3>
+    <button class="lnk" type="button" data-fn-close>{{ 'actions.close' | t }}</button>
+  </div>
+
+  <div class="cb">
+    {%- if cart.item_count > 0 -%}
+      <div class="ship-box">
+        {%- if remaining_paise > 0 -%}
+          Add <b>{{ remaining_paise | money_without_trailing_zeros }}</b> more for <b>free insured shipping</b>
+        {%- else -%}
+          <b>✓ Unlocked:</b> Free insured shipping across India
+        {%- endif -%}
+        <div class="ship-bar">
+          <div class="ship-fill{% if remaining_paise == 0 %} full{% endif %}" style="width:{{ pct }}%"></div>
+        </div>
+      </div>
+
+      {%- for item in cart.items -%}
+        <div class="ci">
+          {%- if item.image != blank -%}
+            <img
+              src="{{ item.image | image_url: width: 160 }}"
+              alt="{{ item.product.title | escape }}"
+              width="64"
+              height="64"
+              loading="lazy"
+            >
+          {%- endif -%}
+          <div>
+            <b style="font-weight:500">{{ item.product.title | escape }}</b>
+            <small>
+              {%- unless item.variant.title == 'Default Title' -%}
+                Size {{ item.variant.title | escape }} ·
+              {%- endunless -%}
+              {{ item.final_price | money_without_trailing_zeros }}
+            </small>
+            <div class="q">
+              <button
+                type="button"
+                data-fn-cart-qty="{{ item.quantity | minus: 1 }}"
+                data-line="{{ forloop.index }}"
+                aria-label="Decrease quantity"
+              >−</button>
+              <span>{{ item.quantity }}</span>
+              <button
+                type="button"
+                data-fn-cart-qty="{{ item.quantity | plus: 1 }}"
+                data-line="{{ forloop.index }}"
+                aria-label="Increase quantity"
+              >+</button>
+              <button
+                class="lnk"
+                type="button"
+                data-fn-cart-qty="0"
+                data-line="{{ forloop.index }}"
+              >Remove</button>
+            </div>
+          </div>
+          <b style="font-weight:500">{{ item.final_line_price | money_without_trailing_zeros }}</b>
+        </div>
+      {%- endfor -%}
+
+      <div class="cart-note">
+        <label for="cart-note">{{ 'femminari.cart.gift_note_label' | t }}</label>
+        <input
+          id="cart-note"
+          type="text"
+          value="{{ cart.note | escape }}"
+          placeholder="{{ 'femminari.cart.gift_note_placeholder' | t }}"
+        >
+      </div>
+
+      {%- if upsell_product != blank -%}
+        {%- assign up_variant = upsell_product.selected_or_first_available_variant -%}
+        <div class="up">
+          <b style="font-weight:500">Complete the set</b>
+          <div>{{ upsell_product.title | escape }} · {{ up_variant.price | money_without_trailing_zeros }}</div>
+          <button
+            class="sv"
+            type="button"
+            data-fn-upsell-add="{{ up_variant.id }}"
+          >
+            Add (size {{ up_variant.option1 | escape }})
+          </button>
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <p style="color:var(--mu)">{{ 'femminari.cart.empty' | t }}</p>
+      <a class="btn" href="{{ routes.all_products_collection_url }}" style="margin-top:12px">Explore bangles</a>
+    {%- endif -%}
+  </div>
+
+  <div class="cf">
+    <div class="ct">
+      <span>{{ 'femminari.cart.subtotal' | t }}</span>
+      <b style="font-weight:500">{{ cart.total_price | money_without_trailing_zeros }}</b>
+    </div>
+    <small style="color:var(--mu);display:block">
+      {%- if remaining_paise > 0 or cart.item_count == 0 -%}
+        Shipping and taxes are calculated at checkout.
+      {%- else -%}
+        Free insured shipping applied · Taxes included.
+      {%- endif -%}
+    </small>
+    <a
+      href="/checkout"
+      class="add fill{% if cart.item_count == 0 %} disabled{% endif %}"
+      style="margin-top:14px{% if cart.item_count == 0 %};pointer-events:none;opacity:.4{% endif %}"
+    >
+      {{ 'femminari.cart.checkout' | t }}
+    </a>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "FemmiNari Cart Drawer",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,203 @@
+{%- assign slide_count = section.blocks.size -%}
+{%- if slide_count > 0 -%}
+  <section
+    class="sl"
+    id="sl-{{ section.id }}"
+    data-fn-hero
+    aria-roledescription="carousel"
+    aria-label="Featured collections"
+  >
+    <div class="sl-vp">
+      <div class="trk">
+        {%- if slide_count > 1 -%}
+          {%- assign last_block = section.blocks.last -%}
+          {%- liquid
+            assign d_url = last_block.settings.desktop_url
+            if last_block.settings.desktop_image != blank
+              assign d_url = last_block.settings.desktop_image | image_url: width: 1920
+            endif
+            assign m_url = last_block.settings.mobile_url
+            if last_block.settings.mobile_image != blank
+              assign m_url = last_block.settings.mobile_image | image_url: width: 960
+            endif
+          -%}
+          <div class="sd" aria-hidden="true">
+            <a class="sd-link" href="{{ last_block.settings.link | default: '/collections/all' }}" tabindex="-1">
+              <picture>
+                {%- if m_url != blank -%}
+                  <source media="(max-width: 860px)" srcset="{{ m_url }}">
+                {%- endif -%}
+                <img src="{{ d_url }}" alt="" width="1920" height="823" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </div>
+        {%- endif -%}
+
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign d_url = block.settings.desktop_url
+            if block.settings.desktop_image != blank
+              assign d_url = block.settings.desktop_image | image_url: width: 1920
+            endif
+            assign m_url = block.settings.mobile_url
+            if block.settings.mobile_image != blank
+              assign m_url = block.settings.mobile_image | image_url: width: 960
+            endif
+          -%}
+          <div class="sd{% if forloop.first %} is-active{% endif %}" {{ block.shopify_attributes }}>
+            <a
+              class="sd-link"
+              href="{{ block.settings.link | default: '/collections/all' }}"
+              aria-label="{{ block.settings.alt | escape }}"
+            >
+              <picture>
+                {%- if m_url != blank -%}
+                  <source media="(max-width: 860px)" srcset="{{ m_url }}">
+                {%- endif -%}
+                <img
+                  src="{{ d_url }}"
+                  alt="{{ block.settings.alt | escape }}"
+                  width="1920"
+                  height="823"
+                  {% if forloop.first %}
+                    loading="eager"
+                    fetchpriority="high"
+                  {% else %}
+                    loading="lazy"
+                  {% endif %}
+                  decoding="async"
+                >
+              </picture>
+            </a>
+          </div>
+        {%- endfor -%}
+
+        {%- if slide_count > 1 -%}
+          {%- assign first_block = section.blocks.first -%}
+          {%- liquid
+            assign d_url = first_block.settings.desktop_url
+            if first_block.settings.desktop_image != blank
+              assign d_url = first_block.settings.desktop_image | image_url: width: 1920
+            endif
+            assign m_url = first_block.settings.mobile_url
+            if first_block.settings.mobile_image != blank
+              assign m_url = first_block.settings.mobile_image | image_url: width: 960
+            endif
+          -%}
+          <div class="sd" aria-hidden="true">
+            <a class="sd-link" href="{{ first_block.settings.link | default: '/collections/all' }}" tabindex="-1">
+              <picture>
+                {%- if m_url != blank -%}
+                  <source media="(max-width: 860px)" srcset="{{ m_url }}">
+                {%- endif -%}
+                <img src="{{ d_url }}" alt="" width="1920" height="823" loading="lazy" decoding="async">
+              </picture>
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if slide_count > 1 -%}
+        <button class="arr l" type="button" data-fn-hero-prev aria-label="Previous slide">
+          {% render 'icon', name: 'chevron-left', size: 22 %}
+        </button>
+        <button class="arr r" type="button" data-fn-hero-next aria-label="Next slide">
+          {% render 'icon', name: 'chevron-right', size: 22 %}
+        </button>
+      {%- endif -%}
+    </div>
+
+    {%- if slide_count > 1 -%}
+      <div class="dts">
+        {%- for block in section.blocks -%}
+          <button
+            class="dt{% if forloop.first %} on{% endif %}"
+            type="button"
+            data-fn-hero-dot="{{ forloop.index0 }}"
+            aria-label="Go to slide {{ forloop.index }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Hero Card Slider",
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Banner Slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Desktop banner (21:9)"
+        },
+        {
+          "type": "text",
+          "id": "desktop_url",
+          "label": "Desktop banner CDN URL (fallback)"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Mobile banner (4:5)"
+        },
+        {
+          "type": "text",
+          "id": "mobile_url",
+          "label": "Mobile banner CDN URL (fallback)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Destination link"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Accessible alt text",
+          "default": "FemmiNari — Heritage Jewellery for the Modern Woman"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Card Slider",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-first-banner.png?v=1795819847",
+            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-first-banner.png?v=1795819847",
+            "link": "/collections/all",
+            "alt": "FemmiNari — Heritage Jewellery for the Modern Woman"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-second-banner.png?v=1795819847",
+            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-second-banner.png?v=1795819847",
+            "link": "/collections/all",
+            "alt": "FemmiNari — Timeless Artisan Elegance"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-third-banner.png?v=1795819846",
+            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-third-banner.png?v=1795819847",
+            "link": "/collections/all",
+            "alt": "FemmiNari — Timeless Artistry in Every Bangle"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

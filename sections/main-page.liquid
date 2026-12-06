@@ -1,103 +1,69 @@
+<section class="w sec ab" style="padding-top:56px;max-width:1160px">
+  <div class="eye">{{ section.settings.eyebrow | default: page.title | escape }}</div>
+  <h1>{{ section.settings.heading | default: page.title | escape }}</h1>
+  <div class="rule"></div>
 
+  {%- if page.content != blank -%}
+    <div class="rte">{{ page.content }}</div>
+  {%- elsif section.settings.show_brand_story -%}
+    <p>FemmiNari is more than a name. It is a declaration of feminine grace and the living legacy of Indian artisanal mastery.</p>
+    <p>Rooted in centuries of handcrafted heritage, FemmiNari was born to honour the artisans whose hands transform raw metal into wearable art. Each bangle carries a story of rebirth, where ancient Indian craft traditions meet the language of contemporary luxury.</p>
+    <p>This is not merely jewellery. It is heritage, reimagined for the radiant modern woman.</p>
 
-{% liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
-  endif
-%}
+    <div class="g3" style="margin:48px 0">
+      <div class="ph" style="height:320px">
+        <img src="https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Artisan_Painting_an_Enamel_Bangle.png?v=1795823707" alt="Artisan painting an enamel bangle" width="600" height="600" loading="lazy" decoding="async">
+      </div>
+      <div class="ph" style="height:320px">
+        <img src="https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png?v=1795821469" alt="Luxurious Kundan bangles" width="600" height="600" loading="lazy" decoding="async">
+      </div>
+      <div class="ph" style="height:320px">
+        <img src="https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Ornate_Gold_Femminari_Monogram.png?v=1795823625" alt="Ornate gold FemmiNari monogram" width="600" height="400" loading="lazy" decoding="async">
+      </div>
+    </div>
 
-<div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
-<div class="section page-width-content{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}">
-  <div
-    class="
-      spacing-style
-      layout-panel-flex
-      layout-panel-flex--column
-      section-content-wrapper
-      mobile-column
-    "
-    style="
-      {% render 'layout-panel-style', settings: section.settings %}
-      {% render 'spacing-style', settings: section.settings %}
-    "
-  >
-    {% content_for 'blocks' %}
-  </div>
-</div>
+    <h2>Our purpose</h2>
+    <div class="rule"></div>
+    <p>To celebrate feminine strength through timeless artisanal elegance.</p>
+    <p><b style="font-weight:500">Our mission:</b> to craft exquisite bangles that honour the richness of Indian artisanal tradition while embracing contemporary luxury.</p>
+
+    <div class="split" style="margin-top:64px">
+      <div class="ph" style="height:480px">
+        <img src="https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Bangle_Artisan_in_a_Warm_Studio.png?v=1795821696" alt="Nandini — Founder of FemmiNari" width="560" height="700" loading="lazy" decoding="async">
+      </div>
+      <div>
+        <div class="eye">From the founder</div>
+        <h2>The girl behind the bangles.</h2>
+        <div class="rule"></div>
+        <p>Hi, I’m Nandini, founder of FemmiNari, a girl with a soft spot for pretty bangles, big dreams and the belief that getting dressed should always be a little fun.</p>
+        <p>My love affair with bangles goes way back to my 16th birthday, when I received a pair of green and pink bangles from my dad. Such a little thing, but I still remember how they made me feel—beautiful and never wanting to take them off.</p>
+        <p>Years later, a Sunday conversation with my Papa turned that love into a much bigger dream: taking India’s beautiful bangle culture beyond borders and giving it a place in the world of contemporary fashion.</p>
+        <p>If you ask me, there’s no such thing as too many bangles. Welcome to my world!</p>
+      </div>
+    </div>
+  {%- endif -%}
+</section>
 
 {% schema %}
 {
-  "name": "t:names.page",
-  "class": "section-wrapper",
-  "blocks": [
-    {
-      "type": "@theme"
-    },
-    {
-      "type": "@app"
-    },
-    {
-      "type": "_divider"
-    }
-  ],
-  "disabled_on": {
-    "groups": ["header"]
-  },
+  "name": "FemmiNari Page",
   "settings": [
     {
-      "type": "select",
-      "id": "content_direction",
-      "label": "t:settings.direction",
-      "options": [
-        {
-          "value": "column",
-          "label": "t:options.vertical"
-        }
-      ],
-      "default": "column",
-      "visible_if": "{{ section.settings.gap < 0 }}"
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Our story"
     },
     {
-      "type": "range",
-      "id": "gap",
-      "label": "t:settings.gap",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 12
+      "type": "text",
+      "id": "heading",
+      "label": "Heading override (optional)"
     },
     {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:settings.background_color",
-      "placeholder": "t:settings.default"
-    },
-    {
-      "type": "header",
-      "content": "t:content.padding"
-    },
-    {
-      "type": "range",
-      "id": "padding-block-start",
-      "label": "t:settings.top",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
-    },
-    {
-      "type": "range",
-      "id": "padding-block-end",
-      "label": "t:settings.bottom",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
+      "type": "checkbox",
+      "id": "show_brand_story",
+      "label": "Show default FemmiNari story if page content is empty",
+      "default": true
     }
   ]
 }
