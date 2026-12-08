@@ -1039,6 +1039,42 @@
     $('#hd')?.classList.toggle('scrolled', window.scrollY > 10);
   }, { passive: true });
 
+  function initInboxLayering() {
+    const sel = 'inbox-online-store-chat, #ShopifyChat, #shopify-chat, [id^="shopify-chat"]';
+    const apply = () => {
+      $$(sel).forEach(el => {
+        const isOpen = el.getAttribute('is-open') === 'true' || el.hasAttribute('open');
+        const targetZ = isOpen ? '55' : '18';
+        if (window.getComputedStyle(el).position === 'static') {
+          el.style.setProperty('position', 'relative', 'important');
+        }
+        if (el.style.getPropertyValue('z-index') !== targetZ) {
+          el.style.setProperty('z-index', targetZ, 'important');
+        }
+        if (el.shadowRoot && !el.shadowRoot.getElementById('fn-inbox-z')) {
+          const st = document.createElement('style');
+          st.id = 'fn-inbox-z';
+          st.textContent =
+            ':host { z-index: 18 !important; }\n' +
+            ':host([is-open="true"]) { z-index: 55 !important; }\n' +
+            '.chat-app, #ShopifyChat, iframe { z-index: 18 !important; }';
+          el.shadowRoot.appendChild(st);
+        }
+      });
+    };
+
+    apply();
+    if (typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(() => apply());
+      obs.observe(document.body, { childList: true });
+      window.addEventListener('load', () => {
+        apply();
+        setTimeout(apply, 800);
+        setTimeout(apply, 2200);
+      });
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     syncWishlistUI();
     syncGiftNoteInputs();
@@ -1048,6 +1084,7 @@
     initProductPage();
     initCollectionFilters();
     renderWishlistPage();
+    initInboxLayering();
     try {
       const savedPin = localStorage.getItem(PIN_KEY);
       const pinIn = $('#pin-in');

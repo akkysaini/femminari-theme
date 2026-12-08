@@ -2733,6 +2733,11 @@ iframe#ShopifyChat,
   z-index: 18 !important;
 }
 
+inbox-online-store-chat[is-open="true"],
+#ShopifyChat[is-open="true"] {
+  z-index: 55 !important;
+}
+
 /* WhatsApp FAB */
 .wa-fab {
   position: fixed;
