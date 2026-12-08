@@ -20,79 +20,97 @@
 <footer class="ft">
   <div class="w">
     <div class="fg">
-      <div id="fl">
+      <div class="ft-brand" id="fl">
         {%- if logo_url != blank -%}
-          <img
-            class="ft-brand-logo"
-            src="{{ logo_url }}"
-            alt="{{ shop.name | escape }}"
-            width="150"
-            height="36"
-            loading="lazy"
-            decoding="async"
-          >
+          <a class="ft-logo-link" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+            <img
+              class="ft-brand-logo"
+              src="{{ logo_url }}"
+              alt="{{ shop.name | escape }}"
+              width="190"
+              height="38"
+              loading="lazy"
+              decoding="async"
+            >
+          </a>
         {%- endif -%}
         <p class="ft-tag">{{ section.settings.tagline | escape }}</p>
         <p class="ft-desc">{{ section.settings.brand_description | escape }}</p>
         <div class="ft-soc">
-          <a href="{{ settings.fn_instagram_url | default: '/pages/contact' }}">Instagram</a>
+          <a
+            class="ft-soc-link"
+            href="{{ settings.fn_instagram_url | default: 'https://www.instagram.com/femminari/' }}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="ft-soc-ic" aria-hidden="true">{% render 'icon', name: 'instagram', size: 17 %}</span>
+            <span>{{ section.settings.instagram_handle | default: '@femminari' | escape }}</span>
+          </a>
           {%- if settings.fn_whatsapp_number != blank -%}
             <a
+              class="ft-soc-link"
               href="https://wa.me/{{ settings.fn_whatsapp_number | remove: '+' | remove: ' ' }}?text={{ wa_msg }}"
               target="_blank"
               rel="noopener noreferrer"
             >
-              WhatsApp Concierge
+              <span class="ft-soc-ic" aria-hidden="true">{% render 'icon', name: 'whatsapp-outline', size: 17 %}</span>
+              <span>WhatsApp</span>
             </a>
           {%- endif -%}
         </div>
       </div>
 
-      <div>
+      <nav class="ft-col" aria-label="{{ section.settings.shop_heading | default: 'Shop' | escape }}">
         <h4>{{ section.settings.shop_heading | default: 'Shop' | escape }}</h4>
-        {%- if shop_menu != blank and shop_menu.links.size > 0 -%}
-          {%- for link in shop_menu.links -%}
-            <a href="{{ link.url }}">{{ link.title | escape }}</a>
-          {%- endfor -%}
-        {%- else -%}
-          <a href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
-          <a href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
-          <a href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
-          <a href="{{ routes.collections_url }}/gifting">Gifting</a>
-          <a href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
-        {%- endif -%}
-      </div>
+        <div class="ft-links">
+          {%- if shop_menu != blank and shop_menu.links.size > 0 -%}
+            {%- for link in shop_menu.links -%}
+              <a href="{{ link.url }}">{{ link.title | escape }}</a>
+            {%- endfor -%}
+          {%- else -%}
+            <a href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
+            <a href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
+            <a href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
+            <a href="{{ routes.collections_url }}/gifting">Gifting</a>
+            <a href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+          {%- endif -%}
+        </div>
+      </nav>
 
-      <div>
-        <h4>{{ section.settings.atelier_heading | default: 'Atelier & Care' | escape }}</h4>
-        {%- if atelier_menu != blank and atelier_menu.links.size > 0 -%}
-          {%- for link in atelier_menu.links -%}
-            <a href="{{ link.url }}">{{ link.title | escape }}</a>
-          {%- endfor -%}
-        {%- else -%}
-          <a href="{{ section.settings.about_url | default: '/pages/about' }}">Our Story</a>
-          <a href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}">Wishlist</a>
-          <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact &amp; Help</a>
-        {%- endif -%}
-        {%- if section.settings.show_size_guide -%}
-          <button class="ft-btn" type="button" data-fn-size-guide>Bangle Size Guide</button>
-        {%- endif -%}
-      </div>
+      <nav class="ft-col" aria-label="{{ section.settings.atelier_heading | default: 'Customer Care' | escape }}">
+        <h4>{{ section.settings.atelier_heading | default: 'Customer Care' | escape }}</h4>
+        <div class="ft-links">
+          {%- if atelier_menu != blank and atelier_menu.links.size > 0 -%}
+            {%- for link in atelier_menu.links -%}
+              <a href="{{ link.url }}">{{ link.title | escape }}</a>
+            {%- endfor -%}
+          {%- else -%}
+            <a href="{{ section.settings.about_url | default: '/pages/about' }}">Our Story</a>
+            <a href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}">Wishlist</a>
+            <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact &amp; Help</a>
+          {%- endif -%}
+          {%- if section.settings.show_size_guide -%}
+            <button class="ft-btn" type="button" data-fn-size-guide>Bangle Size Guide</button>
+          {%- endif -%}
+        </div>
+      </nav>
 
-      <div>
+      <nav class="ft-col ft-col-policies" aria-label="{{ section.settings.policies_heading | default: 'Policies' | escape }}">
         <h4>{{ section.settings.policies_heading | default: 'Policies' | escape }}</h4>
-        {%- if policies_menu != blank and policies_menu.links.size > 0 -%}
-          {%- for link in policies_menu.links -%}
-            <a href="{{ link.url }}">{{ link.title | escape }}</a>
-          {%- endfor -%}
-        {%- else -%}
-          <a href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">Shipping &amp; Delivery</a>
-          <a href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">Returns, Exchanges &amp; Refunds</a>
-          <a href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}">Terms &amp; Conditions</a>
-          <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy &amp; Cookies Policy</a>
-          <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact &amp; Help</a>
-        {%- endif -%}
-      </div>
+        <div class="ft-links">
+          {%- if policies_menu != blank and policies_menu.links.size > 0 -%}
+            {%- for link in policies_menu.links -%}
+              <a href="{{ link.url }}">{{ link.title | escape }}</a>
+            {%- endfor -%}
+          {%- else -%}
+            <a href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">Shipping &amp; Delivery</a>
+            <a href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">Returns, Exchanges &amp; Refunds</a>
+            <a href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}">Terms &amp; Conditions</a>
+            <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy &amp; Cookies Policy</a>
+            <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact &amp; Help</a>
+          {%- endif -%}
+        </div>
+      </nav>
 
       {%- if section.settings.show_newsletter -%}
         <div class="ft-nl-box">
@@ -137,7 +155,11 @@
     </div>
 
     <div class="cp">
-      <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. All rights reserved.</span>
+      <div class="cp-meta">
+        <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. All rights reserved.</span>
+        <span class="cp-sep" aria-hidden="true">·</span>
+        <span class="cp-love">Designed with 💖</span>
+      </div>
       {%- if section.settings.payment_icons_url != blank -%}
         <img
           class="ft-pay"
@@ -183,6 +205,12 @@
       "default": "Handcrafted Indian bangles reimagined for the radiant modern woman."
     },
     {
+      "type": "text",
+      "id": "instagram_handle",
+      "label": "Instagram handle label",
+      "default": "@femminari"
+    },
+    {
       "type": "header",
       "content": "Navigation columns"
     },
@@ -200,13 +228,13 @@
     {
       "type": "text",
       "id": "atelier_heading",
-      "label": "Atelier column heading",
-      "default": "Atelier & Care"
+      "label": "Care column heading",
+      "default": "Customer Care"
     },
     {
       "type": "link_list",
       "id": "atelier_menu",
-      "label": "Atelier menu (optional)"
+      "label": "Customer Care menu (optional)"
     },
     {
       "type": "checkbox",

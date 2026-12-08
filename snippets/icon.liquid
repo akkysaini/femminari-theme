@@ -1,7 +1,7 @@
 {% doc %}
   Renders crisp inline SVG icons for the FemmiNari theme without external icon fonts.
 
-  @param {string} name - Icon identifier (menu, search, heart, account, bag, home, shop, chevron-down, chevron-left, chevron-right, star, gem, gift, shield, whatsapp, close, ruler, truck, refresh, credit-card, plus, mail, zoom-in, skin-friendly, free-shipping, made-in-india, premium-quality)
+  @param {string} name - Icon identifier (menu, search, heart, account, bag, home, shop, chevron-down, chevron-left, chevron-right, star, gem, gift, shield, whatsapp, whatsapp-outline, instagram, close, ruler, truck, refresh, credit-card, plus, mail, zoom-in, skin-friendly, free-shipping, made-in-india, premium-quality)
   @param {number} [size] - Width and height in pixels (default 22)
   @example
   {% render 'icon', name: 'bag', size: 22 %}
@@ -91,6 +91,10 @@
           <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
         {%- when 'zoom-in' -%}
           <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/>
+        {%- when 'instagram' -%}
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".75" fill="currentColor" stroke="none"/>
+        {%- when 'whatsapp-outline' -%}
+          <path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.6 21.4l4.8-1.2A9.5 9.5 0 1 0 12 2.5z"/><path d="M8.8 8.7c.2-.3.5-.3.7-.3.2 0 .4.1.5.4l.7 1.6c.1.2.1.5-.1.7l-.5.6a6.4 6.4 0 0 0 3.2 3.2l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.4.4.6 0 .8-.5 1.4-1.2 1.6-.8.2-2.2.1-4.3-1.1a9.8 9.8 0 0 1-3.5-3.5c-1.2-2.1-1.3-3.5-1.1-4.3z"/>
       {%- endcase -%}
     </svg>
 {%- endcase -%}

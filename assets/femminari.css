@@ -2131,13 +2131,13 @@ h2 {
   background: var(--ft);
   color: #EADAD6;
   margin-top: 110px;
-  padding: 72px 0 0;
+  padding: 76px 0 0;
   font-size: 14px;
   border-top: 1px solid rgba(201, 162, 75, .28);
 }
 
 .ft-art {
-  margin-top: 28px;
+  margin-top: 32px;
   width: 100%;
 }
 
@@ -2149,8 +2149,8 @@ h2 {
 
 .fg {
   display: grid;
-  grid-template-columns: 1.4fr .8fr .85fr .95fr 1.3fr;
-  gap: 36px;
+  grid-template-columns: 1.35fr .75fr .85fr .95fr 1.35fr;
+  gap: clamp(28px, 3vw, 44px);
   align-items: start;
 }
 
@@ -2159,16 +2159,32 @@ h2 {
   font-size: 11px;
   letter-spacing: .2em;
   text-transform: uppercase;
-  margin: 0 0 16px;
+  margin: 0 0 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(201, 162, 75, .22);
   font-weight: 500;
 }
 
-.ft a,
+.ft-nl-box h4 {
+  padding-bottom: 0;
+  border-bottom: 0;
+  margin-bottom: 14px;
+}
+
+.ft-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ft-links a,
 .ft .ft-btn {
-  display: block;
-  margin-bottom: 10px;
-  color: #EADAD6;
-  transition: color .2s ease;
+  display: inline-block;
+  margin-bottom: 0;
+  color: rgba(234, 218, 214, .88);
+  font-size: 13.75px;
+  line-height: 1.45;
+  transition: color .2s ease, transform .2s ease;
 }
 
 .ft .ft-btn {
@@ -2178,58 +2194,81 @@ h2 {
   font: inherit;
   cursor: pointer;
   text-align: left;
+  color: rgba(234, 218, 214, .88);
+  font-size: 13.75px;
+  line-height: 1.45;
 }
 
-.ft a:hover,
+.ft-links a:hover,
 .ft .ft-btn:hover {
   color: var(--gold);
+  transform: translateX(2px);
+}
+
+.ft-logo-link {
+  display: inline-block;
+  margin: 0 0 14px;
 }
 
 .ft-brand-logo {
   display: block;
-  height: 30px;
+  height: 38px;
   width: auto;
-  margin-bottom: 14px;
 }
 
 .ft-tag {
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 20px;
+  font-size: 21px;
   font-style: italic;
   color: #F7E8D0;
-  margin: 0 0 8px;
+  margin: 0 0 10px;
+  line-height: 1.25;
 }
 
 .ft-desc {
-  margin: 0 0 18px;
+  margin: 0 0 22px;
   color: rgba(234, 218, 214, .78);
   font-size: 13.5px;
-  line-height: 1.55;
-  max-width: 320px;
+  line-height: 1.6;
+  max-width: 310px;
 }
 
 .ft-soc {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 20px;
 }
 
-.ft-soc a {
+.ft-soc-link {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   margin: 0;
-  padding: 6px 14px;
-  border: 1px solid rgba(201, 162, 75, .35);
-  border-radius: 999px;
-  font-size: 12px;
-  letter-spacing: .06em;
+  padding: 5px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .2);
+  font-size: 13.5px;
+  letter-spacing: .02em;
   color: #F7E8D0;
+  transition: color .2s ease, border-color .2s ease;
 }
 
-.ft-soc a:hover {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: var(--ink);
+.ft-soc-ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  transition: color .2s ease, transform .2s ease;
+}
+
+.ft-soc-link:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+.ft-soc-link:hover .ft-soc-ic {
+  color: var(--gold);
+  transform: translateY(-1px);
 }
 
 .ft-nl-box {
@@ -2335,15 +2374,31 @@ h2 {
 }
 
 .cp {
-  border-top: 1px solid rgba(255, 255, 255, .16);
-  margin-top: 44px;
-  padding-top: 20px;
-  font-size: 12px;
+  border-top: 1px solid rgba(201, 162, 75, .22);
+  margin-top: 48px;
+  padding-top: 22px;
+  font-size: 12.5px;
+  color: rgba(234, 218, 214, .82);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
+}
+
+.cp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cp-sep {
+  opacity: .55;
+}
+
+.cp-love {
+  color: #F7E8D0;
 }
 
 .ft-pay {
@@ -3281,12 +3336,19 @@ inbox-online-store-chat[is-open="true"],
   }
 
   #fl,
+  .ft-col-policies,
   .ft-nl-box {
     grid-column: 1 / -1;
   }
 
+  .ft-col-policies .ft-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+  }
+
   .ft-brand-logo {
-    height: 26px;
+    height: 32px;
   }
 
   .ft-nl-row {
