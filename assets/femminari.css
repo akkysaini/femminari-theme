@@ -924,10 +924,25 @@ h2 {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .72);
+  transition: border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+
+.card:hover {
+  border-color: rgba(158, 116, 11, .42);
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(31, 20, 16, .05);
 }
 
 .card-media {
   position: relative;
+}
+
+.card .ph {
+  border-radius: 10px;
 }
 
 .sv-ic {
@@ -1035,6 +1050,7 @@ h2 {
   padding: 8px 12px;
   font-size: 11px;
   letter-spacing: .12em;
+  border-radius: 6px;
 }
 
 .add:hover:not(:disabled),
@@ -3483,6 +3499,15 @@ inbox-online-store-chat[is-open="true"],
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     margin: 28px auto;
+  }
+
+  .card {
+    padding: 8px;
+    border-radius: 14px;
+  }
+
+  .card .ph {
+    border-radius: 9px;
   }
 
   .ps-trk > .card {
