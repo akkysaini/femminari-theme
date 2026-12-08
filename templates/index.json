@@ -248,6 +248,7 @@
         "u1": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/Elegant_Lotus_Gift_Box_in_Golden_Light.png",
             "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261",
             "title": "Wrapped with care",
             "description": "Textured paper and silk ribbon in warm orange."
@@ -256,6 +257,7 @@
         "u2": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/Handcrafted_Gold_Bangles_Gift_Set.png",
             "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-champagne-hearts-lifestyle.png?v=1796576261",
             "title": "A note, just for them",
             "description": "Personalised notes and fabric pouches."
@@ -264,6 +266,7 @@
         "u3": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/Elegant_Ivory_Invitation_with_Lotus_Wax_Seal.png",
             "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Ornate_Gold_Femminari_Monogram.png?v=1795823625",
             "title": "Sealed with heritage",
             "description": "Metallic embossed boxes and wax seals."
