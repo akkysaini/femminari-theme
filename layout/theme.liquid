@@ -78,7 +78,9 @@
         rel="noopener noreferrer"
         aria-label="Chat with FemmiNari on WhatsApp"
       >
-        {% render 'icon', name: 'whatsapp', size: 30 %}
+        <span class="wa-fab-inner" aria-hidden="true">
+          {% render 'icon', name: 'whatsapp', size: 30 %}
+        </span>
       </a>
     {%- endif -%}
   </body>
