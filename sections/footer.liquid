@@ -94,22 +94,46 @@
         {%- endif -%}
       </div>
 
-      <div class="ft-nl-box">
-        <h4>{{ section.settings.newsletter_heading | escape }}</h4>
-        <p>{{ section.settings.newsletter_copy | escape }}</p>
-        {%- form 'customer', class: 'nl' -%}
-          <input type="hidden" name="contact[tags]" value="newsletter">
-          <input
-            type="email"
-            name="contact[email]"
-            required
-            aria-label="Email address"
-            placeholder="Your email"
-            value="{{ form.email | escape }}"
-          >
-          <button type="submit">Join</button>
-        {%- endform -%}
-      </div>
+      {%- if section.settings.show_newsletter -%}
+        <div class="ft-nl-box">
+          <h4>{{ section.settings.newsletter_heading | escape }}</h4>
+          <p>{{ section.settings.newsletter_copy | escape }}</p>
+          {%- form 'customer', id: 'footer-newsletter-form', class: 'ft-nl-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="ft-nl-row">
+              <label class="sr-only" for="footer-newsletter-email">Email address</label>
+              <input
+                id="footer-newsletter-email"
+                type="email"
+                name="contact[email]"
+                required
+                autocorrect="off"
+                autocapitalize="off"
+                autocomplete="email"
+                aria-label="Email address"
+                placeholder="{{ section.settings.newsletter_placeholder | default: 'Your email' | escape }}"
+                value="{{ form.email | escape }}"
+                {% if form.errors %}aria-invalid="true"{% endif %}
+              >
+              <button type="submit">{{ section.settings.newsletter_button_label | default: 'Join' | escape }}</button>
+            </div>
+
+            {%- if form.posted_successfully? -%}
+              <p class="ft-nl-msg ok" role="status">
+                {{ section.settings.newsletter_success_message | default: 'Thank you for joining the circle — you’re subscribed for early access.' | escape }}
+              </p>
+            {%- elsif form.errors -%}
+              <div class="ft-nl-msg err" role="alert">
+                {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+              </div>
+            {%- endif -%}
+          {%- endform -%}
+          <small class="ft-nl-note">
+            Optional updates — unsubscribe anytime.
+            <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy Policy</a>
+          </small>
+        </div>
+      {%- endif -%}
     </div>
 
     <div class="cp">
@@ -223,6 +247,12 @@
       "content": "Newsletter & Footer media"
     },
     {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter box",
+      "default": true
+    },
+    {
       "type": "text",
       "id": "newsletter_heading",
       "label": "Newsletter heading",
@@ -233,6 +263,24 @@
       "id": "newsletter_copy",
       "label": "Newsletter description",
       "default": "Early access to 1-of-1 limited editions, bridal drops and atelier stories."
+    },
+    {
+      "type": "text",
+      "id": "newsletter_placeholder",
+      "label": "Email input placeholder",
+      "default": "Your email"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button_label",
+      "label": "Submit button label",
+      "default": "Join"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_success_message",
+      "label": "Success message",
+      "default": "Thank you for joining the circle — you’re subscribed for early access."
     },
     {
       "type": "text",
