@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "header",
   "name": "Header",
@@ -27,7 +36,12 @@
           }
         }
       },
-      "block_order": ["ann_1", "ann_2", "ann_3"]
+      "block_order": [
+        "ann_1",
+        "ann_2",
+        "ann_3"
+      ],
+      "settings": {}
     },
     "header_section": {
       "type": "header",
@@ -54,6 +68,7 @@
           "type": "mega_menu_promo",
           "settings": {
             "menu_item": "Gifting",
+            "image": "shopify://shop_images/Elegant_Lotus_Gift_Box_in_Golden_Light.png",
             "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261",
             "caption": "The unboxing ritual",
             "link": "/collections/gifting"
@@ -67,6 +82,7 @@
       ],
       "settings": {
         "menu": "main-menu",
+        "mobile_menu": "",
         "mobile_top_cta_label": "Shop all bangles",
         "mobile_top_cta_url": "/collections/all",
         "show_mobile_extra_links": true,
