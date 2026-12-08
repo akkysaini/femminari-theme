@@ -3,46 +3,35 @@
   if settings.logo != blank
     assign logo_url = settings.logo | image_url: width: 380
   endif
+
   assign wishlist_url = section.settings.wishlist_url | default: '/pages/wishlist'
   assign account_url = routes.account_url
-  if customer
-    assign account_url = routes.account_url
+
+  assign main_menu = linklists[section.settings.menu]
+  if main_menu == blank
+    assign main_menu = linklists['main-menu']
   endif
 
-  assign col_kadas = collections['statement-kadas']
-  assign col_bridal = collections['bridal-wedding']
-  assign col_gifting = collections['gifting']
-
-  assign promo_kadas = section.settings.promo_kadas_url
-  if section.settings.promo_kadas_image != blank
-    assign promo_kadas = section.settings.promo_kadas_image | image_url: width: 640
-  elsif promo_kadas == blank and col_kadas.featured_image != blank
-    assign promo_kadas = col_kadas.featured_image | image_url: width: 640
-  endif
-
-  assign promo_bridal = section.settings.promo_bridal_url
-  if section.settings.promo_bridal_image != blank
-    assign promo_bridal = section.settings.promo_bridal_image | image_url: width: 640
-  elsif promo_bridal == blank and col_bridal.featured_image != blank
-    assign promo_bridal = col_bridal.featured_image | image_url: width: 640
-  endif
-
-  assign promo_gifting = section.settings.promo_gifting_url
-  if section.settings.promo_gifting_image != blank
-    assign promo_gifting = section.settings.promo_gifting_image | image_url: width: 640
-  elsif promo_gifting == blank and col_gifting.featured_image != blank
-    assign promo_gifting = col_gifting.featured_image | image_url: width: 640
+  assign mobile_menu = main_menu
+  if section.settings.mobile_menu != blank and linklists[section.settings.mobile_menu] != blank
+    assign mobile_menu = linklists[section.settings.mobile_menu]
   endif
 -%}
 
 {%- capture popular_chips_html -%}
-  <p style="color:var(--mu);font-size:14px;margin:6px 0 10px">Popular collections</p>
+  <p style="color:var(--mu);font-size:14px;margin:6px 0 10px">{{ section.settings.popular_heading | default: 'Popular collections' | escape }}</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px">
-    <a class="chip" href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
-    <a class="chip" href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
-    <a class="chip" href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
-    <a class="chip" href="{{ routes.collections_url }}/gifting">Gifting</a>
-    <a class="chip" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+    {%- if section.settings.popular_collections.count > 0 -%}
+      {%- for col in section.settings.popular_collections -%}
+        <a class="chip" href="{{ col.url }}">{{ col.title | escape }}</a>
+      {%- endfor -%}
+    {%- else -%}
+      <a class="chip" href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
+      <a class="chip" href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
+      <a class="chip" href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
+      <a class="chip" href="{{ routes.collections_url }}/gifting">Gifting</a>
+      <a class="chip" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+    {%- endif -%}
   </div>
 {%- endcapture -%}
 
@@ -57,7 +46,7 @@
       {% render 'icon', name: 'menu', size: 22 %}
     </button>
 
-    <a class="lg" href="{{ routes.root_url }}" aria-label="{{ shop.name }} home">
+    <a class="lg" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} home">
       {%- if logo_url != blank -%}
         <img
           src="{{ logo_url }}"
@@ -72,35 +61,41 @@
       {%- endif -%}
     </a>
 
-    <form class="sb2" action="{{ routes.search_url }}" method="get" role="search">
-      {% render 'icon', name: 'search', size: 20 %}
-      <input
-        id="hq"
-        type="search"
-        name="q"
-        value="{{ search.terms | escape }}"
-        autocomplete="off"
-        placeholder="{{ 'femminari.search.placeholder' | t }}"
-        aria-label="{{ 'content.search' | t }}"
-      >
-      <div
-        class="hres"
-        id="hres"
-        data-popular-html="{{ popular_chips_html | strip_newlines | escape }}"
-      ></div>
-    </form>
+    {%- if section.settings.show_search -%}
+      <form class="sb2" action="{{ routes.search_url }}" method="get" role="search">
+        {% render 'icon', name: 'search', size: 20 %}
+        <input
+          id="hq"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          autocomplete="off"
+          placeholder="{{ 'femminari.search.placeholder' | t }}"
+          aria-label="{{ 'content.search' | t }}"
+        >
+        <div
+          class="hres"
+          id="hres"
+          data-popular-html="{{ popular_chips_html | strip_newlines | escape }}"
+        ></div>
+      </form>
+    {%- endif -%}
 
     <div class="ic">
-      <a class="ib" href="{{ wishlist_url }}" aria-label="{{ 'femminari.wishlist.title' | t }}">
-        {% render 'icon', name: 'heart', size: 22 %}
-        <span>{{ 'femminari.wishlist.title' | t }}</span>
-        <i class="bd wc">0</i>
-      </a>
+      {%- if section.settings.show_wishlist -%}
+        <a class="ib" href="{{ wishlist_url }}" aria-label="{{ 'femminari.wishlist.title' | t }}">
+          {% render 'icon', name: 'heart', size: 22 %}
+          <span>{{ 'femminari.wishlist.title' | t }}</span>
+          <i class="bd wc">0</i>
+        </a>
+      {%- endif -%}
 
-      <a class="ib dk" href="{{ account_url }}" aria-label="{{ 'accessibility.account' | t }}">
-        {% render 'icon', name: 'account', size: 22 %}
-        <span>{{ 'accessibility.account' | t }}</span>
-      </a>
+      {%- if section.settings.show_account -%}
+        <a class="ib dk" href="{{ account_url }}" aria-label="{{ 'accessibility.account' | t }}">
+          {% render 'icon', name: 'account', size: 22 %}
+          <span>{{ 'accessibility.account' | t }}</span>
+        </a>
+      {%- endif -%}
 
       <button
         class="ib dk"
@@ -115,121 +110,130 @@
     </div>
   </div>
 
-  <nav class="nr" aria-label="Main navigation">
-    <div class="ni">
-      <a class="nl{% if collection.handle == 'everyday-stacks' or collection.handle == 'all' %} on{% endif %}" href="{{ routes.all_products_collection_url }}">
-        Bangles
-        {% render 'icon', name: 'chevron-down', size: 14 %}
-      </a>
-      <div class="mg">
-        <div class="w mgi">
-          <div>
-            <h4>Shop by type</h4>
-            <a class="l" href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
-            <a class="l" href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
-            <a class="l" href="{{ routes.collections_url }}/bridal-wedding">Bridal Sets</a>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Gifting</a>
-            <a class="l" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
-            <a class="l" href="{{ routes.all_products_collection_url }}">View all</a>
-          </div>
-          <div>
-            <h4>Shop by mood</h4>
-            <a class="l" href="{{ routes.collections_url }}/everyday-stacks">Everyday</a>
-            <a class="l" href="{{ routes.collections_url }}/statement-kadas">Statement</a>
-            <a class="l" href="{{ routes.collections_url }}/bridal-wedding">Festive</a>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Gifts</a>
-          </div>
-          <span></span>
-          <a class="pc" href="{{ routes.collections_url }}/statement-kadas">
-            <div class="ph" style="aspect-ratio:16/10;border-radius:0">
-              {%- if promo_kadas != blank -%}
-                <img src="{{ promo_kadas }}" alt="Handcrafted heritage kadas" width="640" height="400" loading="lazy" decoding="async">
-              {%- endif -%}
-            </div>
-            <div class="cp2"><span>Handcrafted heritage</span><span>→</span></div>
+  {%- if main_menu != blank and main_menu.links.size > 0 -%}
+    <nav class="nr" aria-label="Main navigation">
+      {%- for link in main_menu.links -%}
+        {%- liquid
+          assign link_key = link.title | strip | downcase
+          assign has_children = false
+          if link.links.size > 0
+            assign has_children = true
+          endif
+
+          assign has_grandchildren = false
+          for child_link in link.links
+            if child_link.links.size > 0
+              assign has_grandchildren = true
+              break
+            endif
+          endfor
+
+          assign matched_promo = blank
+          for block in section.blocks
+            if block.type == 'mega_menu_promo'
+              assign block_key = block.settings.menu_item | strip | downcase
+              if block_key != blank and block_key == link_key
+                assign matched_promo = block
+                break
+              endif
+            endif
+          endfor
+
+          assign promo_img = ''
+          if matched_promo != blank
+            if matched_promo.settings.image != blank
+              assign promo_img = matched_promo.settings.image | image_url: width: 640
+            elsif matched_promo.settings.image_url != blank
+              assign promo_img = matched_promo.settings.image_url
+            endif
+          endif
+        -%}
+
+        <div class="ni">
+          <a
+            class="nl{% if link.active or link.child_active %} on{% endif %}"
+            href="{{ link.url }}"
+            {% if link.current %}aria-current="page"{% endif %}
+          >
+            {{ link.title | escape }}
+            {%- if has_children or matched_promo != blank -%}
+              {% render 'icon', name: 'chevron-down', size: 14 %}
+            {%- endif -%}
           </a>
-        </div>
-      </div>
-    </div>
 
-    <div class="ni">
-      <a class="nl{% if collection.handle == 'bridal-wedding' %} on{% endif %}" href="{{ routes.collections_url }}/bridal-wedding">
-        Bridal &amp; Wedding
-        {% render 'icon', name: 'chevron-down', size: 14 %}
-      </a>
-      <div class="mg">
-        <div class="w mgi">
-          <div>
-            <h4>For the bride</h4>
-            <a class="l" href="{{ routes.collections_url }}/bridal-wedding">Bridal stacks</a>
-            <a class="l" href="{{ routes.collections_url }}/bridal-wedding">Wedding sets</a>
-            <a class="l" href="{{ routes.collections_url }}/bridal-wedding">Pre-wedding</a>
-          </div>
-          <div>
-            <h4>For the party</h4>
-            <a class="l" href="{{ routes.collections_url }}/bridal-wedding">Bridesmaids</a>
-            <a class="l" href="{{ routes.collections_url }}/bridal-wedding">Wedding guests</a>
-            <a class="l" href="{{ routes.collections_url }}/bridal-wedding">Family ceremonies</a>
-          </div>
-          <span></span>
-          <a class="pc" href="{{ routes.collections_url }}/bridal-wedding">
-            <div class="ph" style="aspect-ratio:16/10;border-radius:0">
-              {%- if promo_bridal != blank -%}
-                <img src="{{ promo_bridal }}" alt="Wedding-worthy creations" width="640" height="400" loading="lazy" decoding="async">
-              {%- endif -%}
+          {%- if has_children or matched_promo != blank -%}
+            <div class="mg">
+              <div class="w mgi">
+                {%- if has_children -%}
+                  <div class="mgi-cols">
+                    {%- if has_grandchildren -%}
+                      {%- for child_link in link.links -%}
+                        <div>
+                          {%- if child_link.url != blank and child_link.url != '#' -%}
+                            <h4><a href="{{ child_link.url }}">{{ child_link.title | escape }}</a></h4>
+                          {%- else -%}
+                            <h4>{{ child_link.title | escape }}</h4>
+                          {%- endif -%}
+                          {%- for grandchild_link in child_link.links -%}
+                            <a
+                              class="l{% if grandchild_link.active %} on{% endif %}"
+                              href="{{ grandchild_link.url }}"
+                              {% if grandchild_link.current %}aria-current="page"{% endif %}
+                            >
+                              {{ grandchild_link.title | escape }}
+                            </a>
+                          {%- endfor -%}
+                        </div>
+                      {%- endfor -%}
+                    {%- else -%}
+                      <div>
+                        <h4>{{ link.title | escape }}</h4>
+                        {%- for child_link in link.links -%}
+                          <a
+                            class="l{% if child_link.active %} on{% endif %}"
+                            href="{{ child_link.url }}"
+                            {% if child_link.current %}aria-current="page"{% endif %}
+                          >
+                            {{ child_link.title | escape }}
+                          </a>
+                        {%- endfor -%}
+                      </div>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+                {%- if matched_promo != blank -%}
+                  {%- assign promo_href = matched_promo.settings.link | default: link.url -%}
+                  <a
+                    class="pc"
+                    href="{{ promo_href }}"
+                    {{ matched_promo.shopify_attributes }}
+                  >
+                    <div class="ph" style="aspect-ratio:16/10;border-radius:0">
+                      {%- if promo_img != blank -%}
+                        <img
+                          src="{{ promo_img }}"
+                          alt="{{ matched_promo.settings.caption | default: link.title | escape }}"
+                          width="640"
+                          height="400"
+                          loading="lazy"
+                          decoding="async"
+                        >
+                      {%- endif -%}
+                    </div>
+                    <div class="cp2">
+                      <span>{{ matched_promo.settings.caption | default: link.title | escape }}</span>
+                      <span>→</span>
+                    </div>
+                  </a>
+                {%- endif -%}
+              </div>
             </div>
-            <div class="cp2"><span>Wedding-worthy creations</span><span>→</span></div>
-          </a>
+          {%- endif -%}
         </div>
-      </div>
-    </div>
-
-    <div class="ni">
-      <a class="nl{% if collection.handle == 'gifting' %} on{% endif %}" href="{{ routes.collections_url }}/gifting">
-        Gifting
-        {% render 'icon', name: 'chevron-down', size: 14 %}
-      </a>
-      <div class="mg">
-        <div class="w mgi">
-          <div>
-            <h4>Gifts for her</h4>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Mother</a>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Sister</a>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Friend</a>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Daughter</a>
-          </div>
-          <div>
-            <h4>Occasions</h4>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Birthdays</a>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Anniversaries</a>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Festivals</a>
-            <a class="l" href="{{ routes.collections_url }}/gifting">Wedding favours</a>
-          </div>
-          <span></span>
-          <a class="pc" href="{{ routes.collections_url }}/gifting">
-            <div class="ph" style="aspect-ratio:16/10;border-radius:0">
-              {%- if promo_gifting != blank -%}
-                <img src="{{ promo_gifting }}" alt="The unboxing ritual" width="640" height="400" loading="lazy" decoding="async">
-              {%- endif -%}
-            </div>
-            <div class="cp2"><span>The unboxing ritual</span><span>→</span></div>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="ni">
-      <a class="nl{% if collection.handle == 'limited-edition' %} on{% endif %}" href="{{ routes.collections_url }}/limited-edition">
-        Limited Edition
-      </a>
-    </div>
-
-    <div class="ni">
-      <a class="nl{% if page.handle == 'about' %} on{% endif %}" href="{{ section.settings.about_url | default: '/pages/about' }}">
-        Our Story
-      </a>
-    </div>
-  </nav>
+      {%- endfor -%}
+    </nav>
+  {%- endif -%}
 </header>
 
 <nav class="bb" aria-label="Mobile navigation">
@@ -266,35 +270,55 @@
     <button class="lnk" type="button" data-fn-close>{{ 'actions.close' | t }}</button>
   </div>
   <div class="cb">
-    <a class="ml" href="{{ routes.all_products_collection_url }}">Shop all bangles</a>
+    {%- if section.settings.mobile_top_cta_label != blank -%}
+      <a class="ml" href="{{ section.settings.mobile_top_cta_url | default: routes.all_products_collection_url }}">
+        {{ section.settings.mobile_top_cta_label | escape }}
+      </a>
+    {%- endif -%}
 
-    <details class="md">
-      <summary>Bangles</summary>
-      <p class="mh">Shop by type</p>
-      <a class="ms" href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
-      <a class="ms" href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
-      <a class="ms" href="{{ routes.collections_url }}/bridal-wedding">Bridal Sets</a>
-      <a class="ms" href="{{ routes.collections_url }}/gifting">Gifting</a>
-      <a class="ms" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
-    </details>
+    {%- if mobile_menu != blank -%}
+      {%- for link in mobile_menu.links -%}
+        {%- if link.links.size > 0 -%}
+          {%- liquid
+            assign m_has_gc = false
+            for child_link in link.links
+              if child_link.links.size > 0
+                assign m_has_gc = true
+                break
+              endif
+            endfor
+          -%}
+          <details class="md"{% if link.active or link.child_active %} open{% endif %}>
+            <summary>{{ link.title | escape }}</summary>
+            {%- if m_has_gc -%}
+              {%- for child_link in link.links -%}
+                <p class="mh">{{ child_link.title | escape }}</p>
+                {%- if child_link.links.size > 0 -%}
+                  {%- for grandchild_link in child_link.links -%}
+                    <a class="ms" href="{{ grandchild_link.url }}">{{ grandchild_link.title | escape }}</a>
+                  {%- endfor -%}
+                {%- elsif child_link.url != blank and child_link.url != '#' -%}
+                  <a class="ms" href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- else -%}
+              {%- for child_link in link.links -%}
+                <a class="ms" href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+              {%- endfor -%}
+            {%- endif -%}
+          </details>
+        {%- else -%}
+          <a class="ml" href="{{ link.url }}">{{ link.title | escape }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
 
-    <details class="md">
-      <summary>Bridal &amp; Wedding</summary>
-      <a class="ms" href="{{ routes.collections_url }}/bridal-wedding">Bridal stacks</a>
-      <a class="ms" href="{{ routes.collections_url }}/bridal-wedding">Wedding sets</a>
-      <a class="ms" href="{{ routes.collections_url }}/bridal-wedding">Bridesmaids &amp; Guests</a>
-    </details>
-
-    <details class="md">
-      <summary>Gifting</summary>
-      <a class="ms" href="{{ routes.collections_url }}/gifting">Gifts for her</a>
-      <a class="ms" href="{{ routes.collections_url }}/gifting">Birthdays &amp; Festivals</a>
-    </details>
-
-    <a class="ml" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
-    <a class="ml" href="{{ section.settings.about_url | default: '/pages/about' }}">Our Story</a>
-    <a class="ml" href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact</a>
-    <a class="ml" href="{{ wishlist_url }}">Wishlist</a>
+    {%- if section.settings.show_mobile_extra_links -%}
+      <a class="ml" href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact</a>
+      {%- if section.settings.show_wishlist -%}
+        <a class="ml" href="{{ wishlist_url }}">{{ 'femminari.wishlist.title' | t }}</a>
+      {%- endif -%}
+    {%- endif -%}
   </div>
 </aside>
 
@@ -325,6 +349,74 @@
   "name": "FemmiNari Header",
   "settings": [
     {
+      "type": "header",
+      "content": "Navigation menus (Shopify Admin → Content → Menus)"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Main navigation menu",
+      "default": "main-menu",
+      "info": "Nest items up to 3 levels in Admin to build multi-column mega menus automatically."
+    },
+    {
+      "type": "link_list",
+      "id": "mobile_menu",
+      "label": "Mobile drawer menu (optional)",
+      "info": "Leave blank to reuse the main navigation menu."
+    },
+    {
+      "type": "text",
+      "id": "mobile_top_cta_label",
+      "label": "Mobile drawer top link label",
+      "default": "Shop all bangles"
+    },
+    {
+      "type": "url",
+      "id": "mobile_top_cta_url",
+      "label": "Mobile drawer top link URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_mobile_extra_links",
+      "label": "Show Contact & Wishlist links in mobile drawer",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Header utilities & search"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "popular_heading",
+      "label": "Popular search heading",
+      "default": "Popular collections"
+    },
+    {
+      "type": "collection_list",
+      "id": "popular_collections",
+      "label": "Popular search collection chips",
+      "limit": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
       "type": "url",
       "id": "about_url",
       "label": "Our Story page URL"
@@ -338,40 +430,42 @@
       "type": "url",
       "id": "wishlist_url",
       "label": "Wishlist page URL"
-    },
+    }
+  ],
+  "blocks": [
     {
-      "type": "header",
-      "content": "Mega-menu promo images"
-    },
-    {
-      "type": "image_picker",
-      "id": "promo_kadas_image",
-      "label": "Bangles promo image"
-    },
-    {
-      "type": "text",
-      "id": "promo_kadas_url",
-      "label": "Bangles promo fallback CDN URL"
-    },
-    {
-      "type": "image_picker",
-      "id": "promo_bridal_image",
-      "label": "Bridal promo image"
-    },
-    {
-      "type": "text",
-      "id": "promo_bridal_url",
-      "label": "Bridal promo fallback CDN URL"
-    },
-    {
-      "type": "image_picker",
-      "id": "promo_gifting_image",
-      "label": "Gifting promo image"
-    },
-    {
-      "type": "text",
-      "id": "promo_gifting_url",
-      "label": "Gifting promo fallback CDN URL"
+      "type": "mega_menu_promo",
+      "name": "Mega-menu promo card",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "Matching top-level menu title",
+          "info": "Must match the menu item title in Shopify Admin (e.g. Bangles, Bridal & Wedding, Gifting)."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Promo image"
+        },
+        {
+          "type": "text",
+          "id": "image_url",
+          "label": "Fallback CDN image URL",
+          "info": "Used when no image_picker asset is selected."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Promo caption",
+          "default": "Explore collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Promo link"
+        }
+      ]
     }
   ]
 }

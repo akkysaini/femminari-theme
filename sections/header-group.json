@@ -31,13 +31,59 @@
     },
     "header_section": {
       "type": "header",
+      "blocks": {
+        "promo_bangles": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Bangles",
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-crystal-drops-on-model.png?v=1796576261",
+            "caption": "Handcrafted heritage",
+            "link": "/collections/statement-kadas"
+          }
+        },
+        "promo_bridal": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Bridal & Wedding",
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-champagne-hearts-on-model.png?v=1796576261",
+            "caption": "Wedding-worthy creations",
+            "link": "/collections/bridal-wedding"
+          }
+        },
+        "promo_gifting": {
+          "type": "mega_menu_promo",
+          "settings": {
+            "menu_item": "Gifting",
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261",
+            "caption": "The unboxing ritual",
+            "link": "/collections/gifting"
+          }
+        }
+      },
+      "block_order": [
+        "promo_bangles",
+        "promo_bridal",
+        "promo_gifting"
+      ],
       "settings": {
+        "menu": "main-menu",
+        "mobile_top_cta_label": "Shop all bangles",
+        "mobile_top_cta_url": "/collections/all",
+        "show_mobile_extra_links": true,
+        "show_search": true,
+        "popular_heading": "Popular collections",
+        "popular_collections": [
+          "everyday-stacks",
+          "statement-kadas",
+          "bridal-wedding",
+          "gifting",
+          "limited-edition"
+        ],
+        "show_wishlist": true,
+        "show_account": true,
         "about_url": "/pages/about",
         "contact_url": "/pages/contact",
-        "wishlist_url": "/pages/wishlist",
-        "promo_kadas_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-crystal-drops-on-model.png?v=1796576261",
-        "promo_bridal_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-champagne-hearts-on-model.png?v=1796576261",
-        "promo_gifting_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261"
+        "wishlist_url": "/pages/wishlist"
       }
     }
   },
