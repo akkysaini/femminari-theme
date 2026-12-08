@@ -1716,8 +1716,27 @@ h2 {
 .pd-deliv-msg {
   margin: 8px 0 0;
   font-size: 13px;
+  line-height: 1.5;
   color: #1F5B2C;
   font-weight: 500;
+}
+
+.pd-deliv-msg.is-error {
+  color: #7E1628;
+}
+
+.pd-deliv-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mu);
+}
+
+.pd-deliv-sub a {
+  color: var(--ot);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .pd-trust {

@@ -214,23 +214,57 @@
           </div>
         {%- endform -%}
 
-        <div class="pd-deliv">
-          <b style="font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:500">
-            Check delivery availability
-          </b>
-          <div class="pd-deliv-row">
-            <input
-              id="pin-in"
-              type="text"
-              inputmode="numeric"
-              maxlength="6"
-              placeholder="Enter 6-digit pincode"
-              aria-label="Pincode"
-            >
-            <button type="button" data-fn-pin-check>Check</button>
+        {%- if section.settings.show_pincode_checker -%}
+          {%- liquid
+            assign mf_blocked = shop.metafields.femminari.blocked_pincodes.value | default: ''
+            assign mf_sameday = shop.metafields.femminari.same_day_prefixes.value | default: ''
+            assign mf_holidays = shop.metafields.femminari.holiday_dates.value | default: ''
+            assign effective_blocked = mf_blocked | default: section.settings.blocked_pincodes
+            if mf_blocked != blank and section.settings.blocked_pincodes != blank
+              assign effective_blocked = mf_blocked | append: ',' | append: section.settings.blocked_pincodes
+            endif
+            assign effective_sameday = section.settings.same_day_prefixes
+            if mf_sameday != blank
+              assign effective_sameday = mf_sameday
+            endif
+            assign effective_holidays = section.settings.holiday_dates
+            if mf_holidays != blank
+              assign effective_holidays = mf_holidays
+            endif
+          -%}
+          <div class="pd-deliv">
+            <b style="font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:500">
+              {{ section.settings.pincode_heading | default: 'Check delivery availability' | escape }}
+            </b>
+            <div class="pd-deliv-row">
+              <input
+                id="pin-in"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="Enter 6-digit pincode"
+                aria-label="Pincode"
+              >
+              <button type="button" data-fn-pin-check>Check</button>
+            </div>
+            <div class="pd-deliv-msg" id="pin-msg" aria-live="polite"></div>
+            <script type="application/json" id="fn-pin-config">
+              {
+                "dispatchDays": {{ section.settings.dispatch_business_days | default: 2 | json }},
+                "metroMin": {{ section.settings.metro_transit_min | default: 2 | json }},
+                "metroMax": {{ section.settings.metro_transit_max | default: 4 | json }},
+                "restMin": {{ section.settings.rest_transit_min | default: 4 | json }},
+                "restMax": {{ section.settings.rest_transit_max | default: 6 | json }},
+                "metroPrefixes": {{ section.settings.metro_prefixes | default: '110,121,122,201,400,401,411,500,560,600,700,302,380' | json }},
+                "sameDayPrefixes": {{ effective_sameday | default: '110,1220,1210,2010,2013' | json }},
+                "blockedPincodes": {{ effective_blocked | default: '' | json }},
+                "holidays": {{ effective_holidays | default: '' | json }},
+                "sameDayNote": {{ section.settings.same_day_note | default: 'Same-day delivery available in Delhi NCR for an additional charge based on location.' | json }},
+                "contactUrl": {{ '/pages/contact' | json }}
+              }
+            </script>
           </div>
-          <p class="pd-deliv-msg" id="pin-msg"></p>
-        </div>
+        {%- endif -%}
 
         <div class="pd-trust">
           <div><b>Free Delivery</b>Standard across India</div>
@@ -377,6 +411,103 @@
       "id": "payment_icons_url",
       "label": "Payment icons URL",
       "default": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp"
+    },
+    {
+      "type": "header",
+      "content": "Delivery estimator"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pincode_checker",
+      "label": "Show pincode delivery checker",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "pincode_heading",
+      "label": "Checker heading",
+      "default": "Check delivery availability"
+    },
+    {
+      "type": "range",
+      "id": "dispatch_business_days",
+      "label": "Dispatch window (business days)",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "unit": "d",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "metro_transit_min",
+      "label": "Metro transit min (days)",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "d",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "metro_transit_max",
+      "label": "Metro transit max (days)",
+      "min": 1,
+      "max": 14,
+      "step": 1,
+      "unit": "d",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "rest_transit_min",
+      "label": "Rest of India transit min",
+      "min": 1,
+      "max": 14,
+      "step": 1,
+      "unit": "d",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "rest_transit_max",
+      "label": "Rest of India transit max",
+      "min": 1,
+      "max": 21,
+      "step": 1,
+      "unit": "d",
+      "default": 6
+    },
+    {
+      "type": "text",
+      "id": "metro_prefixes",
+      "label": "Metro pincode prefixes",
+      "default": "110,121,122,201,400,401,411,500,560,600,700,302,380"
+    },
+    {
+      "type": "textarea",
+      "id": "same_day_prefixes",
+      "label": "Delhi NCR same-day prefixes",
+      "default": "110,1220,1210,2010,2013",
+      "info": "Comma-separated prefixes eligible for Delhi NCR same-day delivery."
+    },
+    {
+      "type": "text",
+      "id": "same_day_note",
+      "label": "Same-day delivery note",
+      "default": "Same-day delivery available in Delhi NCR for an additional charge based on location."
+    },
+    {
+      "type": "textarea",
+      "id": "blocked_pincodes",
+      "label": "Blocked pincodes or prefixes",
+      "info": "Comma-separated 6-digit pincodes or prefixes where delivery is unavailable."
+    },
+    {
+      "type": "text",
+      "id": "holiday_dates",
+      "label": "Public holidays (YYYY-MM-DD)",
+      "info": "Optional comma-separated dates excluded from delivery estimates."
     }
   ]
 }

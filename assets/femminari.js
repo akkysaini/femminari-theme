@@ -762,6 +762,122 @@
     });
   }
 
+  /* ---------- Pincode Delivery Estimator ---------- */
+  const PIN_KEY = 'fn_last_pincode';
+
+  function parseCsvList(val) {
+    return String(val || '')
+      .split(/[\s,;]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+  }
+
+  function addBusinessDays(startDate, days, holidaySet) {
+    const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+    let left = Math.max(0, Number(days) || 0);
+    while (left > 0) {
+      d.setDate(d.getDate() + 1);
+      const dow = d.getDay();
+      if (dow === 0 || dow === 6) continue;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      if (holidaySet.has(`${y}-${m}-${day}`)) continue;
+      left--;
+    }
+    return d;
+  }
+
+  function formatEtaDate(d) {
+    return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  function evaluatePincode(pinRaw, saveChoice) {
+    const pinMsg = $('#pin-msg');
+    if (!pinMsg) return;
+    const pin = String(pinRaw || '').trim();
+    pinMsg.classList.remove('is-error');
+
+    if (!/^[1-9]\d{5}$/.test(pin)) {
+      pinMsg.classList.add('is-error');
+      pinMsg.textContent = 'Please enter a valid 6-digit Indian pincode.';
+      return;
+    }
+
+    let cfg = {
+      dispatchDays: 2,
+      metroMin: 2,
+      metroMax: 4,
+      restMin: 4,
+      restMax: 6,
+      metroPrefixes: '110,121,122,201,400,401,411,500,560,600,700,302,380',
+      sameDayPrefixes: '110,1220,1210,2010,2013',
+      blockedPincodes: '',
+      holidays: '',
+      sameDayNote: 'Same-day delivery available in Delhi NCR for an additional charge based on location.',
+      contactUrl: '/pages/contact'
+    };
+    const cfgEl = $('#fn-pin-config');
+    if (cfgEl) {
+      try {
+        cfg = Object.assign(cfg, JSON.parse(cfgEl.textContent));
+      } catch (_) {}
+    }
+
+    const blocked = parseCsvList(cfg.blockedPincodes);
+    if (blocked.some(rule => pin === rule || pin.startsWith(rule))) {
+      pinMsg.classList.add('is-error');
+      pinMsg.innerHTML = '';
+      pinMsg.appendChild(document.createTextNode(`Delivery is currently unavailable for PIN ${pin}. `));
+      const link = document.createElement('a');
+      link.className = 'pd-policy-link';
+      link.href = cfg.contactUrl || '/pages/contact';
+      link.textContent = 'Contact customer care';
+      pinMsg.appendChild(link);
+      return;
+    }
+
+    const holidaySet = new Set(parseCsvList(cfg.holidays));
+    const dispatchDate = addBusinessDays(new Date(), cfg.dispatchDays, holidaySet);
+    const metroList = parseCsvList(cfg.metroPrefixes);
+    const sameDayList = parseCsvList(cfg.sameDayPrefixes);
+
+    const isMetro = metroList.some(p => pin.startsWith(p));
+    const isSameDay = sameDayList.some(p => pin.startsWith(p));
+
+    const minTransit = isMetro ? cfg.metroMin : cfg.restMin;
+    const maxTransit = Math.max(minTransit, isMetro ? cfg.metroMax : cfg.restMax);
+    const etaStart = addBusinessDays(dispatchDate, minTransit, holidaySet);
+    const etaEnd = addBusinessDays(dispatchDate, maxTransit, holidaySet);
+
+    const etaText =
+      etaStart.getTime() === etaEnd.getTime()
+        ? formatEtaDate(etaStart)
+        : `${formatEtaDate(etaStart)} – ${formatEtaDate(etaEnd)}`;
+
+    pinMsg.innerHTML = '';
+    pinMsg.appendChild(
+      document.createTextNode(`✓ Free standard delivery to ${pin} · Estimated delivery: ${etaText} (Prepaid only).`)
+    );
+
+    if (isSameDay && cfg.sameDayNote) {
+      const sub = document.createElement('span');
+      sub.className = 'pd-deliv-sub';
+      sub.appendChild(document.createTextNode(`${cfg.sameDayNote} `));
+      const a = document.createElement('a');
+      a.href = cfg.contactUrl || '/pages/contact';
+      a.textContent = 'Confirm with customer care';
+      sub.appendChild(a);
+      pinMsg.appendChild(sub);
+    }
+
+    if (saveChoice) {
+      try {
+        localStorage.setItem(PIN_KEY, pin);
+      } catch (_) {}
+    }
+  }
+
   /* ---------- Global Event Delegation ---------- */
   document.addEventListener('click', async e => {
     const wishBtn = e.target.closest('[data-fn-wish]');
@@ -853,17 +969,7 @@
 
     if (e.target.closest('[data-fn-pin-check]')) {
       e.preventDefault();
-      const pinIn = $('#pin-in');
-      const pinMsg = $('#pin-msg');
-      if (!pinMsg) return;
-      const v = (pinIn?.value || '').trim();
-      if (!/^\d{6}$/.test(v)) {
-        pinMsg.style.color = '#7E1628';
-        pinMsg.textContent = 'Please enter a valid 6-digit Indian pincode.';
-      } else {
-        pinMsg.style.color = '#1F5B2C';
-        pinMsg.textContent = `✓ Free standard delivery across India to ${v} · Prepaid orders only (dispatch within 48h).`;
-      }
+      evaluatePincode($('#pin-in')?.value, true);
       return;
     }
 
@@ -900,6 +1006,10 @@
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeAll();
+    if (e.key === 'Enter' && e.target && e.target.id === 'pin-in') {
+      e.preventDefault();
+      evaluatePincode(e.target.value, true);
+    }
   });
 
   window.addEventListener('scroll', () => {
@@ -915,5 +1025,13 @@
     initProductPage();
     initCollectionFilters();
     renderWishlistPage();
+    try {
+      const savedPin = localStorage.getItem(PIN_KEY);
+      const pinIn = $('#pin-in');
+      if (savedPin && pinIn) {
+        pinIn.value = savedPin;
+        evaluatePincode(savedPin, false);
+      }
+    } catch (_) {}
   });
 })();
