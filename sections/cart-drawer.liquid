@@ -1,13 +1,18 @@
 {%- liquid
-  assign free_threshold_rupees = settings.fn_free_shipping_threshold | default: 1999 | plus: 0
+  assign free_threshold_rupees = settings.fn_free_shipping_threshold | default: 0 | plus: 0
   assign free_threshold_paise = free_threshold_rupees | times: 100
   assign cart_total = cart.total_price
-  assign remaining_paise = free_threshold_paise | minus: cart_total
-  if remaining_paise < 0
+  if free_threshold_paise > 0
+    assign remaining_paise = free_threshold_paise | minus: cart_total
+    if remaining_paise < 0
+      assign remaining_paise = 0
+    endif
+    assign pct = cart_total | times: 100 | divided_by: free_threshold_paise
+    if pct > 100
+      assign pct = 100
+    endif
+  else
     assign remaining_paise = 0
-  endif
-  assign pct = cart_total | times: 100 | divided_by: free_threshold_paise
-  if pct > 100
     assign pct = 100
   endif
 
@@ -39,9 +44,9 @@
     {%- if cart.item_count > 0 -%}
       <div class="ship-box">
         {%- if remaining_paise > 0 -%}
-          Add <b>{{ remaining_paise | money_without_trailing_zeros }}</b> more for <b>free insured shipping</b>
+          Add <b>{{ remaining_paise | money_without_trailing_zeros }}</b> more for <b>free standard shipping</b>
         {%- else -%}
-          <b>✓ Unlocked:</b> Free insured shipping across India
+          <b>✓ Unlocked:</b> Free standard delivery across India
         {%- endif -%}
         <div class="ship-bar">
           <div class="ship-fill{% if remaining_paise == 0 %} full{% endif %}" style="width:{{ pct }}%"></div>
@@ -130,11 +135,12 @@
     </div>
     <small style="color:var(--mu);display:block">
       {%- if remaining_paise > 0 or cart.item_count == 0 -%}
-        Shipping and taxes are calculated at checkout.
+        Free standard delivery across India · Taxes calculated at checkout.
       {%- else -%}
-        Free insured shipping applied · Taxes included.
+        Free standard delivery across India applied · Taxes included.
       {%- endif -%}
     </small>
+    <p class="cart-prepaid-notice">All orders are prepaid. Cash on delivery is not available.</p>
     <a
       href="/checkout"
       class="add fill{% if cart.item_count == 0 %} disabled{% endif %}"

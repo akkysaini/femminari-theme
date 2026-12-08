@@ -1,10 +1,40 @@
-{%- assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode -%}
+{%- liquid
+  assign support_email = settings.fn_atelier_email | default: 'care@femminari.com'
+  assign support_phone_raw = settings.fn_whatsapp_number | default: '919999384431' | remove: '+' | remove: ' '
+  assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode
+-%}
 
-<section class="w sec" style="padding-top:56px;max-width:760px">
-  <div class="eye">Atelier concierge</div>
-  <h1>{{ page.title | default: 'Say hello' | escape }}</h1>
+<section class="w sec" style="padding-top:56px;max-width:860px">
+  <div class="eye">{{ section.settings.eyebrow | default: 'Customer care' | escape }}</div>
+  <h1>{{ page.title | default: 'Contact & Help' | escape }}</h1>
   <div class="rule"></div>
-  <p>Questions about bangle sizing, bridal party customisation, gifting or an order? Send us a note.</p>
+  <p>{{ section.settings.intro | default: 'Need help choosing your size or checking on an order? Start here.' | escape }}</p>
+
+  {%- if page.content != blank -%}
+    <div class="rte" style="margin:24px 0 32px">{{ page.content }}</div>
+  {%- else -%}
+    <div class="ct-cards" style="margin-bottom:36px">
+      <div class="ct-card">
+        <b>Track my order</b>
+        <span>Once your order ships, we’ll send a tracking link to the contact number you provided at checkout. If you can’t find the link, or it says delivered but your parcel hasn’t arrived, get in touch with your order number.</span>
+      </div>
+      <div class="ct-card">
+        <b>Find my bangle size</b>
+        <span>
+          Check our
+          <button class="pd-policy-link" type="button" data-fn-size-guide>Size Guide</button>
+          before ordering. If you’re between sizes or not sure how to measure, reach out and we’ll help you choose.
+        </span>
+      </div>
+      <div class="ct-card">
+        <b>Report an issue</b>
+        <span>
+          If your set arrives damaged, defective, incomplete, different from what you ordered, or hasn’t arrived by the stated delivery date, share your order number and checkout phone number.
+          <a class="pd-policy-link" href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">Returns, Exchanges &amp; Refunds policy</a>
+        </span>
+      </div>
+    </div>
+  {%- endif -%}
 
   {%- form 'contact', class: 'cf2' -%}
     {%- if form.posted_successfully? -%}
@@ -35,38 +65,129 @@
       rows="5"
       name="contact[body]"
       aria-label="{{ 'blocks.contact_form.comment' | t }}"
-      placeholder="Your message"
+      placeholder="Order number, sizing question or message"
     >{{ form.body | escape }}</textarea>
     <button class="add fill" type="submit">Send message</button>
   {%- endform -%}
 
   <div class="ct-cards">
     <div class="ct-card">
-      <b>Email</b>
-      <span>{{ settings.fn_atelier_email | default: 'care@femminari.com' | escape }}</span>
+      <b>Customer care email</b>
+      <span><a class="pd-policy-link" href="mailto:{{ support_email | escape }}">{{ support_email | escape }}</a></span>
     </div>
     <div class="ct-card">
-      <b>WhatsApp</b>
+      <b>Phone &amp; WhatsApp</b>
       <span>
+        <a class="pd-policy-link" href="tel:+{{ support_phone_raw }}">+{{ support_phone_raw }}</a>
+        ·
         <a
-          href="https://wa.me/{{ settings.fn_whatsapp_number | default: '919999384431' | remove: '+' | remove: ' ' }}?text={{ wa_msg }}"
+          class="pd-policy-link"
+          href="https://wa.me/{{ support_phone_raw }}?text={{ wa_msg }}"
           target="_blank"
           rel="noopener noreferrer"
-        >
-          +{{ settings.fn_whatsapp_number | default: '919999384431' | remove: '+' }}
-        </a>
+        >WhatsApp</a>
       </span>
     </div>
     <div class="ct-card">
-      <b>Atelier Hours</b>
-      <span>{{ settings.fn_atelier_hours | default: 'Mon–Sat · 10 AM – 7 PM' | escape }}</span>
+      <b>Business &amp; Hours</b>
+      <span>
+        {{ section.settings.business_details | default: 'Femminari Luxe LLP, New Delhi, India' | escape }}
+        <br>{{ settings.fn_atelier_hours | default: 'Mon–Sat · 10 AM – 7 PM' | escape }}
+      </span>
     </div>
   </div>
+
+  {%- if section.settings.grievance_details != blank -%}
+    <p style="margin-top:18px;color:var(--mu);font-size:14px">
+      <b style="color:var(--ink);font-weight:500">Formal complaints:</b>
+      {{ section.settings.grievance_details | escape }}
+    </p>
+  {%- endif -%}
+
+  {%- assign faq_blocks = section.blocks | where: 'type', 'faq' -%}
+  {%- if faq_blocks.size > 0 -%}
+    <div style="margin-top:52px">
+      <div class="eye">Quick answers</div>
+      <h2>Frequently asked questions</h2>
+      <div class="rule"></div>
+      <div class="faq-list">
+        {%- for block in faq_blocks -%}
+          <details {{ block.shopify_attributes }}{% if forloop.first %} open{% endif %}>
+            <summary>{{ block.settings.question | escape }}</summary>
+            <p>
+              {{ block.settings.answer | escape }}
+              {%- if block.settings.show_size_guide_link -%}
+                <button class="pd-policy-link" type="button" data-fn-size-guide>Open Size Guide</button>
+              {%- endif -%}
+              {%- if block.settings.show_refund_policy_link -%}
+                <a class="pd-policy-link" href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">See our Returns, Exchanges &amp; Refunds policy</a>
+              {%- endif -%}
+            </p>
+          </details>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
 </section>
 
 {% schema %}
 {
-  "name": "FemmiNari Contact",
-  "settings": []
+  "name": "FemmiNari Contact & Help",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Customer care"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Need help choosing your size or checking on an order? Start here."
+    },
+    {
+      "type": "text",
+      "id": "business_details",
+      "label": "Business name & address",
+      "default": "Femminari Luxe LLP, New Delhi, India"
+    },
+    {
+      "type": "textarea",
+      "id": "grievance_details",
+      "label": "Grievance officer details",
+      "default": "For a formal complaint, contact our grievance officer at care@femminari.com or +91 99993 84431. We’ll give you a reference number so you can follow up."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "Quick answer",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "Answer"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_size_guide_link",
+          "label": "Include Size Guide button",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "show_refund_policy_link",
+          "label": "Include Returns & Refunds policy link",
+          "default": false
+        }
+      ]
+    }
+  ]
 }
 {% endschema %}

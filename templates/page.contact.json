@@ -1,7 +1,67 @@
 {
   "sections": {
     "main": {
-      "type": "main-contact"
+      "type": "main-contact",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "How do I find my bangle size?",
+            "answer": "Use our Size Guide to measure and find your fit before ordering.",
+            "show_size_guide_link": true,
+            "show_refund_policy_link": false
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "What if I’m between sizes?",
+            "answer": "The smaller size may slip on with a little lotion and gentle pressure. If you’d like an easier, more comfortable fit, we recommend going one size up. Don’t force a bangle if it feels too tight.",
+            "show_size_guide_link": false,
+            "show_refund_policy_link": false
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "When will my order ship?",
+            "answer": "We dispatch orders within 48 hours of confirmation, excluding weekends and public holidays.",
+            "show_size_guide_link": false,
+            "show_refund_policy_link": false
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I pay on delivery?",
+            "answer": "No. All orders are prepaid at checkout.",
+            "show_size_guide_link": false,
+            "show_refund_policy_link": false
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "question": "What if my set arrives damaged?",
+            "answer": "Contact us with your order number and, if you have one, a short unboxing video so we can see what happened. If the same set is available, we’ll send a replacement at no extra cost. If it isn’t, we’ll help you with the next steps.",
+            "show_size_guide_link": false,
+            "show_refund_policy_link": true
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5"
+      ],
+      "settings": {
+        "eyebrow": "Customer care",
+        "intro": "Need help choosing your size or checking on an order? Start here.",
+        "business_details": "Femminari Luxe LLP, New Delhi, India",
+        "grievance_details": "For a formal complaint, contact [grievance officer name and designation] at care@femminari.com or +91 99993 84431. We’ll give you a reference number so you can follow up."
+      }
     }
   },
   "order": [

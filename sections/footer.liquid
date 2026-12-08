@@ -8,6 +8,13 @@
     assign artwork_url = section.settings.heritage_artwork | image_url: width: 2172
   endif
   assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode
+
+  assign shop_menu = linklists[section.settings.shop_menu]
+  assign atelier_menu = linklists[section.settings.atelier_menu]
+  assign policies_menu = linklists[section.settings.policies_menu]
+  if policies_menu == blank
+    assign policies_menu = linklists['footer']
+  endif
 -%}
 
 <footer class="ft">
@@ -42,20 +49,49 @@
       </div>
 
       <div>
-        <h4>Shop</h4>
-        <a href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
-        <a href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
-        <a href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
-        <a href="{{ routes.collections_url }}/gifting">Gifting</a>
-        <a href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+        <h4>{{ section.settings.shop_heading | default: 'Shop' | escape }}</h4>
+        {%- if shop_menu != blank and shop_menu.links.size > 0 -%}
+          {%- for link in shop_menu.links -%}
+            <a href="{{ link.url }}">{{ link.title | escape }}</a>
+          {%- endfor -%}
+        {%- else -%}
+          <a href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
+          <a href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
+          <a href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
+          <a href="{{ routes.collections_url }}/gifting">Gifting</a>
+          <a href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+        {%- endif -%}
       </div>
 
       <div>
-        <h4>Atelier &amp; Care</h4>
-        <a href="{{ section.settings.about_url | default: '/pages/about' }}">Our Story</a>
-        <button class="ft-btn" type="button" data-fn-size-guide>Bangle Size Guide</button>
-        <a href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}">Wishlist</a>
-        <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact Us</a>
+        <h4>{{ section.settings.atelier_heading | default: 'Atelier & Care' | escape }}</h4>
+        {%- if atelier_menu != blank and atelier_menu.links.size > 0 -%}
+          {%- for link in atelier_menu.links -%}
+            <a href="{{ link.url }}">{{ link.title | escape }}</a>
+          {%- endfor -%}
+        {%- else -%}
+          <a href="{{ section.settings.about_url | default: '/pages/about' }}">Our Story</a>
+          <a href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}">Wishlist</a>
+          <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact &amp; Help</a>
+        {%- endif -%}
+        {%- if section.settings.show_size_guide -%}
+          <button class="ft-btn" type="button" data-fn-size-guide>Bangle Size Guide</button>
+        {%- endif -%}
+      </div>
+
+      <div>
+        <h4>{{ section.settings.policies_heading | default: 'Policies' | escape }}</h4>
+        {%- if policies_menu != blank and policies_menu.links.size > 0 -%}
+          {%- for link in policies_menu.links -%}
+            <a href="{{ link.url }}">{{ link.title | escape }}</a>
+          {%- endfor -%}
+        {%- else -%}
+          <a href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">Shipping &amp; Delivery</a>
+          <a href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">Returns, Exchanges &amp; Refunds</a>
+          <a href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}">Terms &amp; Conditions</a>
+          <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy &amp; Cookies Policy</a>
+          <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact &amp; Help</a>
+        {%- endif -%}
       </div>
 
       <div class="ft-nl-box">
@@ -123,6 +159,51 @@
       "default": "Handcrafted Indian bangles reimagined for the radiant modern woman."
     },
     {
+      "type": "header",
+      "content": "Navigation columns (Shopify Admin → Content → Menus)"
+    },
+    {
+      "type": "text",
+      "id": "shop_heading",
+      "label": "Shop column heading",
+      "default": "Shop"
+    },
+    {
+      "type": "link_list",
+      "id": "shop_menu",
+      "label": "Shop menu (optional)"
+    },
+    {
+      "type": "text",
+      "id": "atelier_heading",
+      "label": "Atelier column heading",
+      "default": "Atelier & Care"
+    },
+    {
+      "type": "link_list",
+      "id": "atelier_menu",
+      "label": "Atelier menu (optional)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_size_guide",
+      "label": "Show interactive Bangle Size Guide button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "policies_heading",
+      "label": "Policies column heading",
+      "default": "Policies"
+    },
+    {
+      "type": "link_list",
+      "id": "policies_menu",
+      "label": "Policies menu",
+      "default": "footer",
+      "info": "Managed dynamically in Shopify Admin → Content → Menus → Footer menu & Settings → Policies."
+    },
+    {
       "type": "url",
       "id": "about_url",
       "label": "Our Story page URL"
@@ -135,7 +216,11 @@
     {
       "type": "url",
       "id": "contact_url",
-      "label": "Contact page URL"
+      "label": "Contact & Help page URL"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter & Footer media"
     },
     {
       "type": "text",

@@ -15,14 +15,14 @@
         "ann_2": {
           "type": "announcement",
           "settings": {
-            "text": "Free insured shipping across India on orders above ₹1,999",
-            "link": "/collections/all"
+            "text": "Free standard shipping across India · Orders dispatch within 48 hours",
+            "link": "/policies/shipping-policy"
           }
         },
         "ann_3": {
           "type": "announcement",
           "settings": {
-            "text": "Complimentary gift box, silk ribbon & wax-sealed note",
+            "text": "Complimentary handwritten gift note with every order",
             "link": "/collections/gifting"
           }
         }

@@ -14,6 +14,12 @@
     assign is_ltd = true
   endif
 
+  assign packaging_raw = product.metafields.femminari.packaging.value | default: '' | downcase
+  assign is_gift_box_pack = false
+  if packaging_raw contains 'box' or product.tags contains 'gift-box' or product.tags contains 'packaging-gift-box' or is_ltd
+    assign is_gift_box_pack = true
+  endif
+
   assign discount_pct = 0
   if current_variant.compare_at_price > current_variant.price
     assign diff = current_variant.compare_at_price | minus: current_variant.price
@@ -201,15 +207,16 @@
               type="text"
               id="gift-msg"
               name="properties[Gift Note]"
-              placeholder="Write your personal message for the wax-sealed card…"
-              aria-label="Gift note message"
+              placeholder="Write your personal message…"
+              aria-label="Your gift note message"
+              disabled
             >
           </div>
         {%- endform -%}
 
         <div class="pd-deliv">
           <b style="font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:500">
-            Check delivery &amp; COD availability
+            Check delivery availability
           </b>
           <div class="pd-deliv-row">
             <input
@@ -226,9 +233,9 @@
         </div>
 
         <div class="pd-trust">
-          <div><b>7-Day Exchange</b>Easy size swap</div>
+          <div><b>Free Delivery</b>Standard across India</div>
           <div><b>Artisan Made</b>Small-batch craft</div>
-          <div><b>Gift Ready</b>Ribbon &amp; wax seal</div>
+          <div><b>Prepaid Orders</b>Secure checkout</div>
         </div>
 
         {%- if section.settings.payment_icons_url != blank -%}
@@ -250,6 +257,7 @@
           {%- else -%}
             <p>Handcrafted brass-alloy base with multi-layer gold-tone finish and precision-set stones.</p>
           {%- endif -%}
+          <p>Each set is finished by hand, so small variations are natural. Colours may look slightly different in person because of lighting, photography and screen settings.</p>
         </details>
 
         <details>
@@ -266,13 +274,30 @@
         </details>
 
         <details>
-          <summary>Shipping &amp; easy returns</summary>
-          <p>Dispatched within 24–48 hours in protective keepsake packaging. Free insured shipping across India on orders above ₹1,999, with 7-day easy size exchange.</p>
+          <summary>Shipping &amp; Delivery</summary>
+          <p>
+            Free standard shipping across India. Orders dispatch within 48 hours of confirmation, excluding weekends and public holidays. Enter your PIN code for an estimated delivery date. We’ll send tracking and any delay updates to the contact number you provide at checkout. Same-day delivery is available in Delhi NCR for an extra charge based on location.
+            <a class="pd-policy-link" href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">Full Shipping &amp; Delivery policy</a>
+          </p>
         </details>
 
         <details>
-          <summary>The unboxing &amp; gifting ritual</summary>
-          <p>Every order arrives in a rigid textured box with soft velvet inserts, warm-orange silk ribbon and a personalised wax-sealed note card.</p>
+          <summary>Returns &amp; Fit</summary>
+          <p>
+            The right fit matters. Please check our
+            <button class="pd-policy-link" type="button" data-fn-size-guide>Size Guide</button>
+            before you order, or contact us if you’d like help measuring. We don’t offer returns, exchanges or refunds for a change of mind or if the size you select doesn’t fit. If your order arrives damaged, incomplete or incorrect, get in touch so we can help with a replacement.
+            <a class="pd-policy-link" href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">See our full Returns, Exchanges &amp; Refunds policy</a>.
+          </p>
+        </details>
+
+        <details>
+          <summary>Packaging &amp; Gifting</summary>
+          {%- if is_gift_box_pack -%}
+            <p>This set comes in a Femminari gift box. If it’s a gift, you can add a complimentary handwritten note at checkout.</p>
+          {%- else -%}
+            <p>This set comes in a signature Femminari pouch. If it’s a gift, you can add a Femminari gift box at checkout. A handwritten note is complimentary.</p>
+          {%- endif -%}
         </details>
       </div>
     </div>

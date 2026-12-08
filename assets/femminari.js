@@ -598,7 +598,10 @@
       if (savedGift && giftCb && giftMsg) {
         giftCb.checked = true;
         giftMsg.value = savedGift;
+        giftMsg.disabled = false;
         giftWrap?.classList.add('open');
+      } else if (giftMsg && giftCb && !giftCb.checked) {
+        giftMsg.disabled = true;
       }
     } catch (_) {}
 
@@ -859,7 +862,7 @@
         pinMsg.textContent = 'Please enter a valid 6-digit Indian pincode.';
       } else {
         pinMsg.style.color = '#1F5B2C';
-        pinMsg.textContent = `✓ Delivery to ${v} in 3–5 business days · COD & Prepaid available.`;
+        pinMsg.textContent = `✓ Free standard delivery across India to ${v} · Prepaid orders only (dispatch within 48h).`;
       }
       return;
     }

@@ -7,6 +7,11 @@
       "settings": {
         "tagline": "Where tradition meets elegance.",
         "brand_description": "Handcrafted Indian bangles reimagined for the radiant modern woman.",
+        "shop_heading": "Shop",
+        "atelier_heading": "Atelier & Care",
+        "show_size_guide": true,
+        "policies_heading": "Policies",
+        "policies_menu": "footer",
         "about_url": "/pages/about",
         "wishlist_url": "/pages/wishlist",
         "contact_url": "/pages/contact",
