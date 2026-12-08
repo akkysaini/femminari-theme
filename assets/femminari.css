@@ -852,7 +852,7 @@ h2 {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding-bottom: 4px;
+  padding: 4px 2px 14px;
 }
 
 .ps-trk::-webkit-scrollbar {
@@ -920,21 +920,28 @@ h2 {
   color: var(--or);
 }
 
-.card {
+.card,
+.product-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
   padding: 10px;
-  border: 1px solid var(--ln);
+  border: 1px solid rgba(31, 20, 16, .14);
   border-radius: 16px;
-  background: rgba(255, 255, 255, .72);
+  background: #fff;
   transition: border-color .22s ease, box-shadow .22s ease, background .22s ease;
 }
 
-.card:hover {
-  border-color: rgba(158, 116, 11, .42);
+.band-w .card,
+.band-w .product-card {
+  background: #FCFBF9;
+}
+
+.card:hover,
+.product-card:hover {
+  border-color: rgba(158, 116, 11, .45);
   background: #fff;
-  box-shadow: 0 8px 22px rgba(31, 20, 16, .05);
+  box-shadow: 0 8px 22px rgba(31, 20, 16, .06);
 }
 
 .card-media {
@@ -3501,7 +3508,8 @@ inbox-online-store-chat[is-open="true"],
     margin: 28px auto;
   }
 
-  .card {
+  .card,
+  .product-card {
     padding: 8px;
     border-radius: 14px;
   }
