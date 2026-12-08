@@ -17,11 +17,7 @@
             <div class="eye">{{ section.settings.eyebrow | escape }}</div>
           {%- endif -%}
           <h2>
-            {{ section.settings.heading_before | escape }}
-            {%- if section.settings.heading_highlight != blank -%}
-              <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
-            {%- endif -%}
-            {{ section.settings.heading_after | escape }}
+            {{ section.settings.heading_before | escape }}{% if section.settings.heading_highlight != blank %}{% if section.settings.heading_before != blank %} {% endif %}<span class="hl">{{ section.settings.heading_highlight | escape }}</span>{% endif %}{% if section.settings.heading_after != blank %} {{ section.settings.heading_after | escape }}{% endif %}
           </h2>
           {%- if section.settings.subtitle != blank -%}
             <p class="sh-sub">{{ section.settings.subtitle | escape }}</p>
@@ -74,13 +70,13 @@
       "type": "text",
       "id": "heading_before",
       "label": "Heading (before highlight)",
-      "default": "Customer"
+      "default": "Reviews & "
     },
     {
       "type": "text",
       "id": "heading_highlight",
       "label": "Heading italic highlight",
-      "default": "reviews"
+      "default": "ratings"
     },
     {
       "type": "text",

@@ -27,10 +27,19 @@
     },
     "pdp_judgeme": {
       "type": "pdp-judgeme",
+      "blocks": {
+        "judgeme_review_widget": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "judgeme_review_widget"
+      ],
       "settings": {
         "band_surface": "ivory",
         "eyebrow": "Verified reviews",
-        "heading_before": "Reviews &",
+        "heading_before": "Reviews & ",
         "heading_highlight": "ratings",
         "heading_after": "",
         "subtitle": "Share your experience or read verified wearer notes and photos."
