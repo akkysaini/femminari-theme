@@ -2199,11 +2199,22 @@ h2 {
 }
 
 /* Editorial FAQ Section */
+.fn-faq-sec {
+  overflow-x: clip;
+}
+
 .fn-faq-grid {
   display: grid;
   grid-template-columns: minmax(0, .92fr) minmax(0, 1.55fr);
   gap: clamp(32px, 5vw, 76px);
   align-items: start;
+}
+
+.fn-faq-aside,
+.fn-faq-main {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .fn-faq-aside {
@@ -2268,6 +2279,8 @@ h2 {
   align-items: center;
   gap: 6px;
   cursor: pointer;
+  background: transparent;
+  color: var(--ink);
 }
 
 .fn-faq-tabs {
@@ -2294,7 +2307,7 @@ h2 {
   list-style: none;
   cursor: pointer;
   display: grid;
-  grid-template-columns: 32px 1fr 24px;
+  grid-template-columns: 32px minmax(0, 1fr) 24px;
   align-items: center;
   gap: 14px;
   padding: 20px 4px;
@@ -2319,6 +2332,8 @@ h2 {
 }
 
 .fn-faq-qt {
+  min-width: 0;
+  overflow-wrap: break-word;
   font-size: 16.5px;
   font-weight: 500;
   line-height: 1.4;
@@ -2748,6 +2763,17 @@ h2 {
   }
 }
 
+@media (max-width: 980px) {
+  .fn-faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .fn-faq-aside {
+    position: static;
+  }
+}
+
 /* Mobile Breakpoint (860px) */
 @media (max-width: 860px) {
   body {
@@ -3059,28 +3085,27 @@ h2 {
     padding: 48px 0;
   }
 
-  .fn-faq-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-
-  .fn-faq-aside {
-    position: static;
-  }
-
   .fn-faq-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
   }
 
-  .fn-faq-tabs::-webkit-scrollbar {
-    display: none;
+  .fn-faq-tabs .chip {
+    padding: 7px 13px;
+    font-size: 11.5px;
+  }
+
+  .fn-faq-help {
+    padding: 16px;
+  }
+
+  .fn-faq-help-actions .pill-btn {
+    flex: 1 1 auto;
   }
 
   .fn-faq-q {
-    grid-template-columns: 28px 1fr 22px;
+    grid-template-columns: 28px minmax(0, 1fr) 22px;
     gap: 12px;
     padding: 16px 0;
   }
@@ -3095,6 +3120,10 @@ h2 {
   }
 
   .fn-faq-a {
-    padding: 0 8px 18px 40px;
+    padding: 0 0 18px 0;
+  }
+
+  .fn-faq-a p {
+    font-size: 14.5px;
   }
 }
