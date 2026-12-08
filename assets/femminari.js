@@ -135,7 +135,7 @@
         }).replace(/</g, '\\u003c');
 
         return `
-          <article class="card" data-product-handle="${p.handle}">
+          <article class="card fn-pcard" data-product-handle="${p.handle}">
             <div class="card-media">
               <a href="${p.url}">
                 <div class="ph r34">
