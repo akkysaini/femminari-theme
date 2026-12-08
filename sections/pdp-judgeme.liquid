@@ -1,0 +1,108 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+  assign app_blocks = section.blocks | where: 'type', '@app'
+-%}
+
+<div class="{{ band_class }}" id="pdp-judgeme-reviews">
+  <section class="w sec fn-jdgm-sec">
+    {%- if section.settings.eyebrow != blank or section.settings.heading_before != blank or section.settings.heading_highlight != blank -%}
+      <div class="sh sh-pro" style="margin-bottom:28px">
+        <div>
+          {%- if section.settings.eyebrow != blank -%}
+            <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+          {%- endif -%}
+          <h2>
+            {{ section.settings.heading_before | escape }}
+            {%- if section.settings.heading_highlight != blank -%}
+              <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
+            {%- endif -%}
+            {{ section.settings.heading_after | escape }}
+          </h2>
+          {%- if section.settings.subtitle != blank -%}
+            <p class="sh-sub">{{ section.settings.subtitle | escape }}</p>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- if app_blocks.size > 0 -%}
+      {%- for block in app_blocks -%}
+        <div {{ block.shopify_attributes }}>
+          {% render block %}
+        </div>
+      {%- endfor -%}
+    {%- else -%}
+      <div
+        id="judgeme_product_reviews"
+        class="jdgm-widget jdgm-review-widget"
+        data-product-title="{{ product.title | escape }}"
+        data-id="{{ product.id }}"
+      >
+        {{ product.metafields.judgeme.widget }}
+      </div>
+    {%- endif -%}
+  </section>
+</div>
+
+{% schema %}
+{
+  "name": "Judge.me Product Reviews",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "ivory"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Verified reviews"
+    },
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading (before highlight)",
+      "default": "Customer"
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Heading italic highlight",
+      "default": "reviews"
+    },
+    {
+      "type": "text",
+      "id": "heading_after",
+      "label": "Heading (after highlight)"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Share your experience or read verified wearer notes and photos."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Judge.me Product Reviews"
+    }
+  ]
+}
+{% endschema %}

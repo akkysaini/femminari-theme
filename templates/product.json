@@ -18,11 +18,22 @@
       },
       "block_order": ["r1", "r2", "r3", "r4", "r5", "r6"],
       "settings": {
-        "band_surface": "ivory",
+        "band_surface": "warm",
         "anchor_id": "pdp-reviews",
         "heading_before": "Customer ",
         "heading_highlight": "reviews",
         "badge_text": "4.9 / 5 verified rating"
+      }
+    },
+    "pdp_judgeme": {
+      "type": "pdp-judgeme",
+      "settings": {
+        "band_surface": "ivory",
+        "eyebrow": "Verified reviews",
+        "heading_before": "Reviews &",
+        "heading_highlight": "ratings",
+        "heading_after": "",
+        "subtitle": "Share your experience or read verified wearer notes and photos."
       }
     },
     "pdp_faq": {
@@ -133,6 +144,7 @@
   "order": [
     "main",
     "pdp_reviews",
+    "pdp_judgeme",
     "pdp_faq"
   ]
 }

@@ -54,31 +54,98 @@
 
     <div class="pd">
       <div class="pd-gal">
-        <div class="ph r34">
-          {%- if product.featured_image != blank -%}
-            <img
-              id="mi"
-              src="{{ product.featured_image | image_url: width: 1080 }}"
-              alt="{{ product.title | escape }}"
-              width="{{ product.featured_image.width | default: 1086 }}"
-              height="{{ product.featured_image.height | default: 1448 }}"
-              loading="eager"
-              fetchpriority="high"
-            >
-          {%- endif -%}
+        <div class="pd-gal-stage">
+          <div class="pd-gal-trk" id="pd-gal-trk" data-total="{{ product.images.size }}">
+            {%- if product.images.size > 0 -%}
+              {%- for img in product.images -%}
+                <div
+                  class="pd-slide ph r34"
+                  data-index="{{ forloop.index0 }}"
+                  data-zoom-src="{{ img | image_url: width: 1800 }}"
+                  data-fn-zoom-open
+                  role="button"
+                  tabindex="0"
+                  aria-label="Zoom {{ product.title | escape }} image {{ forloop.index }} of {{ product.images.size }}"
+                >
+                  <img
+                    {% if forloop.first %}id="mi"{% endif %}
+                    src="{{ img | image_url: width: 1080 }}"
+                    alt="{{ img.alt | default: product.title | escape }}"
+                    width="{{ img.width | default: 1086 }}"
+                    height="{{ img.height | default: 1448 }}"
+                    {% if forloop.first %}
+                      loading="eager"
+                      fetchpriority="high"
+                    {% else %}
+                      loading="lazy"
+                      decoding="async"
+                    {% endif %}
+                  >
+                </div>
+              {%- endfor -%}
+            {%- elsif product.featured_image != blank -%}
+              <div
+                class="pd-slide ph r34"
+                data-index="0"
+                data-zoom-src="{{ product.featured_image | image_url: width: 1800 }}"
+                data-fn-zoom-open
+              >
+                <img
+                  id="mi"
+                  src="{{ product.featured_image | image_url: width: 1080 }}"
+                  alt="{{ product.title | escape }}"
+                  width="{{ product.featured_image.width | default: 1086 }}"
+                  height="{{ product.featured_image.height | default: 1448 }}"
+                  loading="eager"
+                  fetchpriority="high"
+                >
+              </div>
+            {%- endif -%}
+          </div>
+
           {%- if is_ltd -%}
             <i class="tag tag-ltd">LIMITED · 1 OF 1</i>
           {%- elsif badge_label != blank -%}
             <i class="tag{% if badge_tone != blank %} tag-{{ badge_tone }}{% endif %}">{{ badge_label | escape }}</i>
           {%- endif -%}
+
+          <button
+            class="pd-gal-zoom"
+            type="button"
+            data-fn-zoom-open
+            aria-label="Zoom in product image"
+          >
+            {% render 'icon', name: 'zoom-in', size: 18 %}
+          </button>
+
+          {%- if product.images.size > 1 -%}
+            <button
+              class="pd-gal-nav prev"
+              type="button"
+              data-fn-gal-nav="prev"
+              aria-label="Previous image"
+            >
+              {% render 'icon', name: 'chevron-left', size: 18 %}
+            </button>
+            <button
+              class="pd-gal-nav next"
+              type="button"
+              data-fn-gal-nav="next"
+              aria-label="Next image"
+            >
+              {% render 'icon', name: 'chevron-right', size: 18 %}
+            </button>
+            <span class="pd-gal-cnt" id="pd-gal-cnt">1 / {{ product.images.size }}</span>
+          {%- endif -%}
         </div>
 
         {%- if product.images.size > 1 -%}
           <div class="th">
-            {%- for img in product.images limit: 4 -%}
+            {%- for img in product.images -%}
               <div
                 class="ph r11{% if forloop.first %} on{% endif %}"
                 data-fn-thumb
+                data-index="{{ forloop.index0 }}"
                 data-src="{{ img | image_url: width: 1080 }}"
               >
                 <img
@@ -100,11 +167,15 @@
           <span class="pd-cat">{{ primary_col.title | default: product.type | default: 'FemmiNari' | escape }}</span>
           <a
             class="pd-rat"
-            href="#pdp-reviews"
-            onclick="event.preventDefault();document.getElementById('pdp-reviews')?.scrollIntoView({behavior:'smooth'})"
+            href="#pdp-judgeme-reviews"
+            onclick="event.preventDefault();document.getElementById('pdp-judgeme-reviews')?.scrollIntoView({behavior:'smooth'})"
           >
-            <i>★★★★★</i>
-            <span>{{ rating_val | escape }} (48 reviews)</span>
+            <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}">
+              {{ product.metafields.judgeme.badge }}
+            </div>
+            {%- if product.metafields.judgeme.badge == blank -%}
+              <span class="pd-rat-fb"><i>★★★★★</i> <span>{{ rating_val | escape }} · Reviews</span></span>
+            {%- endif -%}
           </a>
         </div>
 
@@ -266,11 +337,26 @@
           </div>
         {%- endif -%}
 
-        <div class="pd-trust">
-          <div><b>Free Delivery</b>Standard across India</div>
-          <div><b>Artisan Made</b>Small-batch craft</div>
-          <div><b>Prepaid Orders</b>Secure checkout</div>
-        </div>
+        {%- if section.settings.show_trust_strip -%}
+          <div class="pd-trust">
+            <div class="pd-trust-item">
+              <span class="pd-trust-ic" aria-hidden="true">{% render 'icon', name: 'skin-friendly', size: 40 %}</span>
+              <span>{{ section.settings.trust_1_label | default: 'Skin Friendly' | escape }}</span>
+            </div>
+            <div class="pd-trust-item">
+              <span class="pd-trust-ic" aria-hidden="true">{% render 'icon', name: 'free-shipping', size: 40 %}</span>
+              <span>{{ section.settings.trust_2_label | default: 'Free Shipping' | escape }}</span>
+            </div>
+            <div class="pd-trust-item">
+              <span class="pd-trust-ic" aria-hidden="true">{% render 'icon', name: 'made-in-india', size: 40 %}</span>
+              <span>{{ section.settings.trust_3_label | default: 'Made In India' | escape }}</span>
+            </div>
+            <div class="pd-trust-item">
+              <span class="pd-trust-ic" aria-hidden="true">{% render 'icon', name: 'premium-quality', size: 40 %}</span>
+              <span>{{ section.settings.trust_4_label | default: 'Premium Quality' | escape }}</span>
+            </div>
+          </div>
+        {%- endif -%}
 
         {%- if section.settings.payment_icons_url != blank -%}
           <img
@@ -400,6 +486,45 @@
       {%- if current_variant.available -%}Add to bag{%- else -%}{{ 'femminari.product.out_of_stock' | t }}{%- endif -%}
     </button>
   </div>
+
+  <div class="fn-zoom" id="fn-zoom-modal" role="dialog" aria-modal="true" aria-label="Product image zoom" hidden>
+    <div class="fn-zoom-bar">
+      <span class="fn-zoom-cnt" id="fn-zoom-cnt">1 / {{ product.images.size | at_least: 1 }}</span>
+      <div class="fn-zoom-actions">
+        <button class="fn-zoom-btn" type="button" data-fn-zoom-toggle aria-label="Toggle 2x zoom">
+          {% render 'icon', name: 'zoom-in', size: 18 %}
+          <span>Zoom 2x</span>
+        </button>
+        <button class="fn-zoom-btn" type="button" data-fn-zoom-close aria-label="Close zoom">
+          {% render 'icon', name: 'close', size: 18 %}
+        </button>
+      </div>
+    </div>
+    <div class="fn-zoom-stage" id="fn-zoom-stage">
+      {%- if product.images.size > 1 -%}
+        <button class="fn-zoom-nav prev" type="button" data-fn-zoom-nav="prev" aria-label="Previous image">
+          {% render 'icon', name: 'chevron-left', size: 22 %}
+        </button>
+      {%- endif -%}
+      <div class="fn-zoom-canvas" id="fn-zoom-canvas">
+        {%- assign zoom_default_img = product.featured_image | default: product.images.first -%}
+        <img
+          id="fn-zoom-img"
+          src="{{ zoom_default_img | image_url: width: 1800 }}"
+          alt="{{ product.title | escape }}"
+          width="{{ zoom_default_img.width | default: 1086 }}"
+          height="{{ zoom_default_img.height | default: 1448 }}"
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+      {%- if product.images.size > 1 -%}
+        <button class="fn-zoom-nav next" type="button" data-fn-zoom-nav="next" aria-label="Next image">
+          {% render 'icon', name: 'chevron-right', size: 22 %}
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
 </div>
 
 {% schema %}
@@ -508,6 +633,40 @@
       "id": "holiday_dates",
       "label": "Public holidays (YYYY-MM-DD)",
       "info": "Optional comma-separated dates excluded from delivery estimates."
+    },
+    {
+      "type": "header",
+      "content": "Trust badges"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_strip",
+      "label": "Show 4-icon trust strip",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "trust_1_label",
+      "label": "Badge 1 label",
+      "default": "Skin Friendly"
+    },
+    {
+      "type": "text",
+      "id": "trust_2_label",
+      "label": "Badge 2 label",
+      "default": "Free Shipping"
+    },
+    {
+      "type": "text",
+      "id": "trust_3_label",
+      "label": "Badge 3 label",
+      "default": "Made In India"
+    },
+    {
+      "type": "text",
+      "id": "trust_4_label",
+      "label": "Badge 4 label",
+      "default": "Premium Quality"
     }
   ]
 }

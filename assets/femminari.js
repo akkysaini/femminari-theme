@@ -584,7 +584,15 @@
 
     const form = $('[data-fn-product-form]', pdp);
     const idInput = $('input[name="id"]', form);
-    const mainImg = $('#mi', pdp);
+    const galTrk = $('#pd-gal-trk', pdp);
+    const galCnt = $('#pd-gal-cnt', pdp);
+    const slides = $$('.pd-slide', pdp);
+    const thumbs = $$('[data-fn-thumb]', pdp);
+    const zoomModal = $('#fn-zoom-modal', pdp);
+    const zoomCanvas = $('#fn-zoom-canvas', pdp);
+    const zoomImg = $('#fn-zoom-img', pdp);
+    const zoomCnt = $('#fn-zoom-cnt', pdp);
+    const zoomToggleBtn = $('[data-fn-zoom-toggle]', pdp);
     const szVal = $('#sz-val', pdp);
     const stSz = $('#st-sz', pdp);
     const addBtns = $$('[data-fn-pdp-add]', pdp);
@@ -592,6 +600,89 @@
     const giftCb = $('#gift-cb', pdp);
     const giftWrap = $('#pd-gift', pdp);
     const giftMsg = $('#gift-msg', pdp);
+    let currentSlideIdx = 0;
+
+    function syncGalleryUI(idx) {
+      if (!slides.length) return;
+      currentSlideIdx = Math.max(0, Math.min(slides.length - 1, idx));
+      thumbs.forEach((t, i) => t.classList.toggle('on', i === currentSlideIdx));
+      if (galCnt) galCnt.textContent = `${currentSlideIdx + 1} / ${slides.length}`;
+      if (zoomModal && !zoomModal.hidden && zoomImg) {
+        const slide = slides[currentSlideIdx];
+        const zSrc = slide?.dataset.zoomSrc || $('img', slide)?.src || '';
+        if (zSrc) zoomImg.src = zSrc;
+        if (zoomCnt) zoomCnt.textContent = `${currentSlideIdx + 1} / ${slides.length}`;
+        setZoomed(false);
+      }
+    }
+
+    function goToSlide(idx) {
+      if (!galTrk || !slides.length) return;
+      const wrapped = ((idx % slides.length) + slides.length) % slides.length;
+      const target = slides[wrapped];
+      galTrk.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+      syncGalleryUI(wrapped);
+    }
+
+    function setZoomed(active) {
+      if (!zoomCanvas || !zoomImg) return;
+      zoomCanvas.classList.toggle('is-zoomed', active);
+      zoomToggleBtn?.classList.toggle('is-active', active);
+      if (!active) zoomImg.style.transformOrigin = 'center center';
+    }
+
+    function openZoom(idx) {
+      if (!zoomModal || !slides.length) return;
+      if (typeof idx === 'number') goToSlide(idx);
+      const slide = slides[currentSlideIdx];
+      const zSrc = slide?.dataset.zoomSrc || $('img', slide)?.src || '';
+      if (zoomImg && zSrc) zoomImg.src = zSrc;
+      if (zoomCnt) zoomCnt.textContent = `${currentSlideIdx + 1} / ${slides.length}`;
+      setZoomed(false);
+      zoomModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeZoom() {
+      if (!zoomModal || zoomModal.hidden) return;
+      zoomModal.hidden = true;
+      setZoomed(false);
+      document.body.style.overflow = '';
+    }
+
+    if (galTrk && slides.length > 1) {
+      let scrollRaf = 0;
+      galTrk.addEventListener('scroll', () => {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = 0;
+          const w = galTrk.clientWidth || 1;
+          const idx = Math.round(galTrk.scrollLeft / w);
+          if (idx !== currentSlideIdx) syncGalleryUI(idx);
+        });
+      }, { passive: true });
+    }
+
+    if (zoomCanvas && zoomImg) {
+      zoomCanvas.addEventListener('mousemove', e => {
+        if (!zoomCanvas.classList.contains('is-zoomed')) return;
+        const rect = zoomCanvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        zoomImg.style.transformOrigin = `${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`;
+      });
+      zoomImg.addEventListener('click', e => {
+        e.stopPropagation();
+        setZoomed(!zoomCanvas.classList.contains('is-zoomed'));
+      });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!zoomModal || zoomModal.hidden) return;
+      if (e.key === 'Escape') closeZoom();
+      else if (e.key === 'ArrowLeft') goToSlide(currentSlideIdx - 1);
+      else if (e.key === 'ArrowRight') goToSlide(currentSlideIdx + 1);
+    });
 
     try {
       const savedGift = localStorage.getItem(GIFT_KEY) || '';
@@ -618,11 +709,44 @@
     }
 
     pdp.addEventListener('click', e => {
+      const galNav = e.target.closest('[data-fn-gal-nav]');
+      if (galNav) {
+        e.preventDefault();
+        goToSlide(currentSlideIdx + (galNav.dataset.fnGalNav === 'next' ? 1 : -1));
+        return;
+      }
+
+      const zoomNav = e.target.closest('[data-fn-zoom-nav]');
+      if (zoomNav) {
+        e.preventDefault();
+        goToSlide(currentSlideIdx + (zoomNav.dataset.fnZoomNav === 'next' ? 1 : -1));
+        return;
+      }
+
+      if (e.target.closest('[data-fn-zoom-toggle]')) {
+        e.preventDefault();
+        setZoomed(!zoomCanvas?.classList.contains('is-zoomed'));
+        return;
+      }
+
+      if (e.target.closest('[data-fn-zoom-close]') || (e.target === zoomModal || e.target.id === 'fn-zoom-stage')) {
+        e.preventDefault();
+        closeZoom();
+        return;
+      }
+
+      const zoomTrigger = e.target.closest('[data-fn-zoom-open]');
+      if (zoomTrigger) {
+        e.preventDefault();
+        const slideIdx = zoomTrigger.dataset.index !== undefined ? Number(zoomTrigger.dataset.index) : currentSlideIdx;
+        openZoom(slideIdx);
+        return;
+      }
+
       const thumb = e.target.closest('[data-fn-thumb]');
-      if (thumb && mainImg) {
-        const src = thumb.dataset.src;
-        if (src) mainImg.src = src;
-        $$('.th .ph', pdp).forEach(el => el.classList.toggle('on', el === thumb));
+      if (thumb) {
+        const idx = Number(thumb.dataset.index || 0);
+        goToSlide(idx);
         return;
       }
 
