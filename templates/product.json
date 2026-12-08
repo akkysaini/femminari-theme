@@ -1,26 +1,114 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "main-product",
       "settings": {
-        "payment_icons_url": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp"
+        "payment_icons_url": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp",
+        "show_pincode_checker": true,
+        "pincode_heading": "Check delivery availability",
+        "dispatch_business_days": 2,
+        "metro_transit_min": 2,
+        "metro_transit_max": 4,
+        "rest_transit_min": 4,
+        "rest_transit_max": 6,
+        "metro_prefixes": "110,121,122,201,400,401,411,500,560,600,700,302,380",
+        "same_day_prefixes": "110,1220,1210,2010,2013",
+        "same_day_note": "Same-day delivery available in Delhi NCR for an additional charge based on location.",
+        "blocked_pincodes": "",
+        "holiday_dates": "",
+        "show_trust_strip": true,
+        "trust_1_label": "Skin Friendly",
+        "trust_2_label": "Free Shipping",
+        "trust_3_label": "Made In India",
+        "trust_4_label": "Premium Quality"
       }
     },
     "pdp_reviews": {
       "type": "reviews-marquee",
       "blocks": {
-        "r1": { "type": "review", "settings": { "quote": "I wore the Champagne Hearts stack for my sister’s sangeet and didn’t take it off all night. The Kundan work looks heirloom-grade yet feels super light on the wrist.", "author": "Meera Kapoor", "city": "New Delhi", "initials": "MK", "product_name": "Champagne Hearts" } },
-        "r2": { "type": "review", "settings": { "quote": "Gifted Ivory Blooms to my best friend on her birthday—the wax seal, silk ribbon, and handwritten note made her tear up before she even opened the box.", "author": "Ananya Iyer", "city": "Bengaluru", "initials": "AI", "product_name": "Ivory Blooms" } },
-        "r3": { "type": "review", "settings": { "quote": "Finally a bangle brand that understands contemporary styling! I wear Blush Drops with my watch for office days and it elevates every kurta and blazer.", "author": "Rhea Malhotra", "city": "Mumbai", "initials": "RM", "product_name": "Blush Drops" } },
-        "r4": { "type": "review", "settings": { "quote": "Knowing my Limited Edition Ivory Dome stack will never be recreated makes it my most treasured piece. The tassel and pearl setting are truly museum-worthy.", "author": "Kavya Nair", "city": "Kochi", "initials": "KN", "product_name": "Ivory Dome" } },
-        "r5": { "type": "review", "settings": { "quote": "Ordered Golden Bells stacks for all five bridesmaids. Sizing was spot-on with the 2.4/2.6 chart and every box arrived safely packed.", "author": "Sana Mirza", "city": "Hyderabad", "initials": "SM", "product_name": "Golden Bells" } },
-        "r6": { "type": "review", "settings": { "quote": "Golden Glow has this warm artisanal glow you just don’t find in regular stores. Got compliments at three consecutive Diwali dinners.", "author": "Divya Joshi", "city": "Jaipur", "initials": "DJ", "product_name": "Golden Glow" } }
+        "r1": {
+          "type": "review",
+          "settings": {
+            "quote": "I wore the Champagne Hearts stack for my sister’s sangeet and didn’t take it off all night. The Kundan work looks heirloom-grade yet feels super light on the wrist.",
+            "author": "Meera Kapoor",
+            "city": "New Delhi",
+            "initials": "MK",
+            "product_name": "Champagne Hearts"
+          }
+        },
+        "r2": {
+          "type": "review",
+          "settings": {
+            "quote": "Gifted Ivory Blooms to my best friend on her birthday—the wax seal, silk ribbon, and handwritten note made her tear up before she even opened the box.",
+            "author": "Ananya Iyer",
+            "city": "Bengaluru",
+            "initials": "AI",
+            "product_name": "Ivory Blooms"
+          }
+        },
+        "r3": {
+          "type": "review",
+          "settings": {
+            "quote": "Finally a bangle brand that understands contemporary styling! I wear Blush Drops with my watch for office days and it elevates every kurta and blazer.",
+            "author": "Rhea Malhotra",
+            "city": "Mumbai",
+            "initials": "RM",
+            "product_name": "Blush Drops"
+          }
+        },
+        "r4": {
+          "type": "review",
+          "settings": {
+            "quote": "Knowing my Limited Edition Ivory Dome stack will never be recreated makes it my most treasured piece. The tassel and pearl setting are truly museum-worthy.",
+            "author": "Kavya Nair",
+            "city": "Kochi",
+            "initials": "KN",
+            "product_name": "Ivory Dome"
+          }
+        },
+        "r5": {
+          "type": "review",
+          "settings": {
+            "quote": "Ordered Golden Bells stacks for all five bridesmaids. Sizing was spot-on with the 2.4/2.6 chart and every box arrived safely packed.",
+            "author": "Sana Mirza",
+            "city": "Hyderabad",
+            "initials": "SM",
+            "product_name": "Golden Bells"
+          }
+        },
+        "r6": {
+          "type": "review",
+          "settings": {
+            "quote": "Golden Glow has this warm artisanal glow you just don’t find in regular stores. Got compliments at three consecutive Diwali dinners.",
+            "author": "Divya Joshi",
+            "city": "Jaipur",
+            "initials": "DJ",
+            "product_name": "Golden Glow"
+          }
+        }
       },
-      "block_order": ["r1", "r2", "r3", "r4", "r5", "r6"],
+      "block_order": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5",
+        "r6"
+      ],
+      "disabled": true,
       "settings": {
         "band_surface": "warm",
         "anchor_id": "pdp-reviews",
-        "heading_before": "Customer ",
+        "heading_before": "Customer",
         "heading_highlight": "reviews",
         "badge_text": "4.9 / 5 verified rating"
       }
@@ -30,7 +118,12 @@
       "blocks": {
         "judgeme_review_widget": {
           "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-          "settings": {}
+          "settings": {
+            "review_data": "sample_data",
+            "max_width": 1200,
+            "show_shop_reviews": false,
+            "empty_state": "empty_widget"
+          }
         }
       },
       "block_order": [
@@ -39,7 +132,7 @@
       "settings": {
         "band_surface": "ivory",
         "eyebrow": "Verified reviews",
-        "heading_before": "Reviews & ",
+        "heading_before": "Reviews &",
         "heading_highlight": "ratings",
         "heading_after": "",
         "subtitle": "Share your experience or read verified wearer notes and photos."
@@ -56,7 +149,8 @@
             "question": "How do I choose the right bangle size?",
             "answer": "Available sizes are 2.2 (57 mm), 2.4 (64 mm), 2.6 (70 mm), 2.8 (76 mm) and 2.10 (83 mm). Measure the widest part of your hand with your thumb tucked in; if you’re between sizes, we recommend sizing up for easier wear.",
             "action_type": "size_guide",
-            "action_label": "Open Size Guide"
+            "action_label": "Open Size Guide",
+            "custom_url": ""
           }
         },
         "pq2": {
@@ -67,7 +161,8 @@
             "question": "When will my order dispatch and arrive?",
             "answer": "Free standard delivery across India on all orders. Orders dispatch within 48 hours of confirmation (excluding weekends and public holidays), with tracking sent to your checkout contact number. Use the PIN checker above to see an estimated delivery date.",
             "action_type": "shipping_policy",
-            "action_label": "Full Shipping & Delivery policy"
+            "action_label": "Full Shipping & Delivery policy",
+            "custom_url": ""
           }
         },
         "pq3": {
@@ -78,7 +173,8 @@
             "question": "Is same-day delivery available?",
             "answer": "Yes, for eligible addresses in Delhi NCR for an additional charge based on exact location. Contact customer care before placing your order to confirm availability and charge.",
             "action_type": "contact",
-            "action_label": "Contact customer care"
+            "action_label": "Contact customer care",
+            "custom_url": ""
           }
         },
         "pq4": {
@@ -89,7 +185,8 @@
             "question": "Is Cash on Delivery (COD) available?",
             "answer": "No. All orders are prepaid at checkout (via Razorpay). Once placed, orders cannot be changed or cancelled, so please verify your size, address, PIN code and phone number before paying.",
             "action_type": "terms_policy",
-            "action_label": "Read Terms & Conditions"
+            "action_label": "Read Terms & Conditions",
+            "custom_url": ""
           }
         },
         "pq5": {
@@ -100,7 +197,8 @@
             "question": "Can I return or exchange if the size doesn’t fit?",
             "answer": "We don’t offer returns, exchanges or refunds for a change of mind or if the size selected doesn’t fit. If your set arrives damaged, defective, incomplete or incorrect, send your order number, checkout phone number and a short unboxing video for a replacement.",
             "action_type": "refund_policy",
-            "action_label": "Read Returns, Exchanges & Refunds policy"
+            "action_label": "Read Returns, Exchanges & Refunds policy",
+            "custom_url": ""
           }
         },
         "pq6": {
@@ -110,7 +208,9 @@
             "icon": "gift",
             "question": "What packaging is included, and can I add a gift note?",
             "answer": "Check the Packaging & Gifting dropdown above to see whether this set comes in a signature FemmiNari pouch or gift box. A complimentary handwritten note can be added on any order.",
-            "action_type": "none"
+            "action_type": "none",
+            "action_label": "",
+            "custom_url": ""
           }
         },
         "pq7": {
@@ -120,7 +220,9 @@
             "icon": "shield",
             "question": "How do I care for these handcrafted bangles?",
             "answer": "Small handcrafted variations are natural, and screen lighting may slightly affect perceived colour. Keep away from water, perfume and harsh chemicals, wipe gently with a soft dry cloth and store in an airtight box.",
-            "action_type": "none"
+            "action_type": "none",
+            "action_label": "",
+            "custom_url": ""
           }
         }
       },
