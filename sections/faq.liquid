@@ -1,0 +1,369 @@
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+
+  assign faq_blocks = section.blocks | where: 'type', 'faq_item'
+  assign cats_raw = ''
+  for block in faq_blocks
+    assign c = block.settings.category | strip
+    if c != blank
+      assign token = '|' | append: c | append: '|'
+      unless cats_raw contains token
+        assign cats_raw = cats_raw | append: token
+      endunless
+    endif
+  endfor
+  assign cats = cats_raw | replace: '||', '|' | split: '|'
+-%}
+
+<div class="{{ band_class }}" id="{{ section.settings.anchor_id | default: 'faq' | escape }}">
+  <section class="w sec fn-faq-sec" data-fn-faq>
+    <div class="fn-faq-grid">
+      <div class="fn-faq-aside">
+        {%- if section.settings.eyebrow != blank -%}
+          <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+        {%- endif -%}
+
+        <h2>
+          {{ section.settings.heading_before | escape }}
+          {%- if section.settings.heading_highlight != blank -%}
+            <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
+          {%- endif -%}
+          {{ section.settings.heading_after | escape }}
+        </h2>
+
+        <div class="rule"></div>
+
+        {%- if section.settings.intro != blank -%}
+          <p class="fn-faq-intro">{{ section.settings.intro | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.show_concierge_box -%}
+          <div class="fn-faq-help">
+            <div class="fn-faq-help-hd">
+              <span class="trust-ic" aria-hidden="true">
+                {% render 'icon', name: 'mail', size: 17 %}
+              </span>
+              <div>
+                <b>{{ section.settings.concierge_heading | default: 'Still deciding?' | escape }}</b>
+                <span>{{ section.settings.concierge_copy | default: 'Need sizing advice or help with an order?' | escape }}</span>
+              </div>
+            </div>
+            <div class="fn-faq-help-actions">
+              <button class="pill-btn" type="button" data-fn-size-guide>
+                {% render 'icon', name: 'ruler', size: 15 %}
+                Size Guide
+              </button>
+              <a class="pill-btn" href="{{ section.settings.contact_url | default: '/pages/contact' }}">
+                Contact &amp; Help
+              </a>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="fn-faq-main">
+        {%- if section.settings.show_category_tabs and cats.size > 1 -%}
+          <div class="fn-faq-tabs" role="tablist" aria-label="FAQ categories">
+            <button class="chip on" type="button" data-fn-faq-cat="all" role="tab" aria-selected="true">All</button>
+            {%- for cat in cats -%}
+              {%- if cat != blank -%}
+                <button class="chip" type="button" data-fn-faq-cat="{{ cat | handleize }}" role="tab" aria-selected="false">
+                  {{ cat | escape }}
+                </button>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        <div class="fn-faq-list">
+          {%- for block in faq_blocks -%}
+            {%- liquid
+              assign cat_handle = block.settings.category | default: 'general' | handleize
+              assign icon_name = block.settings.icon | default: 'gem'
+              assign action_type = block.settings.action_type | default: 'none'
+            -%}
+            <details
+              class="fn-faq-item"
+              data-faq-cat="{{ cat_handle }}"
+              {% if section.settings.open_first and forloop.first %}open{% endif %}
+              {{ block.shopify_attributes }}
+            >
+              <summary class="fn-faq-q">
+                <span class="fn-faq-ic" aria-hidden="true">
+                  {% render 'icon', name: icon_name, size: 16 %}
+                </span>
+                <span class="fn-faq-qt">{{ block.settings.question | escape }}</span>
+                <span class="fn-faq-tog" aria-hidden="true">
+                  {% render 'icon', name: 'plus', size: 16 %}
+                </span>
+              </summary>
+              <div class="fn-faq-a">
+                <p>{{ block.settings.answer | escape | newline_to_br }}</p>
+                {%- case action_type -%}
+                  {%- when 'size_guide' -%}
+                    <p class="fn-faq-act">
+                      <button class="pd-policy-link" type="button" data-fn-size-guide>
+                        {{ block.settings.action_label | default: 'Open Bangle Size Guide' | escape }}
+                      </button>
+                    </p>
+                  {%- when 'shipping_policy' -%}
+                    <p class="fn-faq-act">
+                      <a class="pd-policy-link" href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">
+                        {{ block.settings.action_label | default: 'Read full Shipping & Delivery policy' | escape }}
+                      </a>
+                    </p>
+                  {%- when 'refund_policy' -%}
+                    <p class="fn-faq-act">
+                      <a class="pd-policy-link" href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">
+                        {{ block.settings.action_label | default: 'Read Returns, Exchanges & Refunds policy' | escape }}
+                      </a>
+                    </p>
+                  {%- when 'terms_policy' -%}
+                    <p class="fn-faq-act">
+                      <a class="pd-policy-link" href="{{ shop.terms_of_service.url | default: '/policies/terms-of-service' }}">
+                        {{ block.settings.action_label | default: 'Read Terms & Conditions' | escape }}
+                      </a>
+                    </p>
+                  {%- when 'privacy_policy' -%}
+                    <p class="fn-faq-act">
+                      <a class="pd-policy-link" href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">
+                        {{ block.settings.action_label | default: 'Read Privacy & Cookies Policy' | escape }}
+                      </a>
+                    </p>
+                  {%- when 'contact' -%}
+                    <p class="fn-faq-act">
+                      <a class="pd-policy-link" href="{{ section.settings.contact_url | default: '/pages/contact' }}">
+                        {{ block.settings.action_label | default: 'Visit Contact & Help' | escape }}
+                      </a>
+                    </p>
+                  {%- when 'custom_link' -%}
+                    {%- if block.settings.custom_url != blank -%}
+                      <p class="fn-faq-act">
+                        <a class="pd-policy-link" href="{{ block.settings.custom_url }}">
+                          {{ block.settings.action_label | default: 'Learn more' | escape }}
+                        </a>
+                      </p>
+                    {%- endif -%}
+                {%- endcase -%}
+              </div>
+            </details>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{%- if faq_blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- for block in faq_blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.question | json }},
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": {{ block.settings.answer | json }}
+            }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FemmiNari FAQ",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "white"
+    },
+    {
+      "type": "text",
+      "id": "anchor_id",
+      "label": "Section anchor ID",
+      "default": "faq"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Before you order"
+    },
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading (before highlight)",
+      "default": "Frequently asked "
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Heading italic highlight",
+      "default": "questions"
+    },
+    {
+      "type": "text",
+      "id": "heading_after",
+      "label": "Heading (after highlight)"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Introduction",
+      "default": "Sizing guidance, prepaid checkout, dispatch timelines and craft care — all in one place."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_category_tabs",
+      "label": "Show category filter tabs",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "Expand first question by default",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Atelier help card"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_concierge_box",
+      "label": "Show quick-help card",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "concierge_heading",
+      "label": "Help card heading",
+      "default": "Still deciding on your size?"
+    },
+    {
+      "type": "text",
+      "id": "concierge_copy",
+      "label": "Help card copy",
+      "default": "Measure using our Size Guide or reach our atelier team."
+    },
+    {
+      "type": "url",
+      "id": "contact_url",
+      "label": "Contact & Help URL"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq_item",
+      "name": "Question",
+      "settings": [
+        {
+          "type": "text",
+          "id": "category",
+          "label": "Category tab",
+          "default": "Sizing & Fit"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "ruler", "label": "Size / Ruler" },
+            { "value": "truck", "label": "Shipping / Delivery" },
+            { "value": "credit-card", "label": "Payments / Prepaid" },
+            { "value": "refresh", "label": "Returns / Replacement" },
+            { "value": "gift", "label": "Gifting / Packaging" },
+            { "value": "gem", "label": "Craft / Limited Edition" },
+            { "value": "shield", "label": "Care / Guarantee" },
+            { "value": "star", "label": "Highlight" }
+          ],
+          "default": "ruler"
+        },
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question"
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "Answer"
+        },
+        {
+          "type": "select",
+          "id": "action_type",
+          "label": "Optional action link",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "size_guide", "label": "Open Size Guide modal" },
+            { "value": "shipping_policy", "label": "Shipping & Delivery policy" },
+            { "value": "refund_policy", "label": "Returns & Refunds policy" },
+            { "value": "terms_policy", "label": "Terms & Conditions" },
+            { "value": "privacy_policy", "label": "Privacy & Cookies Policy" },
+            { "value": "contact", "label": "Contact & Help page" },
+            { "value": "custom_link", "label": "Custom URL" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "action_label",
+          "label": "Action link label"
+        },
+        {
+          "type": "url",
+          "id": "custom_url",
+          "label": "Custom URL (when selected above)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FemmiNari FAQ",
+      "blocks": [
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Sizing & Fit",
+            "icon": "ruler",
+            "question": "How do I find my right bangle size?",
+            "answer": "FemmiNari sets come in Indian bangle sizes 2.2 (57 mm), 2.4 (64 mm), 2.6 (70 mm), 2.8 (76 mm) and 2.10 (83 mm). Measure the widest part of your hand with your thumb tucked in and choose the closest inner diameter.",
+            "action_type": "size_guide",
+            "action_label": "Open Bangle Size Guide"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping & Delivery",
+            "icon": "truck",
+            "question": "When will my order dispatch and is shipping free?",
+            "answer": "We offer free standard delivery across India on all orders. Orders dispatch within 48 hours of confirmation, excluding weekends and public holidays.",
+            "action_type": "shipping_policy",
+            "action_label": "Read full Shipping & Delivery policy"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

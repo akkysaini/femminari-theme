@@ -973,6 +973,29 @@
       return;
     }
 
+    const faqTab = e.target.closest('[data-fn-faq-cat]');
+    if (faqTab) {
+      e.preventDefault();
+      const wrap = faqTab.closest('[data-fn-faq]');
+      if (!wrap) return;
+      const cat = faqTab.dataset.fnFaqCat || 'all';
+      $$('[data-fn-faq-cat]', wrap).forEach(btn => {
+        const active = btn === faqTab;
+        btn.classList.toggle('on', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      let firstShown = null;
+      $$('.fn-faq-item', wrap).forEach(item => {
+        const show = cat === 'all' || item.dataset.faqCat === cat;
+        item.hidden = !show;
+        if (show && !firstShown) firstShown = item;
+      });
+      if (firstShown && !$$('.fn-faq-item[open]:not([hidden])', wrap).length) {
+        firstShown.open = true;
+      }
+      return;
+    }
+
     if (!e.target.closest('.sb2')) {
       $('#hres')?.classList.remove('on');
     }

@@ -503,6 +503,161 @@
         "padding-block-start": 0,
         "padding-block-end": 0
       }
+    },
+    "home_faq": {
+      "type": "faq",
+      "blocks": {
+        "q1": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Sizing & Fit",
+            "icon": "ruler",
+            "question": "How do I find my right bangle size?",
+            "answer": "FemmiNari sets are crafted in Indian bangle sizes 2.2 (57 mm), 2.4 (64 mm), 2.6 (70 mm), 2.8 (76 mm) and 2.10 (83 mm). Measure the widest part of your hand with your thumb tucked in and match it to the closest inner diameter before ordering.",
+            "action_type": "size_guide",
+            "action_label": "Open Bangle Size Guide"
+          }
+        },
+        "q2": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Sizing & Fit",
+            "icon": "ruler",
+            "question": "What if I’m between two bangle sizes?",
+            "answer": "The smaller size may slip on with a little lotion and gentle pressure. However, for an easier and more comfortable wear, we recommend choosing one size up. Never force a bangle if it feels too tight.",
+            "action_type": "contact",
+            "action_label": "Ask our team for sizing help"
+          }
+        },
+        "q3": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping & Delivery",
+            "icon": "truck",
+            "question": "Is shipping free, and when will my order dispatch?",
+            "answer": "Yes — we ship across India with free standard delivery on all orders. Orders are dispatched within 48 hours of confirmation, excluding weekends and public holidays. You can enter your 6-digit PIN code on any product page for an estimated delivery date.",
+            "action_type": "shipping_policy",
+            "action_label": "Read full Shipping & Delivery policy"
+          }
+        },
+        "q4": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping & Delivery",
+            "icon": "truck",
+            "question": "Do you offer same-day delivery in Delhi NCR?",
+            "answer": "Same-day delivery is available for eligible addresses in Delhi NCR for an additional charge based on your exact location. Please contact customer care before placing your order to confirm availability and the delivery charge.",
+            "action_type": "contact",
+            "action_label": "Confirm Delhi NCR same-day delivery"
+          }
+        },
+        "q5": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping & Delivery",
+            "icon": "truck",
+            "question": "How do I track my order once it ships?",
+            "answer": "As soon as your order dispatches, we send a live tracking link to the contact number you provided at checkout, along with any courier delay updates. If your tracking link is missing or shows delivered without arrival, reach out with your order number.",
+            "action_type": "contact",
+            "action_label": "Report a delivery issue"
+          }
+        },
+        "q6": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Orders & Payments",
+            "icon": "credit-card",
+            "question": "Can I pay Cash on Delivery (COD)?",
+            "answer": "No. All orders are prepaid at checkout through the payment methods shown (processed via Razorpay). Cash on delivery is not available.",
+            "action_type": "terms_policy",
+            "action_label": "View Terms & Conditions"
+          }
+        },
+        "q7": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Orders & Payments",
+            "icon": "credit-card",
+            "question": "Can I edit or cancel my order after placing it?",
+            "answer": "Once an order is placed, we cannot change or cancel it at your request. Please double-check your bangle size, shipping address, PIN code and checkout phone number before paying.",
+            "action_type": "terms_policy",
+            "action_label": "Read Terms & Conditions"
+          }
+        },
+        "q8": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Returns & Replacements",
+            "icon": "refresh",
+            "question": "What is your return, exchange, and refund policy?",
+            "answer": "Because FemmiNari bangles are handcrafted accessories, we don’t offer returns, exchanges or refunds for a change of mind or if the selected size doesn’t fit. If your set arrives damaged, defective, incomplete or incorrect, contact us with your order number, checkout phone number and a short unboxing video — we will arrange a replacement at no extra cost (or help you choose another set if the same one is unavailable).",
+            "action_type": "refund_policy",
+            "action_label": "Read Returns, Exchanges & Refunds policy"
+          }
+        },
+        "q9": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Craft & Gifting",
+            "icon": "gem",
+            "question": "What makes Limited Edition (1-of-1) pieces special?",
+            "answer": "Each Limited Edition creation is made just once and never recreated — once it sells out, that exact design is never produced again. All multi-piece stacks can also be worn together as a full bridal/festive stack or styled simply with the kadas alone.",
+            "action_type": "custom_link",
+            "action_label": "Explore Limited Edition",
+            "custom_url": "/collections/limited-edition"
+          }
+        },
+        "q10": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Craft & Gifting",
+            "icon": "gift",
+            "question": "What packaging comes with my bangles, and can I add a gift note?",
+            "answer": "Depending on the set, your order arrives in either a signature FemmiNari pouch or a FemmiNari gift box (listed in the Packaging & Gifting tab on every product page). You can add a complimentary handwritten gift note on any order at no extra cost.",
+            "action_type": "custom_link",
+            "action_label": "Browse Gifting favourites",
+            "custom_url": "/collections/gifting"
+          }
+        },
+        "q11": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Craft & Gifting",
+            "icon": "shield",
+            "question": "Will the finish look identical to the photos, and how should I care for my set?",
+            "answer": "Every set is finished by hand, so small artisanal variations are natural, and lighting or screen settings may cause slight colour differences. Keep your bangles away from water, perfume and harsh chemicals; wipe gently with a soft dry cloth and store them in an airtight jewellery box.",
+            "action_type": "none"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6",
+        "q7",
+        "q8",
+        "q9",
+        "q10",
+        "q11"
+      ],
+      "settings": {
+        "band_surface": "white",
+        "anchor_id": "home-faq",
+        "eyebrow": "Before you order",
+        "heading_before": "Questions &",
+        "heading_highlight": "atelier notes",
+        "heading_after": "",
+        "intro": "Everything you need to know about bangle sizing, free India delivery, prepaid orders, gifting and handcrafted care.",
+        "show_category_tabs": true,
+        "open_first": true,
+        "show_concierge_box": true,
+        "concierge_heading": "Still deciding on your size?",
+        "concierge_copy": "Measure with our Size Guide or message customer care before ordering.",
+        "contact_url": "/pages/contact"
+      }
     }
   },
   "order": [
@@ -518,6 +673,7 @@
     "founder_story",
     "reviews_marquee",
     "follow_gallery",
-    "1796728544cca717b9"
+    "1796728544cca717b9",
+    "home_faq"
   ]
 }

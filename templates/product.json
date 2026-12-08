@@ -24,10 +24,115 @@
         "heading_highlight": "reviews",
         "badge_text": "4.9 / 5 verified rating"
       }
+    },
+    "pdp_faq": {
+      "type": "faq",
+      "blocks": {
+        "pq1": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Sizing & Fit",
+            "icon": "ruler",
+            "question": "How do I choose the right bangle size?",
+            "answer": "Available sizes are 2.2 (57 mm), 2.4 (64 mm), 2.6 (70 mm), 2.8 (76 mm) and 2.10 (83 mm). Measure the widest part of your hand with your thumb tucked in; if you’re between sizes, we recommend sizing up for easier wear.",
+            "action_type": "size_guide",
+            "action_label": "Open Size Guide"
+          }
+        },
+        "pq2": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping & Delivery",
+            "icon": "truck",
+            "question": "When will my order dispatch and arrive?",
+            "answer": "Free standard delivery across India on all orders. Orders dispatch within 48 hours of confirmation (excluding weekends and public holidays), with tracking sent to your checkout contact number. Use the PIN checker above to see an estimated delivery date.",
+            "action_type": "shipping_policy",
+            "action_label": "Full Shipping & Delivery policy"
+          }
+        },
+        "pq3": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Shipping & Delivery",
+            "icon": "truck",
+            "question": "Is same-day delivery available?",
+            "answer": "Yes, for eligible addresses in Delhi NCR for an additional charge based on exact location. Contact customer care before placing your order to confirm availability and charge.",
+            "action_type": "contact",
+            "action_label": "Contact customer care"
+          }
+        },
+        "pq4": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Orders & Payments",
+            "icon": "credit-card",
+            "question": "Is Cash on Delivery (COD) available?",
+            "answer": "No. All orders are prepaid at checkout (via Razorpay). Once placed, orders cannot be changed or cancelled, so please verify your size, address, PIN code and phone number before paying.",
+            "action_type": "terms_policy",
+            "action_label": "Read Terms & Conditions"
+          }
+        },
+        "pq5": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Returns & Replacements",
+            "icon": "refresh",
+            "question": "Can I return or exchange if the size doesn’t fit?",
+            "answer": "We don’t offer returns, exchanges or refunds for a change of mind or if the size selected doesn’t fit. If your set arrives damaged, defective, incomplete or incorrect, send your order number, checkout phone number and a short unboxing video for a replacement.",
+            "action_type": "refund_policy",
+            "action_label": "Read Returns, Exchanges & Refunds policy"
+          }
+        },
+        "pq6": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Craft & Gifting",
+            "icon": "gift",
+            "question": "What packaging is included, and can I add a gift note?",
+            "answer": "Check the Packaging & Gifting dropdown above to see whether this set comes in a signature FemmiNari pouch or gift box. A complimentary handwritten note can be added on any order.",
+            "action_type": "none"
+          }
+        },
+        "pq7": {
+          "type": "faq_item",
+          "settings": {
+            "category": "Craft & Gifting",
+            "icon": "shield",
+            "question": "How do I care for these handcrafted bangles?",
+            "answer": "Small handcrafted variations are natural, and screen lighting may slightly affect perceived colour. Keep away from water, perfume and harsh chemicals, wipe gently with a soft dry cloth and store in an airtight box.",
+            "action_type": "none"
+          }
+        }
+      },
+      "block_order": [
+        "pq1",
+        "pq2",
+        "pq3",
+        "pq4",
+        "pq5",
+        "pq6",
+        "pq7"
+      ],
+      "settings": {
+        "band_surface": "white",
+        "anchor_id": "pdp-faq",
+        "eyebrow": "Before you add to bag",
+        "heading_before": "Common",
+        "heading_highlight": "questions",
+        "heading_after": "",
+        "intro": "Quick clarity on sizing, free standard India delivery, prepaid checkout and handcrafted care.",
+        "show_category_tabs": true,
+        "open_first": true,
+        "show_concierge_box": true,
+        "concierge_heading": "Unsure about sizing?",
+        "concierge_copy": "Measure with our chart or message us before placing your order.",
+        "contact_url": "/pages/contact"
+      }
     }
   },
   "order": [
     "main",
-    "pdp_reviews"
+    "pdp_reviews",
+    "pdp_faq"
   ]
 }

@@ -2198,6 +2198,176 @@ h2 {
   text-underline-offset: 3px;
 }
 
+/* Editorial FAQ Section */
+.fn-faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.55fr);
+  gap: clamp(32px, 5vw, 76px);
+  align-items: start;
+}
+
+.fn-faq-aside {
+  position: sticky;
+  top: 112px;
+}
+
+.fn-faq-aside h2 {
+  margin: 0;
+}
+
+.fn-faq-intro {
+  margin: 0 0 26px;
+  color: var(--mu);
+  font-size: 16px;
+  line-height: 1.65;
+  max-width: 38ch;
+}
+
+.fn-faq-help {
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  padding: 20px;
+  background: var(--iv);
+}
+
+.band:not(.band-w):not(.band-warm) .fn-faq-help,
+.band-warm .fn-faq-help {
+  background: #fff;
+}
+
+.fn-faq-help-hd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fn-faq-help-hd b {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.fn-faq-help-hd span {
+  display: block;
+  font-size: 13px;
+  color: var(--mu);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+
+.fn-faq-help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fn-faq-help-actions .pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.fn-faq-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.fn-faq-list {
+  border-top: 1px solid var(--ln);
+}
+
+.fn-faq-item {
+  border-bottom: 1px solid var(--ln);
+  transition: background-color .2s ease;
+}
+
+.fn-faq-item[hidden] {
+  display: none;
+}
+
+.fn-faq-q {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 32px 1fr 24px;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 4px;
+  user-select: none;
+}
+
+.fn-faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.fn-faq-ic {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #F5ECE2;
+  color: var(--ot);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background .2s ease, color .2s ease;
+}
+
+.fn-faq-qt {
+  font-size: 16.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+  transition: color .2s ease;
+}
+
+.fn-faq-tog {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mu);
+  transition: transform .25s cubic-bezier(.22, 1, .36, 1), color .2s ease;
+}
+
+.fn-faq-q:hover .fn-faq-qt,
+.fn-faq-item[open] .fn-faq-qt {
+  color: var(--ot);
+}
+
+.fn-faq-item[open] .fn-faq-ic {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.fn-faq-item[open] .fn-faq-tog {
+  transform: rotate(45deg);
+  color: var(--ink);
+}
+
+.fn-faq-a {
+  padding: 0 28px 22px 50px;
+}
+
+.fn-faq-a p {
+  margin: 0;
+  color: var(--mu);
+  font-size: 15px;
+  line-height: 1.72;
+  max-width: 64ch;
+}
+
+.fn-faq-act {
+  margin-top: 10px !important;
+  font-size: 14px !important;
+}
+
 /* Drawers, Modals, Toast & WhatsApp FAB */
 #ov {
   position: fixed;
@@ -2887,5 +3057,44 @@ h2 {
 
   .band {
     padding: 48px 0;
+  }
+
+  .fn-faq-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .fn-faq-aside {
+    position: static;
+  }
+
+  .fn-faq-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .fn-faq-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fn-faq-q {
+    grid-template-columns: 28px 1fr 22px;
+    gap: 12px;
+    padding: 16px 0;
+  }
+
+  .fn-faq-ic {
+    width: 28px;
+    height: 28px;
+  }
+
+  .fn-faq-qt {
+    font-size: 15.5px;
+  }
+
+  .fn-faq-a {
+    padding: 0 8px 18px 40px;
   }
 }
