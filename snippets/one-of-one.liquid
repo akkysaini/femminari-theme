@@ -1,0 +1,29 @@
+{% doc %}
+  Prints "true" when the product is a 1-of-1 piece (store policy: one piece per design, never
+  recreated). That means stock is tracked on every variant and each size still in stock has exactly
+  one piece. Sold-out sizes (0) don't count against it; any size with 2 or more pieces, or a
+  variant without tracked stock, means the product is not 1-of-1. Prints nothing otherwise.
+  Capture the output to use it as a flag.
+
+  @param {product} product - The product to check
+
+  @example
+  {%- capture is_one_of_one -%}{% render 'one-of-one', product: product %}{%- endcapture -%}
+  {%- if is_one_of_one == 'true' -%}…{%- endif -%}
+{% enddoc %}
+{%- liquid
+  assign single_pieces = 0
+  assign is_one_of_one = true
+  for variant in product.variants
+    if variant.inventory_management == blank or variant.inventory_quantity > 1
+      assign is_one_of_one = false
+      break
+    endif
+    if variant.inventory_quantity == 1
+      assign single_pieces = single_pieces | plus: 1
+    endif
+  endfor
+  if is_one_of_one and single_pieces > 0
+    echo 'true'
+  endif
+-%}

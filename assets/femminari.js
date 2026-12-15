@@ -26,11 +26,6 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
-  function formatINR(paise) {
-    const rupees = Math.round(Number(paise || 0) / 100);
-    return '₹' + rupees.toLocaleString('en-IN');
-  }
-
   function toast(msg) {
     const el = $('#ts');
     if (!el) return;
@@ -95,76 +90,41 @@
     }
   }
 
+  let wishlistRenderId = 0;
+
+  // Each card comes from /products/<handle>?view=wishlist-card (templates/product.wishlist-card.liquid),
+  // so wishlist cards match collection cards, including the stock-based 1-of-1 strip.
   async function renderWishlistPage() {
     const grid = $('#fn-wishlist-grid');
     if (!grid) return;
+    const renderId = ++wishlistRenderId;
+    const emptyHtml = '<p style="grid-column:1/-1;color:var(--mu)">Nothing saved yet. Tap the heart icon on any piece you love.</p>';
     const handles = getWishlist();
     if (!handles.length) {
-      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--mu)">Nothing saved yet. Tap the heart icon on any piece you love.</p>';
+      grid.innerHTML = emptyHtml;
       return;
     }
-    const items = await Promise.all(
+    const root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
+    const cards = await Promise.all(
       handles.map(h =>
-        fetch('/products/' + encodeURIComponent(h) + '.js')
-          .then(r => (r.ok ? r.json() : null))
+        fetch(root + 'products/' + encodeURIComponent(h) + '?view=wishlist-card')
+          .then(r => (r.ok ? r.text() : ''))
+          .then(html => {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = html;
+            return tpl.content.querySelector('article.fn-pcard');
+          })
           .catch(() => null)
       )
     );
-    const valid = items.filter(Boolean);
+    // A newer render (e.g. another heart tapped meanwhile) owns the grid now.
+    if (renderId !== wishlistRenderId) return;
+    const valid = cards.filter(Boolean);
     if (!valid.length) {
-      grid.innerHTML = '<p style="grid-column:1/-1;color:var(--mu)">Nothing saved yet. Tap the heart icon on any piece you love.</p>';
+      grid.innerHTML = emptyHtml;
       return;
     }
-    grid.innerHTML = valid
-      .map(p => {
-        const img = p.featured_image || (p.images && p.images[0]) || '';
-        const img2 = (p.images && p.images[1]) || '';
-        const cmp = p.compare_at_price && p.compare_at_price > p.price ? p.compare_at_price : 0;
-        const pct = cmp ? Math.round(((cmp - p.price) / cmp) * 100) : 0;
-        const cardData = JSON.stringify({
-          id: p.id,
-          handle: p.handle,
-          title: p.title,
-          type: p.type,
-          url: p.url,
-          price: p.price,
-          priceFormatted: formatINR(p.price),
-          image: img,
-          isLimited: (p.tags || []).includes('limited-edition'),
-          variants: (p.variants || []).map(v => ({
-            id: v.id,
-            title: v.title,
-            option1: v.option1,
-            available: v.available,
-            priceFormatted: formatINR(v.price)
-          }))
-        }).replace(/</g, '\\u003c');
-
-        return `
-          <article class="card fn-pcard" data-product-handle="${p.handle}">
-            <div class="card-media">
-              <a href="${p.url}">
-                <div class="ph r34">
-                  ${img ? `<img src="${img}" alt="${p.title.replace(/"/g, '&quot;')}" loading="lazy" decoding="async">` : ''}
-                  ${img2 ? `<img class="h2" src="${img2}" alt="" loading="lazy" decoding="async">` : ''}
-                </div>
-              </a>
-              <button class="sv-ic on" type="button" data-fn-wish data-handle="${p.handle}" aria-label="Remove from wishlist" aria-pressed="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-              </button>
-            </div>
-            <a href="${p.url}"><h3 title="${p.title.replace(/"/g, '&quot;')}">${p.title}</h3></a>
-            <div class="card-pr">
-              <span>${formatINR(p.price)}</span>
-              ${cmp ? `<del>${formatINR(cmp)}</del><span class="card-off">${pct}% OFF</span>` : ''}
-            </div>
-            ${p.available
-              ? `<button class="add" type="button" data-fn-qsz data-handle="${p.handle}">Choose size</button>`
-              : `<button class="add" type="button" disabled>Out of stock</button>`}
-            <script type="application/json" data-fn-card-json>${cardData}</script>
-          </article>`;
-      })
-      .join('');
+    grid.replaceChildren(...valid);
     syncWishlistUI();
   }
 

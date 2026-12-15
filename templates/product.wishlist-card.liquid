@@ -1,0 +1,8 @@
+{% comment %}
+  Wishlist card fragment. /products/<handle>?view=wishlist-card returns only the product card, so the
+  wishlist page (renderWishlistPage in femminari.js) shows the same card as collections, including
+  stock-based parts such as the 1-of-1 strip that /products/<handle>.js can't provide.
+  Not meant to be assigned to a product in the admin.
+{% endcomment %}
+{%- layout none -%}
+{% render 'product-card', product: product, sizes: '(max-width: 860px) 46vw, 24vw' %}

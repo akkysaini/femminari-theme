@@ -897,6 +897,54 @@ h2 {
   color: #fff;
 }
 
+/* 1-of-1 strip: a full-width band across the top of the product image (cards and PDP gallery),
+   shown when every size in stock has a single piece (snippets/one-of-one.liquid). */
+.ooo {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ooo-h, 26px);
+  padding: 0 10px;
+  background: var(--ruby);
+  box-shadow: inset 0 -1px 0 rgba(234, 179, 37, .55);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.card.is-ooo {
+  --ooo-h: 26px;
+}
+
+/* The corner badge and wishlist heart move below the strip. */
+.card.is-ooo .tag,
+.card.is-ooo .sv-ic {
+  top: calc(var(--ooo-h) + 8px);
+}
+
+.pd-gal-stage.is-ooo {
+  --ooo-h: 34px;
+}
+
+.pd-gal-stage.is-ooo > .ooo {
+  font-size: 11px;
+  letter-spacing: .2em;
+}
+
+.pd-gal-stage.is-ooo > .tag,
+.pd-gal-stage.is-ooo > .pd-gal-zoom {
+  top: calc(var(--ooo-h) + 12px);
+}
+
 .card-rat {
   position: absolute;
   left: 10px;
