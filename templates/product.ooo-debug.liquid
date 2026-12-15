@@ -1,0 +1,19 @@
+{%- layout none -%}
+mgmt/qty: {% for v in product.variants %}[{{ v.inventory_management | json }}|{{ v.inventory_quantity | json }}|blank={% if v.inventory_management == blank %}y{% else %}n{% endif %}|gt1={% if v.inventory_quantity > 1 %}y{% else %}n{% endif %}|eq1={% if v.inventory_quantity == 1 %}y{% else %}n{% endif %}]{% endfor %}
+render: [{% render 'one-of-one', product: product %}]
+{%- capture cap -%}{% render 'one-of-one', product: product %}{%- endcapture -%}
+capture: [{{ cap }}] eq={% if cap == 'true' %}y{% else %}n{% endif %} size={{ cap | size }}
+{%- liquid
+  assign n = 0
+  assign ok = true
+  for variant in product.variants
+    if variant.inventory_management == blank or variant.inventory_quantity > 1
+      assign ok = false
+      break
+    endif
+    if variant.inventory_quantity == 1
+      assign n = n | plus: 1
+    endif
+  endfor
+-%}
+inline: ok={{ ok }} n={{ n }}
