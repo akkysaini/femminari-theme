@@ -1,284 +1,204 @@
-
-
-<script
-  src="{{ 'blog-posts-list.js' | asset_url }}"
-  type="module"
-  fetchpriority="low"
-></script>
-
-{% liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+{%- liquid
+  assign per_page = section.settings.posts_per_page | default: 12
+  assign blog_desc = section.settings.description
+  if blog_desc == blank
+    assign blog_desc = 'Stories of craft, styling notes and the artisans behind every FemmiNari bangle.'
   endif
-%}
+-%}
 
-<blog-posts-list section-id="{{ section.id }}">
-  <div
-    class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-  ></div>
-  <div
-    class="
-      section
-      {% if section.settings.background_color != blank %}color-custom-{{ section.id }}{% endif %}
-      blog-posts
-      spacing-style
-      size-style
-    "
-    data-testid="blog-posts"
-    style="{% render 'spacing-style', settings: section.settings %}"
-  >
-    {% content_for 'blocks' %}
+<section class="w sec jr" style="padding-top:36px">
+  <p class="bc">
+    <a href="{{ routes.root_url }}">Home</a> /
+    {% if current_tags %}
+      <a href="{{ blog.url }}">{{ blog.title | escape }}</a> / {{ current_tags | join: ', ' | escape }}
+    {% else %}
+      {{ blog.title | escape }}
+    {% endif %}
+  </p>
 
-    <div
-      ref="grid"
-      class="blog-posts-container"
-    >
-      {% liquid
-        assign items_on_page = blog.articles.size
-        assign image_index = 0
-
-        # The first two images reach the initial mobile viewport; later images use native lazy-loading.
-        assign eager_image_count = 2
-
-        # These sizes mirror --narrow-page-width in theme-styles-variables.liquid,
-        # --page-margin in base.css, and --columns-gap plus the mobile breakpoint below.
-        # Desktop content uses a 40px page margin on each side, with 36px column gaps.
-        # Compact cards use three columns and two gaps, standard cards use two columns and one gap,
-        # and the hero image uses 70% of the full-width card after its image-content gap.
-        assign compact_image_sizes = '(min-width: 1520px) 456px, (min-width: 750px) calc(33.33vw - 51px), calc(100vw - 32px)'
-        assign standard_image_sizes = '(min-width: 1520px) 702px, (min-width: 750px) calc(50vw - 58px), calc(100vw - 32px)'
-        assign hero_image_sizes = '(min-width: 1520px) 983px, (min-width: 750px) calc(70vw - 81px), calc(100vw - 32px)'
-      %}
-      {% for article in blog.articles %}
-        {% liquid
-          # Defaults for compact layout
-          assign col_span = 2
-          assign scale = 0.6
-          assign is_horizontal = false
-
-          case items_on_page
-            when 1
-              # Single post: full width hero
-              assign col_span = 6
-              assign scale = 1
-              assign is_horizontal = true
-            when 2
-              # Two posts: both standard side by side
-              assign col_span = 3
-              assign scale = 0.8
-            when 3
-              # Three posts: hero + 2 standard
-              if forloop.index == 1
-                assign col_span = 6
-                assign scale = 1
-                assign is_horizontal = true
-              else
-                assign col_span = 3
-                assign scale = 0.8
-              endif
-            when 4
-              # Four posts: all standard in 2x2 grid
-              assign col_span = 3
-              assign scale = 0.8
-            when 5
-              # Five posts: hero + 4 standard
-              if forloop.index == 1
-                assign col_span = 6
-                assign scale = 1
-                assign is_horizontal = true
-              else
-                assign col_span = 3
-                assign scale = 0.8
-              endif
-            else
-              # 6+ posts: hero, 2 standard, rest compact
-              if forloop.index == 1
-                assign col_span = 6
-                assign scale = 1
-                assign is_horizontal = true
-              elsif forloop.index <= 3
-                assign col_span = 3
-                assign scale = 0.8
-              else
-                assign col_span = 2
-                assign scale = 0.6
-              endif
-          endcase
-
-          case col_span
-            when 2
-              assign image_sizes = compact_image_sizes
-            when 3
-              assign image_sizes = standard_image_sizes
-            when 6
-              assign image_sizes = hero_image_sizes
-            else
-              # Safe fallback for a future span; add a matching sizes value with any new layout.
-              assign image_sizes = '100vw'
-          endcase
-
-          assign image_loading = 'lazy'
-          assign image_fetch_priority = 'auto'
-          if article.image
-            assign image_index = image_index | plus: 1
-
-            if image_index <= eager_image_count
-              assign image_loading = 'eager'
-            endif
-
-            if image_index == 1
-              assign image_fetch_priority = 'high'
-            endif
-          endif
-        %}
-        {% # Keep the mobile breakpoint in the style block below in sync with the responsive image sizes above. %}
-        {% style %}
-          [data-blog-index="{{ section.id }}-{{ forloop.index }}"] {
-            --col-span: {{ col_span }};
-            --blog-post-card-scale: {{ scale }};
-          }
-
-          @media screen and (max-width: 749px) {
-            [data-blog-index="{{ section.id }}-{{ forloop.index }}"] {
-              --col-span: 6;
-              --blog-post-card-scale: 0.5;
-            }
-          }
-        {% endstyle %}
-        <div
-          class="blog-post-item"
-          data-testid="blog-post-item"
-          data-blog-index="{{ section.id }}-{{ forloop.index }}"
-        >
-          {% content_for 'block',
-            id: 'static-blog-post-card',
-            type: '_blog-post-card',
-            article: article,
-            image_sizes: image_sizes,
-            image_loading: image_loading,
-            image_fetch_priority: image_fetch_priority,
-            is_horizontal: is_horizontal
-          %}
-        </div>
-      {% endfor %}
+  <div class="col-hero jr-hero">
+    <div>
+      <div class="eye">{{ section.settings.eyebrow | default: 'The FemmiNari journal' | escape }}</div>
+      <h1>
+        {%- if current_tags -%}
+          {{ current_tags | join: ', ' | escape }}
+        {%- else -%}
+          {{ section.settings.heading | default: blog.title | escape }}
+        {%- endif -%}
+      </h1>
+      <p class="col-hero-desc">{{ blog_desc | escape }}</p>
     </div>
+    {%- if blog.articles_count > 0 -%}
+      <span class="col-count">
+        {{ blog.articles_count }} {% if blog.articles_count == 1 %}story{% else %}stories{% endif %}
+      </span>
+    {%- endif -%}
   </div>
-</blog-posts-list>
 
-{% stylesheet %}
-  /**
-   * Blog posts page layout
-   */
-  .blog-posts {
-    --page-content-width: var(--narrow-page-width);
-    --page-width: calc(var(--page-content-width) + (var(--page-margin) * 2));
+  {%- if section.settings.show_tags and blog.all_tags.size > 0 -%}
+    <nav class="fl-chips jr-tags-nav" aria-label="Filter stories by topic">
+      <a class="chip{% unless current_tags %} on{% endunless %}" href="{{ blog.url }}"{% unless current_tags %} aria-current="page"{% endunless %}>All stories</a>
+      {%- for tag in blog.all_tags -%}
+        {%- liquid
+          assign tag_active = false
+          if current_tags contains tag
+            assign tag_active = true
+          endif
+        -%}
+        <a
+          class="chip{% if tag_active %} on{% endif %}"
+          href="{{ blog.url }}/tagged/{{ tag | handle }}"
+          {% if tag_active %}
+            aria-current="page"
+          {% endif %}
+        >
+          {{- tag | escape -}}
+        </a>
+      {%- endfor -%}
+    </nav>
+  {%- endif -%}
 
-    /* Keep the responsive image sizes above in sync with this gap. */
-    --columns-gap: 36px;
-    --rows-gap: 36px;
-  }
+  {%- paginate blog.articles by per_page -%}
+    {%- if blog.articles.size > 0 -%}
+      <div class="jr-grid">
+        {%- for article in blog.articles -%}
+          {%- liquid
+            assign is_feat = false
+            if forloop.first and paginate.current_page == 1 and section.settings.feature_first
+              assign is_feat = true
+            endif
 
-  .blog-posts-container {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 1rem;
-    width: 100%;
-    column-gap: var(--columns-gap);
-    row-gap: var(--rows-gap);
-  }
+            assign words = article.content | strip_html | split: ' ' | size
+            assign read_min = words | divided_by: 200
+            if read_min < 1
+              assign read_min = 1
+            endif
 
-  /**
-   * Blog post item grid positioning and scaling.
-   * Layout is calculated in Liquid based on total article count.
-   * Mobile overrides are applied per-item in inline styles for proper specificity.
-   */
-  .blog-post-item {
-    grid-column: span var(--col-span);
-    background-color: var(--color-background);
-  }
+            if article.excerpt != blank
+              assign summary = article.excerpt | strip_html | truncatewords: 32
+            else
+              assign summary = article.content | strip_html | truncatewords: 26
+            endif
 
-  /**
-   * When there's no image, the blog post item has a border.
-   */
-  .blog-post-item {
-    border: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-20));
-    padding: 0 1rem 1rem;
-  }
+            if is_feat
+              assign img_sizes = '(min-width: 1480px) 800px, (min-width: 861px) 56vw, calc(100vw - 36px)'
+            else
+              assign img_sizes = '(min-width: 1480px) 440px, (min-width: 861px) 30vw, calc(100vw - 36px)'
+            endif
+          -%}
+          <article class="jr-card{% if is_feat %} jr-feat{% endif %}">
+            <a class="ph jr-img" href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+              {%- if article.image -%}
+                {%- if is_feat -%}
+                  {{-
+                    article.image
+                    | image_url: width: 1600
+                    | image_tag:
+                      widths: '480, 720, 960, 1200, 1600',
+                      sizes: img_sizes,
+                      alt: article.image.alt,
+                      loading: 'eager',
+                      fetchpriority: 'high'
+                  -}}
+                {%- else -%}
+                  {{-
+                    article.image
+                    | image_url: width: 1000
+                    | image_tag:
+                      widths: '360, 480, 640, 800, 1000',
+                      sizes: img_sizes,
+                      alt: article.image.alt,
+                      loading: 'lazy'
+                  -}}
+                {%- endif -%}
+              {%- else -%}
+                <span class="jr-ph">{{ article.title | slice: 0 | upcase }}</span>
+              {%- endif -%}
+            </a>
+            <div class="jr-body">
+              <div class="jr-meta">
+                {{ article.published_at | time_tag: format: 'date' }}
+                <span aria-hidden="true">·</span>
+                <span>{{ read_min }} min read</span>
+              </div>
+              <h2 class="jr-t"><a href="{{ article.url }}">{{ article.title | escape }}</a></h2>
+              {%- if summary != blank -%}
+                <p class="jr-ex">{{ summary }}</p>
+              {%- endif -%}
+              <a class="jr-more" href="{{ article.url }}">
+                Read the story<span class="sr-only">: {{ article.title | escape }}</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
 
-  .blog-post-item:has(.blog-post-card__image-container) {
-    border: none;
-    padding: 0;
-  }
-{% endstylesheet %}
+      {%- if paginate.pages > 1 -%}
+        <nav class="jr-pg" aria-label="Journal pages">
+          {{ paginate | default_pagination: previous: '&larr; Newer', next: 'Older &rarr;' }}
+        </nav>
+      {%- endif -%}
+    {%- else -%}
+      <div class="jr-empty">
+        <div class="eye">Coming soon</div>
+        <h2>Our first stories are on their way.</h2>
+        <div class="rule"></div>
+        <p>
+          Styling notes, bangle-care tips and the artisans behind every piece. While we write, explore the collection
+          that inspires them.
+        </p>
+        <div class="jr-empty-act">
+          <a class="btn bk" href="{{ routes.all_products_collection_url }}">Shop all bangles</a>
+          <a class="btn" href="/pages/about">Our story</a>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endpaginate -%}
+</section>
 
 {% schema %}
 {
-  "name": "t:names.blog_posts",
-  "blocks": [
-    {
-      "type": "@theme"
-    },
-    {
-      "type": "@app"
-    },
-    {
-      "type": "text"
-    },
-    {
-      "type": "icon"
-    },
-    {
-      "type": "image"
-    },
-    {
-      "type": "button"
-    },
-    {
-      "type": "video"
-    },
-    {
-      "type": "group"
-    },
-    {
-      "type": "spacer"
-    },
-    {
-      "type": "_divider"
-    }
-  ],
-  "disabled_on": {
-    "groups": ["header"]
-  },
+  "name": "FemmiNari Journal",
   "settings": [
     {
-      "type": "color",
-      "id": "background_color",
-      "label": "t:settings.background_color",
-      "placeholder": "t:settings.default"
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The FemmiNari journal"
     },
     {
-      "type": "header",
-      "content": "t:content.padding"
+      "type": "text",
+      "id": "heading",
+      "label": "Heading override (optional)",
+      "info": "Leave blank to use the blog title."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Intro text",
+      "default": "Stories of craft, styling notes and the artisans behind every FemmiNari bangle."
     },
     {
       "type": "range",
-      "id": "padding-block-start",
-      "label": "t:settings.top",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
+      "id": "posts_per_page",
+      "label": "Stories per page",
+      "min": 3,
+      "max": 24,
+      "step": 3,
+      "default": 12
     },
     {
-      "type": "range",
-      "id": "padding-block-end",
-      "label": "t:settings.bottom",
-      "min": 0,
-      "max": 100,
-      "step": 1,
-      "unit": "px",
-      "default": 0
+      "type": "checkbox",
+      "id": "feature_first",
+      "label": "Feature the latest story",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show topic filter (article tags)",
+      "default": true
     }
   ]
 }
