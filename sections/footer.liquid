@@ -15,6 +15,16 @@
   if policies_menu == blank
     assign policies_menu = linklists['footer']
   endif
+
+  # Journal link: the picked blog, else the default FemmiNari journal.
+  assign journal = section.settings.journal_blog
+  if journal == blank
+    assign journal = blogs['bangle-diaries']
+  endif
+  assign show_journal = false
+  if section.settings.show_journal and journal.url != blank
+    assign show_journal = true
+  endif
 -%}
 
 <footer class="ft">
@@ -84,8 +94,20 @@
             {%- for link in atelier_menu.links -%}
               <a href="{{ link.url }}">{{ link.title | escape }}</a>
             {%- endfor -%}
+            {%- liquid
+              assign menu_urls = atelier_menu.links | map: 'url' | join: ' '
+              if menu_urls contains journal.url
+                assign show_journal = false
+              endif
+            -%}
+            {%- if show_journal -%}
+              <a href="{{ journal.url }}">{{ journal.title | escape }}</a>
+            {%- endif -%}
           {%- else -%}
             <a href="{{ section.settings.about_url | default: '/pages/about' }}">Our Story</a>
+            {%- if show_journal -%}
+              <a href="{{ journal.url }}">{{ journal.title | escape }}</a>
+            {%- endif -%}
             <a href="{{ section.settings.wishlist_url | default: '/pages/wishlist' }}">Wishlist</a>
             <a href="{{ section.settings.contact_url | default: '/pages/contact' }}">Contact &amp; Help</a>
           {%- endif -%}
@@ -241,6 +263,18 @@
       "id": "show_size_guide",
       "label": "Show interactive Bangle Size Guide button",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_journal",
+      "label": "Show journal (blog) link",
+      "default": true
+    },
+    {
+      "type": "blog",
+      "id": "journal_blog",
+      "label": "Journal blog",
+      "info": "Leave empty to use The Bangle Diaries."
     },
     {
       "type": "text",
