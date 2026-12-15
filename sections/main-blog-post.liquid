@@ -1,6 +1,7 @@
 {%- liquid
-  assign words = article.content | strip_html | split: ' ' | size
-  assign read_min = words | divided_by: 200
+  # About 1,100 characters per minute of reading (~200 words); counting characters avoids words merging across tags.
+  assign text_len = article.content | strip_html | size
+  assign read_min = text_len | divided_by: 1100.0 | round
   if read_min < 1
     assign read_min = 1
   endif

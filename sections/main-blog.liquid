@@ -60,7 +60,18 @@
 
   {%- paginate blog.articles by per_page -%}
     {%- if blog.articles.size > 0 -%}
-      <div class="jr-grid">
+      {%- liquid
+        # Two or four cards after the featured story read better as a 2-column grid than 3 + orphan.
+        assign grid_cards = blog.articles.size
+        if paginate.current_page == 1 and section.settings.feature_first
+          assign grid_cards = grid_cards | minus: 1
+        endif
+        assign grid_class = 'jr-grid'
+        if grid_cards == 2 or grid_cards == 4
+          assign grid_class = 'jr-grid jr-g2'
+        endif
+      -%}
+      <div class="{{ grid_class }}">
         {%- for article in blog.articles -%}
           {%- liquid
             assign is_feat = false
@@ -68,8 +79,9 @@
               assign is_feat = true
             endif
 
-            assign words = article.content | strip_html | split: ' ' | size
-            assign read_min = words | divided_by: 200
+            # About 1,100 characters per minute of reading (~200 words); counting characters avoids words merging across tags.
+            assign text_len = article.content | strip_html | size
+            assign read_min = text_len | divided_by: 1100.0 | round
             if read_min < 1
               assign read_min = 1
             endif
