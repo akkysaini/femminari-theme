@@ -1470,6 +1470,17 @@ h2 {
   transition: opacity .2s ease;
 }
 
+/* Collection product grid: tighter than the shared .g4 gap (22px). */
+.g4.col-grid {
+  gap: 14px;
+}
+
+@media (max-width: 860px) {
+  .g4.col-grid {
+    gap: 10px;
+  }
+}
+
 .col-empty {
   grid-column: 1 / -1;
   text-align: center;
