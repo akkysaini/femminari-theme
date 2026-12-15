@@ -3703,6 +3703,14 @@ inbox-online-store-chat[is-open="true"],
   line-height: 1.65;
 }
 
+.jr-card:not(.jr-feat) .jr-ex {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
 .jr-more {
   margin-top: auto;
   align-self: flex-start;

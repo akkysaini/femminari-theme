@@ -2,7 +2,7 @@
   assign per_page = section.settings.posts_per_page | default: 12
   assign blog_desc = section.settings.description
   if blog_desc == blank
-    assign blog_desc = 'Stories of craft, styling notes and the artisans behind every FemmiNari bangle.'
+    assign blog_desc = 'Styling notes, sizing help, bridal inspiration and everything else we love about bangles.'
   endif
 -%}
 
@@ -75,7 +75,7 @@
             endif
 
             if article.excerpt != blank
-              assign summary = article.excerpt | strip_html | truncatewords: 32
+              assign summary = article.excerpt | strip_html | truncatewords: 45
             else
               assign summary = article.content | strip_html | truncatewords: 26
             endif
@@ -145,7 +145,7 @@
         <h2>Our first stories are on their way.</h2>
         <div class="rule"></div>
         <p>
-          Styling notes, bangle-care tips and the artisans behind every piece. While we write, explore the collection
+          Styling notes, sizing help and bangle-care tips. While we write, explore the collection
           that inspires them.
         </p>
         <div class="jr-empty-act">
@@ -177,7 +177,7 @@
       "type": "textarea",
       "id": "description",
       "label": "Intro text",
-      "default": "Stories of craft, styling notes and the artisans behind every FemmiNari bangle."
+      "default": "Styling notes, sizing help, bridal inspiration and everything else we love about bangles."
     },
     {
       "type": "range",

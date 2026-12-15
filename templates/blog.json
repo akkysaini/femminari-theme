@@ -12,7 +12,7 @@
       "type": "main-blog",
       "settings": {
         "eyebrow": "The FemmiNari journal",
-        "description": "Stories of craft, styling notes and the artisans behind every FemmiNari bangle.",
+        "description": "Styling notes, sizing help, bridal inspiration and everything else we love about bangles.",
         "posts_per_page": 12,
         "feature_first": true,
         "show_tags": true
