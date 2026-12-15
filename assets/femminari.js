@@ -153,7 +153,7 @@
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
               </button>
             </div>
-            <a href="${p.url}"><h3>${p.title}</h3></a>
+            <a href="${p.url}"><h3 title="${p.title.replace(/"/g, '&quot;')}">${p.title}</h3></a>
             <div class="card-pr">
               <span>${formatINR(p.price)}</span>
               ${cmp ? `<del>${formatINR(cmp)}</del><span class="card-off">${pct}% OFF</span>` : ''}
