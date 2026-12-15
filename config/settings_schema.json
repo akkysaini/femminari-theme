@@ -2137,7 +2137,8 @@
         "type": "number",
         "id": "fn_free_shipping_threshold",
         "label": "Free shipping threshold (INR)",
-        "default": 1999
+        "info": "Cart total for free shipping. 0 means every order ships free.",
+        "default": 0
       },
       {
         "type": "text",
