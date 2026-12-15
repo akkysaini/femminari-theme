@@ -11,6 +11,8 @@
   {% render 'product-card', product: product, sizes: '(max-width: 860px) 46vw, 24vw' %}
 {% enddoc %}
 {%- capture is_one_of_one -%}{% render 'one-of-one', product: product %}{%- endcapture -%}
+{%- comment -%} strip: the snippet output can start with a newline left by its doc block. {%- endcomment -%}
+{%- assign is_one_of_one = is_one_of_one | strip -%}
 {%- liquid
   assign image_sizes = sizes | default: '(max-width: 860px) 68vw, 24vw'
   assign primary_image = product.featured_image

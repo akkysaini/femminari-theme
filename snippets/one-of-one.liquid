@@ -3,12 +3,13 @@
   recreated). That means stock is tracked on every variant and each size still in stock has exactly
   one piece. Sold-out sizes (0) don't count against it; any size with 2 or more pieces, or a
   variant without tracked stock, means the product is not 1-of-1. Prints nothing otherwise.
-  Capture the output to use it as a flag.
+  Capture the output and strip it (it can start with a newline) to use it as a flag.
 
   @param {product} product - The product to check
 
   @example
   {%- capture is_one_of_one -%}{% render 'one-of-one', product: product %}{%- endcapture -%}
+  {%- assign is_one_of_one = is_one_of_one | strip -%}
   {%- if is_one_of_one == 'true' -%}…{%- endif -%}
 {% enddoc %}
 {%- liquid

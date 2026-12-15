@@ -48,6 +48,8 @@
   endcase
 -%}
 {%- capture is_one_of_one -%}{% render 'one-of-one', product: product %}{%- endcapture -%}
+{%- comment -%} strip: the snippet output can start with a newline left by its doc block. {%- endcomment -%}
+{%- assign is_one_of_one = is_one_of_one | strip -%}
 
 <div data-fn-pdp>
   <section class="w sec" style="padding-top:36px">
