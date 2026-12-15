@@ -1272,6 +1272,23 @@
     }
   });
 
+  /* Shiprocket Fastrr buttons read the cart as soon as they are clicked (inline onclick).
+     Capture the click first and save a gift note still being typed in the bag drawer. */
+  document.addEventListener(
+    'click',
+    async e => {
+      const srBtn = e.target.closest('.sr-headless-checkout');
+      if (!srBtn || srBtn.dataset.fnNoteSaved === '1' || !(noteTimer || noteSave)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      await flushCartNote();
+      srBtn.dataset.fnNoteSaved = '1';
+      srBtn.click();
+      delete srBtn.dataset.fnNoteSaved;
+    },
+    true
+  );
+
   document.addEventListener('input', e => {
     if (e.target.id === 'hq') {
       const hres = $('#hres');

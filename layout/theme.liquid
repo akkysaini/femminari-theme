@@ -51,6 +51,37 @@
     <script src="{{ 'femminari.js' | asset_url }}" defer="defer"></script>
 
     {{ content_for_header }}
+    {% render 'sr-checkout' %}
+    <script>
+ function getUserTimezone() {
+   return Intl.DateTimeFormat().resolvedOptions().timeZone;
+ }
+ function renderButton(showShiprocketCheckout) {
+   let modifiedCSS = "";
+   if (showShiprocketCheckout) {
+     modifiedCSS = `
+       button[name="checkout"]{display:none !important;}
+       .fn-native-checkout{display:none !important;}
+       .pd-buy{display:none !important;}
+       .shopify-payment-button__button.shopify-payment-button__button--unbranded{display:none !important;}
+     `;
+   } else {
+     modifiedCSS = `
+       .shiprocket-headless{display:none !important;}
+     `;
+   }
+   const styleElement = document.createElement("style");
+   styleElement.textContent = modifiedCSS;
+   document.head.appendChild(styleElement);
+ }
+ function checkAndSetButtonVisibility() {
+   const indiaTimezones = ["Asia/Kolkata", "Asia/Calcutta"];
+   const userTimezone = getUserTimezone();
+   const isIndia = indiaTimezones.includes(userTimezone);
+   renderButton(isIndia);
+ }
+ checkAndSetButtonVisibility();
+</script>
   </head>
 
   <body class="template-{{ template.name }}">

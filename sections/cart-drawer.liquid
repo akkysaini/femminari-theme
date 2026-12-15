@@ -141,13 +141,17 @@
       {%- endif -%}
     </small>
     <p class="cart-prepaid-notice">All orders are prepaid. Cash on delivery is not available.</p>
+    {% comment %}
+      Shopify checkout stays for visitors outside India; layout/theme.liquid hides it when Shiprocket Fastrr is shown.
+    {% endcomment %}
     <a
       href="/checkout"
-      class="add fill{% if cart.item_count == 0 %} disabled{% endif %}"
+      class="add fill fn-native-checkout{% if cart.item_count == 0 %} disabled{% endif %}"
       style="margin-top:14px{% if cart.item_count == 0 %};pointer-events:none;opacity:.4{% endif %}"
     >
       {{ 'femminari.cart.checkout' | t }}
     </a>
+    <div class="shiprocket-headless" data-type="mini-cart"><button type="button" class="sr-headless-checkout" onclick="shiprocketCheckoutEvents.buyCart(event)"><div class="sr-d-flex flex-center"><div class="sr-d-flex full-width flex-center"><div class="sr-button-text-container"><span class="sr-checkout-visible2" style="display: inline-block;">BUY NOW</span></div> <img src="https://fastrr-boost-ui.pickrr.com/assets/images/boost_button/upi_options.svg" alt="Google Pay | Phone Pay | UPI" class="sr-pl-15 sr-checkout-visible sr-payment-icons" style="display: inline-block;"><div class="loader5" style="display: none;"></div></div><div class="sr-discount-label"><span></span></div><div class="sr-brand-badge-container"><span class="sr-powered-by"><img src="https://fastrr-boost-ui.pickrr.com/assets/images/boost_button/powered_by.svg " alt=""></span></div></div></button></div>
   </div>
 </aside>
 
