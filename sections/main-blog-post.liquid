@@ -95,20 +95,43 @@
       </footer>
     {%- endif -%}
 
-    {%- if blog.previous_article or blog.next_article -%}
+    {%- liquid
+      # Sort the adjacent articles by publish date: blog.previous_article / next_article
+      # direction does not reliably match "newer" / "older" in practice.
+      assign this_ts = article.published_at | date: '%s' | plus: 0
+      assign newer_article = nil
+      assign older_article = nil
+      if blog.previous_article
+        assign adj_ts = blog.previous_article.published_at | date: '%s' | plus: 0
+        if adj_ts > this_ts
+          assign newer_article = blog.previous_article
+        else
+          assign older_article = blog.previous_article
+        endif
+      endif
+      if blog.next_article
+        assign adj_ts = blog.next_article.published_at | date: '%s' | plus: 0
+        if adj_ts > this_ts
+          assign newer_article = blog.next_article
+        else
+          assign older_article = blog.next_article
+        endif
+      endif
+    -%}
+    {%- if newer_article or older_article -%}
       <nav class="jr-pn" aria-label="More stories">
-        {%- if blog.previous_article -%}
-          <a class="jr-pn-l" href="{{ blog.previous_article.url }}">
+        {%- if newer_article -%}
+          <a class="jr-pn-l" href="{{ newer_article.url }}">
             <span class="eye">&larr; Newer story</span>
-            <span class="jr-pn-t">{{ blog.previous_article.title | escape }}</span>
+            <span class="jr-pn-t">{{ newer_article.title | escape }}</span>
           </a>
         {%- else -%}
           <span></span>
         {%- endif -%}
-        {%- if blog.next_article -%}
-          <a class="jr-pn-r" href="{{ blog.next_article.url }}">
+        {%- if older_article -%}
+          <a class="jr-pn-r" href="{{ older_article.url }}">
             <span class="eye">Older story &rarr;</span>
-            <span class="jr-pn-t">{{ blog.next_article.title | escape }}</span>
+            <span class="jr-pn-t">{{ older_article.title | escape }}</span>
           </a>
         {%- endif -%}
       </nav>
