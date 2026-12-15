@@ -1411,6 +1411,13 @@ h2 {
   cursor: pointer;
 }
 
+/* While the page reloads with the new sort or filter. */
+.fl-ctrls[aria-busy="true"] {
+  opacity: .55;
+  pointer-events: none;
+  transition: opacity .2s ease;
+}
+
 .col-empty {
   grid-column: 1 / -1;
   text-align: center;

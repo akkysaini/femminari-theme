@@ -955,73 +955,51 @@
     }
   }
 
-  /* ---------- Collection Price & Sort Controls ---------- */
+  /* ---------- Collection Sort & Price Filter ---------- */
+  // Shopify sorts and filters the whole collection from the URL (sort_by, filter.v.price.*),
+  // so each change reloads the page with new parameters instead of reordering the cards here.
   function initCollectionFilters() {
-    const grid = $('#gr');
-    const fp = $('#fp');
-    const fo = $('#fo');
-    const ct = $('#ct');
-    if (!grid || (!fp && !fo)) return;
+    const form = $('[data-fn-col-ctrls]');
+    if (!form) return;
+    const fp = $('#fp', form);
+    const fo = $('#fo', form);
 
-    const cards = Array.from(grid.children).filter(el => el.classList.contains('card'));
-    cards.forEach((c, idx) => {
-      c.dataset.origIdx = String(idx);
-    });
-
-    function applyFilterSort() {
-      const pv = fp ? fp.value : '';
-      const ov = fo ? fo.value : '';
-      let visible = 0;
-
-      const sorted = [...cards].sort((a, b) => {
-        const pa = Number(a.dataset.price || 0);
-        const pb = Number(b.dataset.price || 0);
-        const ta = (a.dataset.title || '').toLowerCase();
-        const tb = (b.dataset.title || '').toLowerCase();
-        if (ov === 'a') return pa - pb;
-        if (ov === 'd') return pb - pa;
-        if (ov === 'n') return ta.localeCompare(tb);
-        return Number(a.dataset.origIdx) - Number(b.dataset.origIdx);
-      });
-
-      sorted.forEach(c => {
-        const rupees = Number(c.dataset.price || 0) / 100;
-        let show = true;
-        if (pv === '1') show = rupees < 2500;
-        else if (pv === '2') show = rupees >= 2500 && rupees <= 3500;
-        else if (pv === '3') show = rupees > 3500;
-        c.style.display = show ? '' : 'none';
-        if (show) visible++;
-        grid.appendChild(c);
-      });
-
-      let emptyBox = $('.col-empty', grid);
-      if (visible === 0) {
-        if (!emptyBox) {
-          emptyBox = document.createElement('div');
-          emptyBox.className = 'col-empty';
-          emptyBox.innerHTML = '<p style="margin:0 0 14px">No pieces match these filters.</p><button class="pill-btn" type="button" data-fn-clrfl>Reset filters</button>';
-          grid.appendChild(emptyBox);
-        }
-        emptyBox.style.display = '';
-      } else if (emptyBox) {
-        emptyBox.style.display = 'none';
-      }
-
-      if (ct) {
-        ct.textContent = visible + (visible === 1 ? ' piece' : ' pieces');
-      }
+    function go(update) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('page');
+      update(url.searchParams);
+      if (url.href === window.location.href) return;
+      form.setAttribute('aria-busy', 'true');
+      window.location.assign(url.href);
     }
 
-    fp?.addEventListener('change', applyFilterSort);
-    fo?.addEventListener('change', applyFilterSort);
+    fo?.addEventListener('change', () => {
+      go(params => {
+        if (fo.value && fo.value !== fo.dataset.default) params.set('sort_by', fo.value);
+        else params.delete('sort_by');
+      });
+    });
 
-    document.addEventListener('click', e => {
-      if (e.target.closest('[data-fn-clrfl]')) {
-        if (fp) fp.value = '';
-        if (fo) fo.value = '';
-        applyFilterSort();
-      }
+    fp?.addEventListener('change', () => {
+      const option = fp.selectedOptions[0];
+      if (!option || option.value === 'custom') return;
+      const { gteParam, lteParam } = fp.dataset;
+      go(params => {
+        if (gteParam) params.delete(gteParam);
+        if (lteParam) params.delete(lteParam);
+        if (gteParam && option.dataset.gte) params.set(gteParam, option.dataset.gte);
+        if (lteParam && option.dataset.lte) params.set(lteParam, option.dataset.lte);
+      });
+    });
+
+    // The form is the no-JavaScript fallback; with JavaScript the change handlers own navigation.
+    form.addEventListener('submit', e => e.preventDefault());
+
+    // Back/forward cache can restore a page with a busy form or stale select values.
+    window.addEventListener('pageshow', e => {
+      if (!e.persisted) return;
+      form.removeAttribute('aria-busy');
+      form.reset();
     });
   }
 

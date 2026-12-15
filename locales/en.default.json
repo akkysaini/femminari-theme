@@ -430,6 +430,21 @@
     },
     "search": {
       "placeholder": "Search bangles, kadas, gifts…"
+    },
+    "collection": {
+      "filter_by_price": "Filter by price",
+      "any_price": "Any price",
+      "price_under": "Under {{ amount }}",
+      "price_between": "{{ min }} to {{ max }}",
+      "price_above": "Above {{ amount }}",
+      "sort_by": "Sort products",
+      "sort_featured": "Featured",
+      "sort_price_low": "Price: low to high",
+      "sort_price_high": "Price: high to low",
+      "sort_name": "Name: A to Z",
+      "apply": "Apply",
+      "no_matches": "No pieces match these filters.",
+      "reset_filters": "Reset filters"
     }
   }
 }
