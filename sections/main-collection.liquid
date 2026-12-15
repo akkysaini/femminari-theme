@@ -191,7 +191,14 @@
     <div class="g4 prod-grid" id="gr">
       {%- if collection.products.size > 0 -%}
         {%- for product in collection.products -%}
-          {% render 'product-card', product: product, sizes: '(max-width: 860px) 46vw, 24vw' %}
+          {%- liquid
+            # First row is above the fold: load it at once instead of lazily.
+            assign eager = false
+            if forloop.index <= 4
+              assign eager = true
+            endif
+          -%}
+          {% render 'product-card', product: product, sizes: '(max-width: 860px) 46vw, 24vw', eager: eager %}
         {%- endfor -%}
       {%- elsif filters_active -%}
         <div class="col-empty">

@@ -80,6 +80,23 @@ h2 {
   border: 0;
 }
 
+/* Skip link and other focusable hidden helpers appear when reached by keyboard. */
+.sr-only:focus-visible {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 1000;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 10px 16px;
+  clip: auto;
+  overflow: visible;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 8px;
+}
+
 /* Announcement Slider */
 .bar {
   background: var(--ink);
@@ -679,22 +696,37 @@ h2 {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 0;
   margin-top: 4px;
 }
 
+/* 24px buttons give a comfortable tap target; the visible dot is drawn inside. */
 .dt {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  transition: width .3s ease;
+}
+
+.dt::before {
+  content: "";
   width: 10px;
   height: 10px;
   border-radius: 6px;
-  border: 0;
   background: #D4C5B6;
-  cursor: pointer;
-  padding: 0;
   transition: width .3s ease, background .3s ease;
 }
 
 .dt.on {
+  width: 42px;
+}
+
+.dt.on::before {
   background: var(--or);
   width: 28px;
 }
@@ -802,6 +834,13 @@ h2 {
 
 .ph:hover .h2 {
   opacity: 1;
+}
+
+/* Touch screens never hover: hiding the swap image also stops its lazy download. */
+@media (hover: none) {
+  .ph .h2 {
+    display: none;
+  }
 }
 
 .tile:hover .ph img {
@@ -2276,12 +2315,14 @@ h2 {
 .ft-links {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
 }
 
+/* 3px vertical padding lifts each link to a 26px tap target; the gap shrinks to match. */
 .ft-links a,
 .ft .ft-btn {
   display: inline-block;
+  padding-block: 3px;
   margin-bottom: 0;
   color: rgba(234, 218, 214, .88);
   font-size: 13.75px;
@@ -2292,7 +2333,7 @@ h2 {
 .ft .ft-btn {
   background: none;
   border: 0;
-  padding: 0;
+  padding: 3px 0;
   font: inherit;
   cursor: pointer;
   text-align: left;
@@ -3446,7 +3487,7 @@ inbox-online-store-chat[is-open="true"],
   .ft-col-policies .ft-links {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px 20px;
+    gap: 4px 20px;
   }
 
   .ft-brand-logo {

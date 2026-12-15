@@ -2168,6 +2168,22 @@
         "type": "url",
         "id": "fn_instagram_url",
         "label": "Instagram URL"
+      },
+      {
+        "type": "header",
+        "content": "Social sharing"
+      },
+      {
+        "type": "image_picker",
+        "id": "fn_share_image",
+        "label": "Share image",
+        "info": "Shown when the home page or an info page is shared on WhatsApp, Instagram or Facebook. 1200 × 630 px works best. Products and collections use their own image."
+      },
+      {
+        "type": "text",
+        "id": "fn_share_image_url",
+        "label": "Share image CDN URL (fallback)",
+        "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-first-banner.png?v=1795819847"
       }
     ]
   }

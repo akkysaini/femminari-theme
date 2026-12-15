@@ -7,6 +7,13 @@
   if section.settings.heritage_artwork != blank
     assign artwork_url = section.settings.heritage_artwork | image_url: width: 2172
   endif
+-%}
+{%- comment -%} URL settings point at full-size files: build CDN-resized srcsets. {%- endcomment -%}
+{%- capture logo_srcset -%}{%- if settings.logo == blank -%}{% render 'cdn-srcset', url: logo_url, widths: '160,240,320,480' %}{%- endif -%}{%- endcapture -%}
+{%- capture art_srcset -%}{%- if section.settings.heritage_artwork == blank -%}{% render 'cdn-srcset', url: artwork_url, widths: '480,768,1080,1440,1800,2172' %}{%- endif -%}{%- endcapture -%}
+{%- liquid
+  assign logo_srcset = logo_srcset | strip
+  assign art_srcset = art_srcset | strip
   assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode
 
   assign shop_menu = linklists[section.settings.shop_menu]
@@ -36,6 +43,9 @@
             <img
               class="ft-brand-logo"
               src="{{ logo_url }}"
+              {% if logo_srcset != blank %}
+                srcset="{{ logo_srcset }}" sizes="140px"
+              {% endif %}
               alt="{{ shop.name | escape }}"
               width="190"
               height="38"
@@ -200,6 +210,9 @@
     <div class="ft-art">
       <img
         src="{{ artwork_url }}"
+        {% if art_srcset != blank %}
+          srcset="{{ art_srcset }}" sizes="100vw"
+        {% endif %}
         alt="Hand-painted heritage bangle craft"
         width="2172"
         height="724"

@@ -402,6 +402,10 @@
     }
   },
   "femminari": {
+    "meta": {
+      "default_description": "Handcrafted Indian bangles, statement kadas and 1-of-1 limited editions from FemmiNari. Gift-ready packaging and free shipping across India.",
+      "home_title_suffix": "Handcrafted Indian Bangles & Kadas"
+    },
     "product": {
       "choose_size": "Choose size",
       "rated_out_of": "Rated {{ rating }} out of 5",

@@ -23,6 +23,11 @@
   );
   const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 
+  const escapeHtml = str =>
+    String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  // Shopify CDN images accept a width parameter; ask for a thumbnail-sized file.
+  const cdnWidth = (url, width) => (url ? url + (url.includes('?') ? '&' : '?') + 'width=' + width : '');
+
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
@@ -199,10 +204,10 @@
 
     openModal(`
       <div class="qsz-hd">
-        ${data.image ? `<img src="${data.image}" alt="${data.title.replace(/"/g, '&quot;')}">` : ''}
+        ${data.image ? `<img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.title)}">` : ''}
         <div>
-          <div class="eye" style="margin-bottom:4px">${data.type || 'FemmiNari'}</div>
-          <h3 style="margin:0;font-size:24px">${data.title}</h3>
+          <div class="eye" style="margin-bottom:4px">${escapeHtml(data.type || 'FemmiNari')}</div>
+          <h3 style="margin:0;font-size:24px">${escapeHtml(data.title)}</h3>
           <p style="margin:4px 0 0;color:var(--mu)">${data.priceFormatted}</p>
         </div>
       </div>
@@ -519,7 +524,10 @@
 
       const syncUi = realIdx => {
         Array.from(trk.children).forEach((el, idx) => el.classList.toggle('is-active', idx === si));
-        dots.forEach((d, i) => d.classList.toggle('on', i === realIdx));
+        dots.forEach((d, i) => {
+          d.classList.toggle('on', i === realIdx);
+          d.setAttribute('aria-current', i === realIdx ? 'true' : 'false');
+        });
       };
 
       const apply = instant => {
@@ -653,11 +661,11 @@
       targetEl.innerHTML = products
         .map(p => {
           const priceStr = p.price ? '₹' + Math.round(Number(p.price)).toLocaleString('en-IN') : '';
-          return `<a class="ci" href="${p.url}">
-            ${p.image ? `<img src="${p.image}" alt="" loading="lazy">` : ''}
+          return `<a class="ci" href="${escapeHtml(p.url)}">
+            ${p.image ? `<img src="${escapeHtml(cdnWidth(p.image, 160))}" alt="" width="64" height="64" loading="lazy">` : ''}
             <div>
-              <b style="font-weight:500">${p.title}</b>
-              <small>${p.type || 'FemmiNari'}${priceStr ? ' · ' + priceStr : ''}</small>
+              <b style="font-weight:500">${escapeHtml(p.title)}</b>
+              <small>${escapeHtml(p.type || 'FemmiNari')}${priceStr ? ' · ' + priceStr : ''}</small>
             </div>
           </a>`;
         })

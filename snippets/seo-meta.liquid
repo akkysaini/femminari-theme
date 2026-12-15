@@ -1,0 +1,116 @@
+{% doc %}
+  Description, Open Graph and Twitter meta for every page, plus Organization and
+  WebSite structured data on the home page. Rendered once from layout/theme.liquid.
+
+  Shopify's content_for_header already prints og:image for pages that have a
+  page_image (products, collections, articles), so og:image is only added here
+  for pages without one, from the theme's share image setting.
+
+  Description fallback order: page_description, collection or page text, the
+  store's meta description (Online Store → Preferences), then a theme default.
+
+  @example
+  {% render 'seo-meta' %}
+{% enddoc %}
+{%- liquid
+  assign og_title = page_title | default: shop.name
+  assign og_type = 'website'
+  if request.page_type == 'product'
+    assign og_type = 'product'
+  elsif request.page_type == 'article'
+    assign og_type = 'article'
+  endif
+
+  assign desc = page_description
+  if desc == blank
+    case request.page_type
+      when 'collection'
+        assign desc = collection.description | strip_html
+      when 'page'
+        assign desc = page.content | strip_html
+    endcase
+  endif
+  if desc == blank
+    assign desc = shop.description
+  endif
+  if desc == blank
+    assign desc = 'femminari.meta.default_description' | t
+  endif
+  assign desc = desc | strip_html | strip_newlines | strip | truncate: 160
+
+  assign share_url = ''
+  if page_image == blank
+    if settings.fn_share_image != blank
+      assign share_url = settings.fn_share_image | image_url: width: 1200
+    elsif settings.fn_share_image_url != blank
+      assign share_url = settings.fn_share_image_url
+      if share_url contains 'cdn.shopify.com'
+        if share_url contains '?'
+          assign share_url = share_url | append: '&width=1200'
+        else
+          assign share_url = share_url | append: '?width=1200'
+        endif
+      endif
+    endif
+    assign url_start = share_url | slice: 0, 2
+    if url_start == '//'
+      assign share_url = 'https:' | append: share_url
+    endif
+  endif
+-%}
+<meta name="description" content="{{ desc | escape }}">
+<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:title" content="{{ og_title | escape }}">
+<meta property="og:type" content="{{ og_type }}">
+<meta property="og:description" content="{{ desc | escape }}">
+{%- if share_url != blank %}
+  <meta property="og:image" content="{{ share_url }}">
+  <meta property="og:image:secure_url" content="{{ share_url }}">
+{%- endif -%}
+{%- if request.page_type == 'product' %}
+  <meta property="product:price:amount" content="{{ product.price | money_without_currency | remove: ',' }}">
+  <meta property="product:price:currency" content="{{ cart.currency.iso_code }}">
+{%- endif %}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ og_title | escape }}">
+<meta name="twitter:description" content="{{ desc | escape }}">
+
+{%- if request.page_type == 'index' -%}
+  {%- liquid
+    assign org_logo = settings.fn_logo_url
+    if settings.logo != blank
+      assign org_logo = settings.logo | image_url: width: 600 | prepend: 'https:'
+    endif
+    assign instagram = settings.fn_instagram_url | default: 'https://www.instagram.com/femminari/'
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": {{ shop.url | append: '/#organization' | json }},
+          "name": {{ shop.name | json }},
+          "url": {{ shop.url | json }},
+          {%- if org_logo != blank %}
+          "logo": {{ org_logo | json }},
+          {%- endif %}
+          "sameAs": [{{ instagram | json }}]
+        },
+        {
+          "@type": "WebSite",
+          "@id": {{ shop.url | append: '/#website' | json }},
+          "name": {{ shop.name | json }},
+          "url": {{ shop.url | json }},
+          "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {{ shop.url | append: routes.search_url | append: '?q={search_term_string}' | json }},
+            "query-input": "required name=search_term_string"
+          }
+        }
+      ]
+    }
+  </script>
+{%- endif -%}

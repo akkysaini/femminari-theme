@@ -506,7 +506,7 @@
       data-fn-pdp-add="sticky"
       {% unless current_variant.available %}disabled{% endunless %}
     >
-      {%- if current_variant.available -%}Add to bag{%- else -%}{{ 'femminari.product.out_of_stock' | t }}{%- endif -%}
+      {%- if current_variant.available -%}{{ 'femminari.product.add_to_bag' | t }}{%- else -%}{{ 'femminari.product.out_of_stock' | t }}{%- endif -%}
     </button>
   </div>
 
@@ -549,6 +549,11 @@
     </div>
   </div>
 </div>
+
+{%- comment -%} Product rich results (price, stock, images) for Google. {%- endcomment -%}
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
 
 {% schema %}
 {
