@@ -24,7 +24,7 @@
 
   {%- if search.performed -%}
     {%- paginate search.results by 24 -%}
-      <div class="g4">
+      <div class="g4 prod-grid">
         {%- for item in search.results -%}
           {%- if item.object_type == 'product' -%}
             {% render 'product-card', product: item %}

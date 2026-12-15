@@ -1470,13 +1470,13 @@ h2 {
   transition: opacity .2s ease;
 }
 
-/* Collection product grid: tighter than the shared .g4 gap (22px). */
-.g4.col-grid {
+/* Product card grids (collection, search, wishlist): tighter than the shared .g4 gap (22px). */
+.g4.prod-grid {
   gap: 14px;
 }
 
 @media (max-width: 860px) {
-  .g4.col-grid {
+  .g4.prod-grid {
     gap: 10px;
   }
 }
