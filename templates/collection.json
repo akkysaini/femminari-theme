@@ -1,7 +1,10 @@
 {
   "sections": {
     "main": {
-      "type": "main-collection"
+      "type": "main-collection",
+      "settings": {
+        "products_per_page": 12
+      }
     }
   },
   "order": [
