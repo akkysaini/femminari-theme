@@ -27,10 +27,10 @@
       <h1>{{ article.title | escape }}</h1>
       <div class="jr-meta">
         {{ article.published_at | time_tag: format: 'date' }}
-        {%- if section.settings.show_author and article.author != blank -%}
+        {% if section.settings.show_author and article.author != blank %}
           <span aria-hidden="true">·</span>
           <span>By {{ article.author | escape }}</span>
-        {%- endif -%}
+        {% endif %}
         <span aria-hidden="true">·</span>
         <span>{{ read_min }} min read</span>
       </div>
