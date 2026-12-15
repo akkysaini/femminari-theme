@@ -9,14 +9,19 @@
     '2.10': '3¼ in / 83 mm'
   };
 
-  const ROUTES = window.FemmiNariRoutes || {
-    cartAdd: '/cart/add.js',
-    cartChange: '/cart/change.js',
-    cartUpdate: '/cart/update.js',
-    cartUrl: '/cart',
-    suggestUrl: '/search/suggest.json',
-    checkoutUrl: '/checkout'
-  };
+  const ROUTES = Object.assign(
+    {
+      cartAdd: '/cart/add.js',
+      cartChange: '/cart/change.js',
+      cartUpdate: '/cart/update.js',
+      cartClear: '/cart/clear.js',
+      cartUrl: '/cart',
+      suggestUrl: '/search/suggest.json',
+      checkoutUrl: '/checkout'
+    },
+    window.FemmiNariRoutes || {}
+  );
+  const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -37,7 +42,8 @@
 
   /* ---------- Wishlist (localStorage) ---------- */
   const WISH_KEY = 'fn_wishlist_handles';
-  const GIFT_KEY = 'fn_gift_note';
+  /* Gift notes used to be kept here forever and leaked into later orders; the cart note is now the only store. */
+  const LEGACY_GIFT_KEY = 'fn_gift_note';
 
   function getWishlist() {
     try {
@@ -256,6 +262,7 @@
 
   async function refreshCartDrawer(openAfter) {
     try {
+      await flushCartNote();
       const res = await fetch('/?section_id=cart-drawer');
       if (!res.ok) return;
       const html = await res.text();
@@ -268,7 +275,6 @@
         if (countEl) {
           syncCartBadges(Number(countEl.dataset.fnCartCount || 0));
         }
-        syncGiftNoteInputs();
       }
       if (openAfter) {
         openDrawer('#fn-cart-drawer');
@@ -278,7 +284,7 @@
     }
   }
 
-  async function addToCart(variantId, quantity, properties) {
+  async function addToCart(variantId, quantity, properties, { openDrawer: openAfter = true } = {}) {
     const payload = {
       items: [
         {
@@ -288,12 +294,19 @@
         }
       ]
     };
-    const res = await fetch(ROUTES.cartAdd, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
+    let res;
+    let data = {};
+    try {
+      res = await fetch(ROUTES.cartAdd, {
+        method: 'POST',
+        headers: JSON_HEADERS,
+        body: JSON.stringify(payload)
+      });
+      data = await res.json().catch(() => ({}));
+    } catch (_) {
+      toast('Could not add to bag. Please check your connection.');
+      return false;
+    }
     if (!res.ok) {
       const msg = data.description || data.message || 'Could not add to bag';
       toast(msg);
@@ -302,7 +315,7 @@
       }
       return false;
     }
-    await refreshCartDrawer(true);
+    if (openAfter) await refreshCartDrawer(true);
     return true;
   }
 
@@ -332,7 +345,7 @@
   async function changeCartLine(line, quantity) {
     const res = await fetch(ROUTES.cartChange, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: JSON_HEADERS,
       body: JSON.stringify({ line: Number(line), quantity: Number(quantity) })
     });
     const data = await res.json();
@@ -344,30 +357,150 @@
     await refreshCartDrawer(false);
   }
 
+  /* ---------- Gift note (Shopify cart note is the single source of truth) ---------- */
   let noteTimer = null;
-  function syncGiftNoteInputs() {
-    let saved = '';
+  let pendingNote = '';
+  let noteSave = null;
+
+  function setCartNote(val) {
+    clearTimeout(noteTimer);
+    noteTimer = null;
+    const req = fetch(ROUTES.cartUpdate, {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ note: val || '' }),
+      keepalive: true
+    })
+      .then(res => res.ok)
+      .catch(() => false);
+    noteSave = req;
+    req.then(() => {
+      if (noteSave === req) noteSave = null;
+    });
+    return req;
+  }
+
+  function queueCartNote(val) {
+    pendingNote = val;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => setCartNote(pendingNote), 350);
+  }
+
+  function flushCartNote() {
+    if (noteTimer) return setCartNote(pendingNote);
+    return noteSave || Promise.resolve(true);
+  }
+
+  /* ---------- Buy it now (checks out only this piece and keeps the rest of the bag) ---------- */
+  const BAG_KEY = 'fn_bag_before_buy_now';
+  const BAG_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+
+  async function getCart() {
+    const res = await fetch(ROUTES.cartUrl + '.js', { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error('Cart unavailable');
+    return res.json();
+  }
+
+  function readBagSnapshot() {
     try {
-      saved = localStorage.getItem(GIFT_KEY) || '';
-    } catch (_) {}
-    const cartInput = $('#cart-note');
-    if (cartInput && !cartInput.value && saved) {
-      cartInput.value = saved;
+      const snap = JSON.parse(localStorage.getItem(BAG_KEY) || 'null');
+      return snap && Array.isArray(snap.items) ? snap : null;
+    } catch (_) {
+      return null;
     }
   }
 
-  function updateCartNote(val) {
+  function clearBagSnapshot() {
     try {
-      localStorage.setItem(GIFT_KEY, val);
+      localStorage.removeItem(BAG_KEY);
     } catch (_) {}
-    clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => {
-      fetch(ROUTES.cartUpdate, {
+  }
+
+  /* After a completed or abandoned Buy it now, put back what was in the bag (minus the piece bought).
+     If Buy it now failed before checkout, put back the whole original bag and its note. */
+  async function restoreBagIfNeeded({ original = false } = {}) {
+    const snap = readBagSnapshot();
+    if (!snap) return;
+    clearBagSnapshot();
+    const items = original && Array.isArray(snap.original) ? snap.original : snap.items;
+    if (!items.length || Date.now() - Number(snap.savedAt || 0) > BAG_MAX_AGE_MS) return;
+    try {
+      const cart = await getCart();
+      const res = await fetch(ROUTES.cartAdd, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ note: val })
-      }).catch(() => {});
-    }, 350);
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ items })
+      });
+      if (!res.ok) {
+        for (const item of items) {
+          await fetch(ROUTES.cartAdd, {
+            method: 'POST',
+            headers: JSON_HEADERS,
+            body: JSON.stringify({ items: [item] })
+          }).catch(() => {});
+        }
+      }
+      if (original || (snap.note && !cart.note)) await setCartNote(snap.note || '');
+    } catch (_) {
+      return;
+    }
+    if (document.body.classList.contains('template-cart')) {
+      window.location.reload();
+      return;
+    }
+    await refreshCartDrawer(false);
+  }
+
+  async function buyNow(variantId, giftNote) {
+    let cart;
+    try {
+      cart = await getCart();
+    } catch (_) {
+      toast('Could not start checkout. Please try again.');
+      return false;
+    }
+
+    if (cart.item_count > 0) {
+      const original = [];
+      const keep = [];
+      let matched = false;
+      for (const line of cart.items || []) {
+        const item = { id: line.variant_id, quantity: line.quantity, properties: line.properties || {} };
+        original.push(item);
+        let qty = line.quantity;
+        if (!matched && String(line.variant_id) === String(variantId)) {
+          qty -= 1;
+          matched = true;
+        }
+        if (qty > 0) keep.push(Object.assign({}, item, { quantity: qty }));
+      }
+      try {
+        localStorage.setItem(
+          BAG_KEY,
+          JSON.stringify({ items: keep, original, note: cart.note || '', savedAt: Date.now() })
+        );
+      } catch (_) {
+        toast('Could not save your bag. Use Add to bag instead.');
+        return false;
+      }
+      const cleared = await fetch(ROUTES.cartClear, { method: 'POST', headers: JSON_HEADERS, body: '{}' })
+        .then(res => res.ok)
+        .catch(() => false);
+      if (!cleared) {
+        clearBagSnapshot();
+        toast('Could not start checkout. Please try again.');
+        return false;
+      }
+    }
+
+    const added = await addToCart(variantId, 1, giftNote ? { 'Gift Note': giftNote } : {}, { openDrawer: false });
+    if (!added) {
+      await restoreBagIfNeeded({ original: true });
+      return false;
+    }
+    await setCartNote(giftNote);
+    window.location.href = ROUTES.checkoutUrl;
+    return true;
   }
 
   /* ---------- Announcement Bar ---------- */
@@ -684,17 +817,18 @@
       else if (e.key === 'ArrowRight') goToSlide(currentSlideIdx + 1);
     });
 
-    try {
-      const savedGift = localStorage.getItem(GIFT_KEY) || '';
-      if (savedGift && giftCb && giftMsg) {
-        giftCb.checked = true;
-        giftMsg.value = savedGift;
-        giftMsg.disabled = false;
-        giftWrap?.classList.add('open');
-      } else if (giftMsg && giftCb && !giftCb.checked) {
-        giftMsg.disabled = true;
-      }
-    } catch (_) {}
+    /* Every product starts without a gift note; nothing is sent to the cart until the piece is added. */
+    function syncGiftUI() {
+      if (!giftCb || !giftMsg) return;
+      giftMsg.disabled = !giftCb.checked;
+      giftWrap?.classList.toggle('open', giftCb.checked);
+    }
+    syncGiftUI();
+
+    function readGiftNote() {
+      if (!giftCb || !giftCb.checked || !giftMsg) return '';
+      return giftMsg.value.trim();
+    }
 
     if (giftCb && giftWrap) {
       giftCb.addEventListener('change', () => {
@@ -784,27 +918,32 @@
       form.addEventListener('submit', async e => {
         e.preventDefault();
         if (!idInput || !idInput.value) return;
-        const props = {};
-        if (giftCb && giftCb.checked && giftMsg && giftMsg.value.trim()) {
-          props['Gift Note'] = giftMsg.value.trim();
-          updateCartNote(giftMsg.value.trim());
-        }
-        await addToCart(idInput.value, 1, props);
+        const note = readGiftNote();
+        if (note) await setCartNote(note);
+        await addToCart(idInput.value, 1, note ? { 'Gift Note': note } : {});
       });
+    }
+
+    function syncBuyBtnAvailability() {
+      if (!buyBtn || !idInput) return;
+      const sizeBtn = $(`[data-fn-size-btn][data-variant-id="${idInput.value}"]`, pdp);
+      buyBtn.disabled = sizeBtn ? sizeBtn.dataset.available !== 'true' : false;
     }
 
     if (buyBtn && form) {
       buyBtn.addEventListener('click', async () => {
         if (!idInput || !idInput.value || buyBtn.disabled) return;
-        const props = {};
-        if (giftCb && giftCb.checked && giftMsg && giftMsg.value.trim()) {
-          props['Gift Note'] = giftMsg.value.trim();
-          updateCartNote(giftMsg.value.trim());
-        }
-        const ok = await addToCart(idInput.value, 1, props);
-        if (ok) {
-          window.location.href = ROUTES.checkoutUrl || '/checkout';
-        }
+        buyBtn.disabled = true;
+        buyBtn.setAttribute('aria-busy', 'true');
+        const ok = await buyNow(idInput.value, readGiftNote());
+        buyBtn.removeAttribute('aria-busy');
+        if (!ok) syncBuyBtnAvailability();
+      });
+
+      window.addEventListener('pageshow', e => {
+        if (!e.persisted) return;
+        buyBtn.removeAttribute('aria-busy');
+        syncBuyBtnAvailability();
       });
     }
 
@@ -1059,6 +1198,14 @@
       return;
     }
 
+    const drawerCheckout = e.target.closest('#fn-cart-drawer a[href="/checkout"]');
+    if (drawerCheckout && (noteTimer || noteSave)) {
+      e.preventDefault();
+      await flushCartNote();
+      window.location.href = drawerCheckout.href;
+      return;
+    }
+
     const scrollBtn = e.target.closest('[data-fn-scroll-target]');
     if (scrollBtn) {
       e.preventDefault();
@@ -1134,8 +1281,8 @@
       }
     } else if (e.target.id === 'fn-drawer-q') {
       runSearch(e.target.value, $('#fn-drawer-sres'));
-    } else if (e.target.id === 'cart-note' || e.target.id === 'gift-msg') {
-      updateCartNote(e.target.value);
+    } else if (e.target.id === 'cart-note') {
+      queueCartNote(e.target.value);
     }
   });
 
@@ -1199,9 +1346,16 @@
     }
   }
 
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) restoreBagIfNeeded();
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
+    try {
+      localStorage.removeItem(LEGACY_GIFT_KEY);
+    } catch (_) {}
+    restoreBagIfNeeded();
     syncWishlistUI();
-    syncGiftNoteInputs();
     initAnnouncements();
     initHeroSliders();
     initReviewsMarquee();
