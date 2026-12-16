@@ -97,7 +97,10 @@
  function checkAndSetButtonVisibility() {
    const indiaTimezones = ["Asia/Kolkata", "Asia/Calcutta"];
    const userTimezone = getUserTimezone();
-   const isIndia = indiaTimezones.includes(userTimezone);
+   // UTC+05:30 (offset -330) is used only by India and Sri Lanka, with no daylight saving.
+   // Windows lists the Sri Lanka zone right next to India, so a device set to it by
+   // mistake (clock still correct) is treated as India too.
+   const isIndia = indiaTimezones.includes(userTimezone) || new Date().getTimezoneOffset() === -330;
    renderButton(isIndia);
  }
  checkAndSetButtonVisibility();
