@@ -44,6 +44,8 @@
             {%- if img != blank -%}
               <img
                 src="{{ img | image_url: width: 640 }}"
+                srcset="{{ img | image_url: width: 320 }} 320w, {{ img | image_url: width: 480 }} 480w, {{ img | image_url: width: 640 }} 640w, {{ img | image_url: width: 800 }} 800w"
+                sizes="(max-width: 860px) 46vw, 22vw"
                 alt="{{ col_title | escape }}"
                 width="{{ img.width | default: 640 }}"
                 height="{{ img.height | default: 853 }}"
@@ -64,6 +66,8 @@
               <img
                 class="h2"
                 src="{{ hover_img | image_url: width: 640 }}"
+                srcset="{{ hover_img | image_url: width: 320 }} 320w, {{ hover_img | image_url: width: 480 }} 480w, {{ hover_img | image_url: width: 640 }} 640w, {{ hover_img | image_url: width: 800 }} 800w"
+                sizes="(max-width: 860px) 46vw, 22vw"
                 alt=""
                 width="{{ hover_img.width | default: 640 }}"
                 height="{{ hover_img.height | default: 853 }}"

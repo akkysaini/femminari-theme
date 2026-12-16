@@ -14,6 +14,12 @@
     assign is_ltd = true
   endif
 
+  # The 1-of-1 strip replaces the old "Limited · 1 of 1" corner badge, so that badge is never shown.
+  if badge_tone == 'ltd'
+    assign badge_label = ''
+    assign badge_tone = ''
+  endif
+
   assign packaging_raw = product.metafields.femminari.packaging.value | default: '' | downcase
   assign is_gift_box_pack = false
   if packaging_raw contains 'box' or product.tags contains 'gift-box' or product.tags contains 'packaging-gift-box' or is_ltd
@@ -41,6 +47,9 @@
       assign size_mm = '3¼ in / 83 mm'
   endcase
 -%}
+{%- capture is_one_of_one -%}{% render 'one-of-one', product: product %}{%- endcapture -%}
+{%- comment -%} strip: the snippet output can start with a newline left by its doc block. {%- endcomment -%}
+{%- assign is_one_of_one = is_one_of_one | strip -%}
 
 <div data-fn-pdp>
   <section class="w sec" style="padding-top:36px">
@@ -54,7 +63,10 @@
 
     <div class="pd">
       <div class="pd-gal">
-        <div class="pd-gal-stage">
+        <div class="pd-gal-stage{% if is_one_of_one == 'true' %} is-ooo{% endif %}">
+          {%- if is_one_of_one == 'true' -%}
+            <span class="ooo">{{ 'femminari.product.one_of_one' | t }}</span>
+          {%- endif -%}
           <div class="pd-gal-trk" id="pd-gal-trk" data-total="{{ product.images.size }}">
             {%- if product.images.size > 0 -%}
               {%- for img in product.images -%}
@@ -70,6 +82,8 @@
                   <img
                     {% if forloop.first %}id="mi"{% endif %}
                     src="{{ img | image_url: width: 1080 }}"
+                    srcset="{{ img | image_url: width: 540 }} 540w, {{ img | image_url: width: 720 }} 720w, {{ img | image_url: width: 900 }} 900w, {{ img | image_url: width: 1080 }} 1080w"
+                    sizes="(max-width: 860px) 100vw, 50vw"
                     alt="{{ img.alt | default: product.title | escape }}"
                     width="{{ img.width | default: 1086 }}"
                     height="{{ img.height | default: 1448 }}"
@@ -93,6 +107,8 @@
                 <img
                   id="mi"
                   src="{{ product.featured_image | image_url: width: 1080 }}"
+                  srcset="{{ product.featured_image | image_url: width: 540 }} 540w, {{ product.featured_image | image_url: width: 720 }} 720w, {{ product.featured_image | image_url: width: 900 }} 900w, {{ product.featured_image | image_url: width: 1080 }} 1080w"
+                  sizes="(max-width: 860px) 100vw, 50vw"
                   alt="{{ product.title | escape }}"
                   width="{{ product.featured_image.width | default: 1086 }}"
                   height="{{ product.featured_image.height | default: 1448 }}"
@@ -103,9 +119,7 @@
             {%- endif -%}
           </div>
 
-          {%- if is_ltd -%}
-            <i class="tag tag-ltd">LIMITED · 1 OF 1</i>
-          {%- elsif badge_label != blank -%}
+          {%- if badge_label != blank -%}
             <i class="tag{% if badge_tone != blank %} tag-{{ badge_tone }}{% endif %}">{{ badge_label | escape }}</i>
           {%- endif -%}
 
@@ -150,6 +164,8 @@
               >
                 <img
                   src="{{ img | image_url: width: 320 }}"
+                  srcset="{{ img | image_url: width: 160 }} 160w, {{ img | image_url: width: 240 }} 240w, {{ img | image_url: width: 320 }} 320w"
+                  sizes="96px"
                   alt="{{ product.title | escape }} view {{ forloop.index }}"
                   width="320"
                   height="320"
@@ -496,7 +512,7 @@
       data-fn-pdp-add="sticky"
       {% unless current_variant.available %}disabled{% endunless %}
     >
-      {%- if current_variant.available -%}Add to bag{%- else -%}{{ 'femminari.product.out_of_stock' | t }}{%- endif -%}
+      {%- if current_variant.available -%}{{ 'femminari.product.add_to_bag' | t }}{%- else -%}{{ 'femminari.product.out_of_stock' | t }}{%- endif -%}
     </button>
   </div>
 
@@ -539,6 +555,11 @@
     </div>
   </div>
 </div>
+
+{%- comment -%} Product rich results (price, stock, images) for Google. {%- endcomment -%}
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
 
 {% schema %}
 {

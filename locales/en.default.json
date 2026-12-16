@@ -402,6 +402,10 @@
     }
   },
   "femminari": {
+    "meta": {
+      "default_description": "Handcrafted Indian bangles, statement kadas and 1-of-1 limited editions from FemmiNari. Gift-ready packaging and free shipping across India.",
+      "home_title_suffix": "Handcrafted Indian Bangles & Kadas"
+    },
     "product": {
       "choose_size": "Choose size",
       "rated_out_of": "Rated {{ rating }} out of 5",
@@ -412,7 +416,8 @@
       "select_size": "Select size",
       "in_stock": "In stock · Dispatches within 24–48 hours",
       "limited_note": "Limited edition: only 1 piece crafted — never recreated.",
-      "tax_note": "Incl. all taxes · Free shipping above ₹1,999"
+      "one_of_one": "Limited · 1 of 1",
+      "tax_note": "Incl. all taxes · Free shipping across India"
     },
     "wishlist": {
       "title": "Wishlist",
@@ -430,6 +435,22 @@
     },
     "search": {
       "placeholder": "Search bangles, kadas, gifts…"
+    },
+    "collection": {
+      "grid_heading": "Products",
+      "filter_by_price": "Filter by price",
+      "any_price": "Any price",
+      "price_under": "Under {{ amount }}",
+      "price_between": "{{ min }} to {{ max }}",
+      "price_above": "Above {{ amount }}",
+      "sort_by": "Sort products",
+      "sort_featured": "Featured",
+      "sort_price_low": "Price: low to high",
+      "sort_price_high": "Price: high to low",
+      "sort_name": "Name: A to Z",
+      "apply": "Apply",
+      "no_matches": "No pieces match these filters.",
+      "reset_filters": "Reset filters"
     }
   }
 }

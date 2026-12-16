@@ -7,91 +7,37 @@
     aria-roledescription="carousel"
     aria-label="Featured collections"
   >
+    {%- if section.settings.seo_heading != blank -%}
+      <h1 class="sr-only">{{ section.settings.seo_heading | escape }}</h1>
+    {%- endif -%}
     <div class="sl-vp">
       <div class="trk">
         {%- if slide_count > 1 -%}
           {%- assign last_block = section.blocks.last -%}
-          {%- liquid
-            assign d_url = last_block.settings.desktop_url
-            if last_block.settings.desktop_image != blank
-              assign d_url = last_block.settings.desktop_image | image_url: width: 1920
-            endif
-            assign m_url = last_block.settings.mobile_url
-            if last_block.settings.mobile_image != blank
-              assign m_url = last_block.settings.mobile_image | image_url: width: 960
-            endif
-          -%}
           <div class="sd" aria-hidden="true">
             <a class="sd-link" href="{{ last_block.settings.link | default: '/collections/all' }}" tabindex="-1">
-              <picture>
-                {%- if m_url != blank -%}
-                  <source media="(max-width: 860px)" srcset="{{ m_url }}">
-                {%- endif -%}
-                <img src="{{ d_url }}" alt="" width="1920" height="823" loading="lazy" decoding="async">
-              </picture>
+              {% render 'hero-picture', block: last_block, decorative: true %}
             </a>
           </div>
         {%- endif -%}
 
         {%- for block in section.blocks -%}
-          {%- liquid
-            assign d_url = block.settings.desktop_url
-            if block.settings.desktop_image != blank
-              assign d_url = block.settings.desktop_image | image_url: width: 1920
-            endif
-            assign m_url = block.settings.mobile_url
-            if block.settings.mobile_image != blank
-              assign m_url = block.settings.mobile_image | image_url: width: 960
-            endif
-          -%}
           <div class="sd{% if forloop.first %} is-active{% endif %}" {{ block.shopify_attributes }}>
             <a
               class="sd-link"
               href="{{ block.settings.link | default: '/collections/all' }}"
               aria-label="{{ block.settings.alt | escape }}"
             >
-              <picture>
-                {%- if m_url != blank -%}
-                  <source media="(max-width: 860px)" srcset="{{ m_url }}">
-                {%- endif -%}
-                <img
-                  src="{{ d_url }}"
-                  alt="{{ block.settings.alt | escape }}"
-                  width="1920"
-                  height="823"
-                  {% if forloop.first %}
-                    loading="eager"
-                    fetchpriority="high"
-                  {% else %}
-                    loading="lazy"
-                  {% endif %}
-                  decoding="async"
-                >
-              </picture>
+              {% render 'hero-picture', block: block, eager: forloop.first %}
             </a>
           </div>
         {%- endfor -%}
 
         {%- if slide_count > 1 -%}
           {%- assign first_block = section.blocks.first -%}
-          {%- liquid
-            assign d_url = first_block.settings.desktop_url
-            if first_block.settings.desktop_image != blank
-              assign d_url = first_block.settings.desktop_image | image_url: width: 1920
-            endif
-            assign m_url = first_block.settings.mobile_url
-            if first_block.settings.mobile_image != blank
-              assign m_url = first_block.settings.mobile_image | image_url: width: 960
-            endif
-          -%}
           <div class="sd" aria-hidden="true">
             <a class="sd-link" href="{{ first_block.settings.link | default: '/collections/all' }}" tabindex="-1">
-              <picture>
-                {%- if m_url != blank -%}
-                  <source media="(max-width: 860px)" srcset="{{ m_url }}">
-                {%- endif -%}
-                <img src="{{ d_url }}" alt="" width="1920" height="823" loading="lazy" decoding="async">
-              </picture>
+              {% render 'hero-picture', block: first_block, decorative: true %}
             </a>
           </div>
         {%- endif -%}
@@ -126,6 +72,15 @@
 {
   "name": "Hero Card Slider",
   "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "seo_heading",
+      "label": "Page heading (hidden)",
+      "info": "Read by Google and screen readers as the page’s main heading, because the banner text is part of the image.",
+      "default": "FemmiNari — Handcrafted Indian Bangles, Kadas & 1-of-1 Limited Editions"
+    }
+  ],
   "blocks": [
     {
       "type": "slide",

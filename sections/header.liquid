@@ -3,6 +3,11 @@
   if settings.logo != blank
     assign logo_url = settings.logo | image_url: width: 380
   endif
+-%}
+{%- comment -%} Logo is a 2,000px+ file shown at 144–190px: ask the CDN for small copies. {%- endcomment -%}
+{%- capture logo_srcset -%}{%- if settings.logo == blank -%}{% render 'cdn-srcset', url: logo_url, widths: '160,240,380,570' %}{%- endif -%}{%- endcapture -%}
+{%- liquid
+  assign logo_srcset = logo_srcset | strip
 
   assign wishlist_url = section.settings.wishlist_url | default: '/pages/wishlist'
   assign account_url = routes.account_url
@@ -50,6 +55,9 @@
       {%- if logo_url != blank -%}
         <img
           src="{{ logo_url }}"
+          {% if logo_srcset != blank %}
+            srcset="{{ logo_srcset }}" sizes="(max-width: 980px) 144px, 190px"
+          {% endif %}
           alt="{{ shop.name | escape }}"
           width="190"
           height="52"
@@ -263,7 +271,7 @@
 <aside id="fn-menu-drawer" class="dr lf" aria-label="Mobile menu">
   <div class="ch">
     {%- if logo_url != blank -%}
-      <img src="{{ logo_url }}" alt="{{ shop.name | escape }}" width="140" height="38" style="width:140px;height:auto">
+      <img src="{{ logo_url }}"{% if logo_srcset != blank %} srcset="{{ logo_srcset }}" sizes="140px"{% endif %} alt="{{ shop.name | escape }}" width="140" height="38" loading="lazy" style="width:140px;height:auto">
     {%- else -%}
       <h3>{{ shop.name }}</h3>
     {%- endif -%}

@@ -11,6 +11,9 @@
     assign img_url = section.settings.image | image_url: width: 1080
   endif
 -%}
+{%- comment -%} The URL setting points at the full-size file: offer CDN-resized copies. {%- endcomment -%}
+{%- capture img_srcset -%}{%- if section.settings.image == blank -%}{% render 'cdn-srcset', url: img_url, widths: '480,720,960,1200' %}{%- endif -%}{%- endcapture -%}
+{%- assign img_srcset = img_srcset | strip -%}
 
 <div class="{{ band_class }}">
   <section class="w sec">
@@ -20,6 +23,9 @@
           {%- if img_url != blank -%}
             <img
               src="{{ img_url }}"
+              {% if img_srcset != blank %}
+                srcset="{{ img_srcset }}" sizes="(max-width: 860px) 92vw, 46vw"
+              {% endif %}
               alt="{{ section.settings.image_alt | default: section.settings.eyebrow | escape }}"
               width="720"
               height="{{ section.settings.image_height }}"

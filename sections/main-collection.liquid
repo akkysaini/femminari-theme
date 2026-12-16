@@ -1,7 +1,82 @@
+{% comment %}
+  Section contract.
+  Collection page: hero, collection chips, sort and price filter, product grid and pagination.
+  Sorting and filtering run on Shopify's side through the sort_by and filter.v.price.* URL
+  parameters, so they cover the whole collection and not only the products on the current page.
+  @example
+  <!-- Used by templates/collection.json as the "main" section -->
+{% endcomment %}
+
 {%- liquid
   assign col_desc = collection.description | strip_html
   if col_desc == blank
     assign col_desc = 'Handcrafted Indian bangles, statement kadas, bridal stacks and 1-of-1 limited editions.'
+  endif
+
+  assign per_page = section.settings.products_per_page | default: 48
+
+  # Sort: "Featured" is the collection's own default order, so it never needs a sort_by parameter.
+  assign default_sort = collection.default_sort_by
+  assign current_sort = collection.sort_by | default: default_sort
+
+  # Price filter: only offered when the shop has the price filter turned on (Search & Discovery).
+  assign price_filter = nil
+  assign filters_active = false
+  for filter in collection.filters
+    if filter.type == 'price_range'
+      assign price_filter = filter
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign filters_active = true
+      endif
+    elsif filter.active_values.size > 0
+      assign filters_active = true
+    endif
+  endfor
+
+  # Price bands come from section settings (whole rupees) and are compared in paise.
+  assign band_low = section.settings.price_band_low | default: 2500
+  assign band_high = section.settings.price_band_high | default: 3500
+  if band_high <= band_low
+    assign band_high = band_low | plus: 1000
+  endif
+  assign band_low_cents = band_low | times: 100
+  assign band_high_cents = band_high | times: 100
+  assign under_max_cents = band_low_cents | minus: 1
+  assign above_min_cents = band_high_cents | plus: 1
+  # URL values are in rupees; .01 keeps "under" and "above" exclusive of the band edges.
+  assign under_max_param = under_max_cents | divided_by: 100.0
+  assign above_min_param = above_min_cents | divided_by: 100.0
+  assign band_low_label = band_low_cents | money_without_trailing_zeros
+  assign band_high_label = band_high_cents | money_without_trailing_zeros
+
+  assign price_band = ''
+  assign price_custom_label = ''
+  if price_filter
+    assign min_cents = price_filter.min_value.value
+    assign max_cents = price_filter.max_value.value
+    if min_cents == nil and max_cents == under_max_cents
+      assign price_band = 'under'
+    elsif min_cents == band_low_cents and max_cents == band_high_cents
+      assign price_band = 'between'
+    elsif min_cents == above_min_cents and max_cents == nil
+      assign price_band = 'above'
+    elsif min_cents != nil or max_cents != nil
+      # A range set some other way (an old link, another filter UI): show it instead of "Any price".
+      assign price_band = 'custom'
+      assign custom_min = min_cents | default: 0 | money_without_trailing_zeros
+      if max_cents == nil
+        assign price_custom_label = 'femminari.collection.price_above' | t: amount: custom_min
+      else
+        assign custom_max = max_cents | money_without_trailing_zeros
+        assign price_custom_label = 'femminari.collection.price_between' | t: min: custom_min, max: custom_max
+      endif
+    endif
+  endif
+
+  # "Reset filters" keeps the chosen sort order.
+  assign reset_url = collection.url
+  if collection.sort_by != blank
+    assign reset_url = collection.url | append: '?sort_by=' | append: collection.sort_by
   endif
 -%}
 
@@ -39,173 +114,98 @@
       <a class="chip{% if collection.handle == 'limited-edition' %} on{% endif %}" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
     </div>
 
-    <div class="fl-ctrls">
-      <select id="fp" aria-label="Filter by price">
-        <option value="">Any price</option>
-        <option value="1">Under ₹2,500</option>
-        <option value="2">₹2,500 to ₹3,500</option>
-        <option value="3">Above ₹3,500</option>
+    {%- comment -%}
+      A plain GET form, so sorting also works before or without JavaScript. With JavaScript,
+      each change reloads the page with the new URL parameters (see initCollectionFilters).
+    {%- endcomment -%}
+    <form class="fl-ctrls" method="get" action="{{ collection.url }}" data-fn-col-ctrls>
+      {%- if price_filter -%}
+        <select
+          id="fp"
+          aria-label="{{ 'femminari.collection.filter_by_price' | t }}"
+          autocomplete="off"
+          data-gte-param="{{ price_filter.min_value.param_name }}"
+          data-lte-param="{{ price_filter.max_value.param_name }}"
+        >
+          <option value="">{{ 'femminari.collection.any_price' | t }}</option>
+          <option value="under" data-lte="{{ under_max_param }}"{% if price_band == 'under' %} selected{% endif %}>
+            {{- 'femminari.collection.price_under' | t: amount: band_low_label -}}
+          </option>
+          <option value="between" data-gte="{{ band_low }}" data-lte="{{ band_high }}"{% if price_band == 'between' %} selected{% endif %}>
+            {{- 'femminari.collection.price_between' | t: min: band_low_label, max: band_high_label -}}
+          </option>
+          <option value="above" data-gte="{{ above_min_param }}"{% if price_band == 'above' %} selected{% endif %}>
+            {{- 'femminari.collection.price_above' | t: amount: band_high_label -}}
+          </option>
+          {%- if price_band == 'custom' -%}
+            <option value="custom" selected>{{ price_custom_label }}</option>
+          {%- endif -%}
+        </select>
+        {%- comment -%} Keeps an active price filter when the sort form is submitted without JavaScript. {%- endcomment -%}
+        {%- if price_filter.min_value.value != nil -%}
+          <input type="hidden" name="{{ price_filter.min_value.param_name }}" value="{{ price_filter.min_value.value | divided_by: 100.0 }}">
+        {%- endif -%}
+        {%- if price_filter.max_value.value != nil -%}
+          <input type="hidden" name="{{ price_filter.max_value.param_name }}" value="{{ price_filter.max_value.value | divided_by: 100.0 }}">
+        {%- endif -%}
+      {%- endif -%}
+
+      <select
+        id="fo"
+        name="sort_by"
+        aria-label="{{ 'femminari.collection.sort_by' | t }}"
+        autocomplete="off"
+        data-default="{{ default_sort }}"
+      >
+        <option value="{{ default_sort }}"{% if current_sort == default_sort %} selected{% endif %}>
+          {{- 'femminari.collection.sort_featured' | t -}}
+        </option>
+        {%- assign sort_known = false -%}
+        {%- if current_sort == default_sort -%}{%- assign sort_known = true -%}{%- endif -%}
+        {%- assign sort_values = 'price-ascending,price-descending,title-ascending' | split: ',' -%}
+        {%- for sort_value in sort_values -%}
+          {%- if sort_value == default_sort -%}{%- continue -%}{%- endif -%}
+          {%- if sort_value == current_sort -%}{%- assign sort_known = true -%}{%- endif -%}
+          <option value="{{ sort_value }}"{% if sort_value == current_sort %} selected{% endif %}>
+            {%- case sort_value -%}
+              {%- when 'price-ascending' -%}{{ 'femminari.collection.sort_price_low' | t }}
+              {%- when 'price-descending' -%}{{ 'femminari.collection.sort_price_high' | t }}
+              {%- when 'title-ascending' -%}{{ 'femminari.collection.sort_name' | t }}
+            {%- endcase -%}
+          </option>
+        {%- endfor -%}
+        {%- unless sort_known -%}
+          {%- comment -%} A sort order from the URL that this list does not offer, e.g. "Date, new to old". {%- endcomment -%}
+          {%- for option in collection.sort_options -%}
+            {%- if option.value == current_sort -%}
+              <option value="{{ option.value }}" selected>{{ option.name | escape }}</option>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endunless -%}
       </select>
-      <select id="fo" aria-label="Sort products">
-        <option value="">Featured</option>
-        <option value="a">Price: low to high</option>
-        <option value="d">Price: high to low</option>
-        <option value="n">Name: A to Z</option>
-      </select>
-    </div>
+      <noscript><button class="chip" type="submit">{{ 'femminari.collection.apply' | t }}</button></noscript>
+    </form>
   </div>
 
-  {%- paginate collection.products by 48 -%}
-    <div class="g4" id="gr">
-      {%- for product in collection.products -%}
-        <div
-          class="card-wrap"
-          style="display:contents"
-          data-price="{{ product.price }}"
-          data-title="{{ product.title | escape }}"
-        ></div>
-      {%- endfor -%}
-
+  {%- paginate collection.products by per_page -%}
+    <h2 class="sr-only">{{ 'femminari.collection.grid_heading' | t }}</h2>
+    <div class="g4 prod-grid" id="gr">
       {%- if collection.products.size > 0 -%}
         {%- for product in collection.products -%}
           {%- liquid
-            assign primary_image = product.featured_image
-            assign secondary_image = product.images[1]
-            assign badge_label = product.metafields.femminari.badge.value | default: ''
-            assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
-            assign rating_val = product.metafields.femminari.rating.value | default: '4.9'
-
-            if badge_label == blank
-              for tag in product.tags
-                if tag contains 'badge:'
-                  assign badge_label = tag | remove: 'badge:'
-                elsif tag contains 'badge-tone:'
-                  assign badge_tone = tag | remove: 'badge-tone:'
-                elsif tag contains 'rating:'
-                  assign rating_val = tag | remove: 'rating:'
-                endif
-              endfor
-            endif
-
-            assign discount_pct = 0
-            if product.compare_at_price_max > product.price
-              assign price_diff = product.compare_at_price_max | minus: product.price
-              assign discount_pct = price_diff | times: 100 | divided_by: product.compare_at_price_max
-            endif
-
-            if badge_label == blank and discount_pct > 0
-              assign badge_label = 'Save ' | append: discount_pct | append: '%'
-              assign badge_tone = 'save'
-            endif
-
-            assign is_ltd = false
-            if badge_tone == 'ltd' or product.tags contains 'limited-edition'
-              assign is_ltd = true
+            # First row is above the fold: load it at once instead of lazily.
+            assign eager = false
+            if forloop.index <= 4
+              assign eager = true
             endif
           -%}
-          <article
-            class="card fn-pcard"
-            data-product-handle="{{ product.handle }}"
-            data-price="{{ product.price }}"
-            data-title="{{ product.title | escape }}"
-          >
-            <div class="card-media">
-              <a href="{{ product.url }}">
-                <div class="ph r34">
-                  {%- if primary_image != blank -%}
-                    <img
-                      src="{{ primary_image | image_url: width: 720 }}"
-                      srcset="{{ primary_image | image_url: width: 400 }} 400w, {{ primary_image | image_url: width: 720 }} 720w"
-                      sizes="(max-width: 860px) 46vw, 24vw"
-                      alt="{{ primary_image.alt | default: product.title | escape }}"
-                      width="{{ primary_image.width | default: 720 }}"
-                      height="{{ primary_image.height | default: 960 }}"
-                      loading="lazy"
-                      decoding="async"
-                    >
-                  {%- endif -%}
-                  {%- if secondary_image != blank -%}
-                    <img
-                      class="h2"
-                      src="{{ secondary_image | image_url: width: 720 }}"
-                      alt=""
-                      width="{{ secondary_image.width | default: 720 }}"
-                      height="{{ secondary_image.height | default: 960 }}"
-                      loading="lazy"
-                      decoding="async"
-                    >
-                  {%- endif -%}
-                  {%- if badge_label != blank -%}
-                    <i class="tag{% if badge_tone != blank %} tag-{{ badge_tone }}{% endif %}">{{ badge_label | escape }}</i>
-                  {%- endif -%}
-                  {%- if rating_val != blank -%}
-                    <span class="card-rat" aria-label="{{ 'femminari.product.rated_out_of' | t: rating: rating_val }}">
-                      <i>★</i>{{ rating_val | escape }}
-                    </span>
-                  {%- endif -%}
-                </div>
-              </a>
-              <button
-                class="sv-ic"
-                type="button"
-                data-fn-wish
-                data-handle="{{ product.handle }}"
-                aria-label="{{ 'femminari.wishlist.save' | t }}"
-                aria-pressed="false"
-              >
-                {% render 'icon', name: 'heart', size: 16 %}
-              </button>
-            </div>
-
-            <a href="{{ product.url }}">
-              <h3>{{ product.title | escape }}</h3>
-            </a>
-
-            <div class="card-pr">
-              <span>{{ product.price | money_without_trailing_zeros }}</span>
-              {%- if product.compare_at_price_max > product.price -%}
-                <del>{{ product.compare_at_price_max | money_without_trailing_zeros }}</del>
-                <span class="card-off">{{ discount_pct }}% OFF</span>
-              {%- endif -%}
-            </div>
-
-            {%- if product.available -%}
-              <button class="add" type="button" data-fn-qsz data-handle="{{ product.handle }}">
-                {{ 'femminari.product.choose_size' | t }}
-              </button>
-            {%- else -%}
-              <button class="add" type="button" disabled>
-                {{ 'femminari.product.out_of_stock' | t }}
-              </button>
-            {%- endif -%}
-
-            <script type="application/json" data-fn-card-json>
-              {
-                "id": {{ product.id }},
-                "handle": {{ product.handle | json }},
-                "title": {{ product.title | json }},
-                "type": {{ product.type | json }},
-                "url": {{ product.url | json }},
-                "price": {{ product.price | json }},
-                "priceFormatted": {{ product.price | money_without_trailing_zeros | json }},
-                "image": {{ primary_image | image_url: width: 320 | json }},
-                "isLimited": {{ is_ltd | json }},
-                "variants": [
-                  {%- for v in product.variants -%}
-                    {
-                      "id": {{ v.id }},
-                      "title": {{ v.title | json }},
-                      "option1": {{ v.option1 | json }},
-                      "available": {{ v.available | json }},
-                      "priceFormatted": {{ v.price | money_without_trailing_zeros | json }},
-                      "inventoryQuantity": {{ v.inventory_quantity | json }}
-                    }{% unless forloop.last %},{% endunless %}
-                  {%- endfor -%}
-                ]
-              }
-            </script>
-          </article>
+          {% render 'product-card', product: product, sizes: '(max-width: 860px) 46vw, 24vw', eager: eager %}
         {%- endfor -%}
+      {%- elsif filters_active -%}
+        <div class="col-empty">
+          <p style="margin:0 0 14px">{{ 'femminari.collection.no_matches' | t }}</p>
+          <a class="pill-btn" href="{{ reset_url }}">{{ 'femminari.collection.reset_filters' | t }}</a>
+        </div>
       {%- else -%}
         <div class="col-empty">
           <p style="margin:0 0 14px">{{ 'content.no_products_found' | t }}</p>
@@ -230,6 +230,37 @@
 {% schema %}
 {
   "name": "FemmiNari Collection",
-  "settings": []
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products per page",
+      "min": 12,
+      "max": 48,
+      "step": 4,
+      "default": 48
+    },
+    {
+      "type": "header",
+      "content": "Price filter"
+    },
+    {
+      "type": "paragraph",
+      "content": "Shows Under, Between and Above options. Needs the Price filter turned on in the Search & Discovery app."
+    },
+    {
+      "type": "number",
+      "id": "price_band_low",
+      "label": "Lower price (₹)",
+      "default": 2500
+    },
+    {
+      "type": "number",
+      "id": "price_band_high",
+      "label": "Upper price (₹)",
+      "info": "Must be higher than the lower price.",
+      "default": 3500
+    }
+  ]
 }
 {% endschema %}

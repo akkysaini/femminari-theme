@@ -1,0 +1,26 @@
+{% doc %}
+  Prints a srcset value for an image stored as a plain URL setting. Shopify CDN
+  URLs (cdn.shopify.com or /cdn/shop/) accept a width parameter, so each entry asks
+  the CDN for a resized file. Prints nothing for other hosts. The output starts with
+  a newline from this doc block: capture it and apply `strip` before use.
+
+  @param {string} url - Image URL from a text setting
+  @param {string} widths - Comma-separated pixel widths, e.g. '140,280,420'
+
+  @example
+  {%- capture logo_srcset -%}{% render 'cdn-srcset', url: logo_url, widths: '140,280,420' %}{%- endcapture -%}
+  {%- assign logo_srcset = logo_srcset | strip -%}
+{% enddoc %}
+{%- if url contains 'cdn.shopify.com' or url contains '/cdn/shop/' -%}
+  {%- if url contains '?' -%}
+    {%- assign sep = '&' -%}
+  {%- else -%}
+    {%- assign sep = '?' -%}
+  {%- endif -%}
+  {%- assign ws = widths | split: ',' -%}
+  {%- for w in ws -%}
+    {%- assign wn = w | strip -%}
+    {{- url }}{{ sep }}width={{ wn }} {{ wn }}w
+    {%- unless forloop.last %}, {% endunless -%}
+  {%- endfor -%}
+{%- endif -%}

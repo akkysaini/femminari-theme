@@ -7,6 +7,13 @@
   if section.settings.heritage_artwork != blank
     assign artwork_url = section.settings.heritage_artwork | image_url: width: 2172
   endif
+-%}
+{%- comment -%} URL settings point at full-size files: build CDN-resized srcsets. {%- endcomment -%}
+{%- capture logo_srcset -%}{%- if settings.logo == blank -%}{% render 'cdn-srcset', url: logo_url, widths: '160,240,320,480' %}{%- endif -%}{%- endcapture -%}
+{%- capture art_srcset -%}{%- if section.settings.heritage_artwork == blank -%}{% render 'cdn-srcset', url: artwork_url, widths: '480,768,1080,1440,1800,2172' %}{%- endif -%}{%- endcapture -%}
+{%- liquid
+  assign logo_srcset = logo_srcset | strip
+  assign art_srcset = art_srcset | strip
   assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode
 
   assign shop_menu = linklists[section.settings.shop_menu]
@@ -36,6 +43,9 @@
             <img
               class="ft-brand-logo"
               src="{{ logo_url }}"
+              {% if logo_srcset != blank %}
+                srcset="{{ logo_srcset }}" sizes="140px"
+              {% endif %}
               alt="{{ shop.name | escape }}"
               width="190"
               height="38"
@@ -71,7 +81,7 @@
       </div>
 
       <nav class="ft-col" aria-label="{{ section.settings.shop_heading | default: 'Shop' | escape }}">
-        <h4>{{ section.settings.shop_heading | default: 'Shop' | escape }}</h4>
+        <h2 class="ft-h">{{ section.settings.shop_heading | default: 'Shop' | escape }}</h2>
         <div class="ft-links">
           {%- if shop_menu != blank and shop_menu.links.size > 0 -%}
             {%- for link in shop_menu.links -%}
@@ -88,7 +98,7 @@
       </nav>
 
       <nav class="ft-col" aria-label="{{ section.settings.atelier_heading | default: 'Customer Care' | escape }}">
-        <h4>{{ section.settings.atelier_heading | default: 'Customer Care' | escape }}</h4>
+        <h2 class="ft-h">{{ section.settings.atelier_heading | default: 'Customer Care' | escape }}</h2>
         <div class="ft-links">
           {%- if atelier_menu != blank and atelier_menu.links.size > 0 -%}
             {%- for link in atelier_menu.links -%}
@@ -118,7 +128,7 @@
       </nav>
 
       <nav class="ft-col ft-col-policies" aria-label="{{ section.settings.policies_heading | default: 'Policies' | escape }}">
-        <h4>{{ section.settings.policies_heading | default: 'Policies' | escape }}</h4>
+        <h2 class="ft-h">{{ section.settings.policies_heading | default: 'Policies' | escape }}</h2>
         <div class="ft-links">
           {%- if policies_menu != blank and policies_menu.links.size > 0 -%}
             {%- for link in policies_menu.links -%}
@@ -136,7 +146,7 @@
 
       {%- if section.settings.show_newsletter -%}
         <div class="ft-nl-box">
-          <h4>{{ section.settings.newsletter_heading | escape }}</h4>
+          <h2 class="ft-h">{{ section.settings.newsletter_heading | escape }}</h2>
           <p>{{ section.settings.newsletter_copy | escape }}</p>
           {%- form 'customer', id: 'footer-newsletter-form', class: 'ft-nl-form' -%}
             <input type="hidden" name="contact[tags]" value="newsletter">
@@ -200,6 +210,9 @@
     <div class="ft-art">
       <img
         src="{{ artwork_url }}"
+        {% if art_srcset != blank %}
+          srcset="{{ art_srcset }}" sizes="100vw"
+        {% endif %}
         alt="Hand-painted heritage bangle craft"
         width="2172"
         height="724"

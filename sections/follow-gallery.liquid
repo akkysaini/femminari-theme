@@ -31,10 +31,16 @@
             assign img_url = block.settings.image | image_url: width: 480
           endif
         -%}
+        {%- comment -%} The URL setting points at the full-size file: offer CDN-resized copies. {%- endcomment -%}
+        {%- capture img_srcset -%}{%- if block.settings.image == blank -%}{% render 'cdn-srcset', url: img_url, widths: '240,360,480' %}{%- endif -%}{%- endcapture -%}
+        {%- assign img_srcset = img_srcset | strip -%}
         <div class="ph r11" {{ block.shopify_attributes }}>
           {%- if img_url != blank -%}
             <img
               src="{{ img_url }}"
+              {% if img_srcset != blank %}
+                srcset="{{ img_srcset }}" sizes="(max-width: 860px) 46vw, 20vw"
+              {% endif %}
               alt="{{ block.settings.alt | default: 'FemmiNari handcrafted bangles' | escape }}"
               width="400"
               height="400"

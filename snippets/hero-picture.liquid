@@ -1,0 +1,103 @@
+{% doc %}
+  Responsive <picture> for one hero slide. Builds width-based srcsets for both the
+  image_picker settings and the legacy URL settings (Shopify CDN URLs accept &width=),
+  so phones download a ~640–960px file instead of the full-size banner.
+
+  @param {object} block - The slide block (desktop_image, mobile_image, desktop_url, mobile_url, alt)
+  @param {boolean} [eager] - Load at high priority (first visible slide only)
+  @param {boolean} [decorative] - Empty alt, used for the loop clones
+
+  @example
+  {% render 'hero-picture', block: block, eager: forloop.first %}
+{% enddoc %}
+{%- liquid
+  assign d_img = block.settings.desktop_image
+  assign m_img = block.settings.mobile_image
+  assign d_url = block.settings.desktop_url
+  assign m_url = block.settings.mobile_url
+  assign d_widths = '960,1280,1600,1920' | split: ','
+  assign m_widths = '480,720,960,1120' | split: ','
+
+  # Fallback intrinsic sizes match the uploaded banners (desktop 21:9, mobile 4:5);
+  # they reserve the right box before the file arrives, so the slide does not jump.
+  assign d_w = 1920
+  assign d_h = 823
+  assign m_w = 1122
+  assign m_h = 1402
+  if d_img != blank
+    assign d_w = d_img.width
+    assign d_h = d_img.height
+  endif
+  if m_img != blank
+    assign m_w = m_img.width
+    assign m_h = m_img.height
+  endif
+
+  assign alt_text = block.settings.alt | escape
+  if decorative
+    assign alt_text = ''
+  endif
+-%}
+
+{%- capture d_srcset -%}
+  {%- if d_img != blank -%}
+    {%- for w in d_widths -%}
+      {%- assign wn = w | plus: 0 -%}
+      {%- if wn <= d_img.width or forloop.first -%}{{ d_img | image_url: width: wn }} {{ wn }}w,{%- endif -%}
+    {%- endfor -%}
+  {%- elsif d_url contains 'cdn.shopify.com' or d_url contains '/cdn/shop/' -%}
+    {%- if d_url contains '?' -%}{%- assign sep = '&' -%}{%- else -%}{%- assign sep = '?' -%}{%- endif -%}
+    {%- for w in d_widths -%}{{ d_url }}{{ sep }}width={{ w }} {{ w }}w,{%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- capture m_srcset -%}
+  {%- if m_img != blank -%}
+    {%- for w in m_widths -%}
+      {%- assign wn = w | plus: 0 -%}
+      {%- if wn <= m_img.width or forloop.first -%}{{ m_img | image_url: width: wn }} {{ wn }}w,{%- endif -%}
+    {%- endfor -%}
+  {%- elsif m_url contains 'cdn.shopify.com' or m_url contains '/cdn/shop/' -%}
+    {%- if m_url contains '?' -%}{%- assign sep = '&' -%}{%- else -%}{%- assign sep = '?' -%}{%- endif -%}
+    {%- for w in m_widths -%}{{ m_url }}{{ sep }}width={{ w }} {{ w }}w,{%- endfor -%}
+  {%- elsif m_url != blank -%}
+    {{ m_url }}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- liquid
+  assign d_srcset = d_srcset | strip | remove_last: ','
+  assign m_srcset = m_srcset | strip | remove_last: ','
+  if d_img != blank
+    assign d_src = d_img | image_url: width: 1600
+  else
+    assign d_src = d_url
+  endif
+-%}
+
+<picture>
+  {%- if m_srcset != blank -%}
+    <source
+      media="(max-width: 860px)"
+      srcset="{{ m_srcset }}"
+      sizes="86vw"
+      width="{{ m_w }}"
+      height="{{ m_h }}"
+    >
+  {%- endif -%}
+  <img
+    src="{{ d_src }}"
+    {% if d_srcset != blank %}
+      srcset="{{ d_srcset }}" sizes="84vw"
+    {% endif %}
+    alt="{{ alt_text }}"
+    width="{{ d_w }}"
+    height="{{ d_h }}"
+    {% if eager %}
+      loading="eager" fetchpriority="high"
+    {% else %}
+      loading="lazy"
+    {% endif %}
+    decoding="async"
+  >
+</picture>

@@ -2,11 +2,20 @@
   Renders a FemmiNari product card with hover image swap, wishlist button, rating pill,
   color-coded badge, INR pricing with compare-at discount pill, and quick-size modal trigger.
 
+  A 1-of-1 piece (see the one-of-one snippet) gets a "Limited · 1 of 1" strip across the top of
+  the image; the corner badge and wishlist button move down below it.
+
   @param {object} product - Shopify Product object
+  @param {string} [sizes] - Image sizes attribute; defaults to the slider card width
+  @param {boolean} [eager] - Load the image at high priority (cards in the first visible row)
   @example
-  {% render 'product-card', product: product %}
+  {% render 'product-card', product: product, sizes: '(max-width: 860px) 46vw, 24vw', eager: forloop.first %}
 {% enddoc %}
+{%- capture is_one_of_one -%}{% render 'one-of-one', product: product %}{%- endcapture -%}
+{%- comment -%} strip: the snippet output can start with a newline left by its doc block. {%- endcomment -%}
+{%- assign is_one_of_one = is_one_of_one | strip -%}
 {%- liquid
+  assign image_sizes = sizes | default: '(max-width: 860px) 68vw, 24vw'
   assign primary_image = product.featured_image
   assign secondary_image = product.images[1]
   assign badge_label = product.metafields.femminari.badge.value | default: ''
@@ -25,6 +34,17 @@
     endfor
   endif
 
+  assign is_ltd = false
+  if badge_tone == 'ltd' or product.tags contains 'limited-edition'
+    assign is_ltd = true
+  endif
+
+  # The 1-of-1 strip replaces the old "Limited · 1 of 1" corner badge, so that badge is never shown.
+  if badge_tone == 'ltd'
+    assign badge_label = ''
+    assign badge_tone = ''
+  endif
+
   assign discount_pct = 0
   if product.compare_at_price_max > product.price
     assign price_diff = product.compare_at_price_max | minus: product.price
@@ -35,26 +55,31 @@
     assign badge_label = 'Save ' | append: discount_pct | append: '%'
     assign badge_tone = 'save'
   endif
-
-  assign is_ltd = false
-  if badge_tone == 'ltd' or product.tags contains 'limited-edition'
-    assign is_ltd = true
-  endif
 -%}
 
-<article class="card fn-pcard" data-product-handle="{{ product.handle }}">
+<article
+  class="card fn-pcard{% if is_one_of_one == 'true' %} is-ooo{% endif %}"
+  data-product-handle="{{ product.handle }}"
+>
   <div class="card-media">
     <a href="{{ product.url }}">
       <div class="ph r34">
+        {%- if is_one_of_one == 'true' -%}
+          <span class="ooo">{{ 'femminari.product.one_of_one' | t }}</span>
+        {%- endif -%}
         {%- if primary_image != blank -%}
           <img
             src="{{ primary_image | image_url: width: 720 }}"
-            srcset="{{ primary_image | image_url: width: 400 }} 400w, {{ primary_image | image_url: width: 720 }} 720w"
-            sizes="(max-width: 860px) 68vw, 24vw"
+            srcset="{{ primary_image | image_url: width: 360 }} 360w, {{ primary_image | image_url: width: 540 }} 540w, {{ primary_image | image_url: width: 720 }} 720w, {{ primary_image | image_url: width: 960 }} 960w"
+            sizes="{{ image_sizes }}"
             alt="{{ primary_image.alt | default: product.title | escape }}"
             width="{{ primary_image.width | default: 720 }}"
             height="{{ primary_image.height | default: 960 }}"
-            loading="lazy"
+            {% if eager %}
+              loading="eager" fetchpriority="high"
+            {% else %}
+              loading="lazy"
+            {% endif %}
             decoding="async"
           >
         {%- endif -%}
@@ -62,6 +87,8 @@
           <img
             class="h2"
             src="{{ secondary_image | image_url: width: 720 }}"
+            srcset="{{ secondary_image | image_url: width: 360 }} 360w, {{ secondary_image | image_url: width: 540 }} 540w, {{ secondary_image | image_url: width: 720 }} 720w, {{ secondary_image | image_url: width: 960 }} 960w"
+            sizes="{{ image_sizes }}"
             alt=""
             width="{{ secondary_image.width | default: 720 }}"
             height="{{ secondary_image.height | default: 960 }}"
@@ -93,7 +120,7 @@
   </div>
 
   <a href="{{ product.url }}">
-    <h3>{{ product.title | escape }}</h3>
+    <h3 title="{{ product.title | escape }}">{{ product.title | escape }}</h3>
   </a>
 
   <div class="card-pr">
