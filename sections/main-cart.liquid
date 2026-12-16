@@ -65,7 +65,7 @@
           <div class="pr">{{ cart.total_price | money_without_trailing_zeros }}</div>
         </div>
         <button class="btn bk" type="submit" name="checkout">{{ 'femminari.cart.checkout' | t }}</button>
-        <div class="shiprocket-headless" data-type="cart"></div>
+        {%- render 'sr-cart-button', type: 'cart' -%}
       </div>
     </form>
   {%- else -%}
