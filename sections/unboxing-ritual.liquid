@@ -31,11 +31,17 @@
             assign img_url = block.settings.image | image_url: width: 720
           endif
         -%}
+        {%- comment -%} The URL setting points at the full-size file: offer CDN-resized copies. {%- endcomment -%}
+        {%- capture img_srcset -%}{%- if block.settings.image == blank -%}{% render 'cdn-srcset', url: img_url, widths: '400,600,800' %}{%- endif -%}{%- endcapture -%}
+        {%- assign img_srcset = img_srcset | strip -%}
         <div {{ block.shopify_attributes }}>
           <div class="ph" style="height:300px">
             {%- if img_url != blank -%}
               <img
                 src="{{ img_url }}"
+                {% if img_srcset != blank %}
+                  srcset="{{ img_srcset }}" sizes="(max-width: 860px) 92vw, 30vw"
+                {% endif %}
                 alt="{{ block.settings.title | escape }}"
                 width="600"
                 height="300"

@@ -24,7 +24,24 @@
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 64, height: 64 }}">
     {%- elsif settings.fn_favicon_url != blank -%}
-      <link rel="icon" type="image/png" href="{{ settings.fn_favicon_url | escape }}">
+      {%- liquid
+        # The favicon file is large: ask the Shopify CDN for small copies.
+        assign fav = settings.fn_favicon_url
+        assign fav_sep = "?"
+        if fav contains "?"
+          assign fav_sep = "&"
+        endif
+        assign fav_cdn = false
+        if fav contains "cdn.shopify.com" or fav contains "/cdn/shop/"
+          assign fav_cdn = true
+        endif
+      -%}
+      {%- if fav_cdn -%}
+        <link rel="icon" type="image/png" sizes="64x64" href="{{ fav | append: fav_sep | append: "width=64" | escape }}">
+        <link rel="apple-touch-icon" href="{{ fav | append: fav_sep | append: "width=180" | escape }}">
+      {%- else -%}
+        <link rel="icon" type="image/png" href="{{ fav | escape }}">
+      {%- endif -%}
     {%- endif -%}
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

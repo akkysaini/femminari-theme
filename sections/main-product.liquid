@@ -82,6 +82,8 @@
                   <img
                     {% if forloop.first %}id="mi"{% endif %}
                     src="{{ img | image_url: width: 1080 }}"
+                    srcset="{{ img | image_url: width: 540 }} 540w, {{ img | image_url: width: 720 }} 720w, {{ img | image_url: width: 900 }} 900w, {{ img | image_url: width: 1080 }} 1080w"
+                    sizes="(max-width: 860px) 100vw, 50vw"
                     alt="{{ img.alt | default: product.title | escape }}"
                     width="{{ img.width | default: 1086 }}"
                     height="{{ img.height | default: 1448 }}"
@@ -105,6 +107,8 @@
                 <img
                   id="mi"
                   src="{{ product.featured_image | image_url: width: 1080 }}"
+                  srcset="{{ product.featured_image | image_url: width: 540 }} 540w, {{ product.featured_image | image_url: width: 720 }} 720w, {{ product.featured_image | image_url: width: 900 }} 900w, {{ product.featured_image | image_url: width: 1080 }} 1080w"
+                  sizes="(max-width: 860px) 100vw, 50vw"
                   alt="{{ product.title | escape }}"
                   width="{{ product.featured_image.width | default: 1086 }}"
                   height="{{ product.featured_image.height | default: 1448 }}"
@@ -160,6 +164,8 @@
               >
                 <img
                   src="{{ img | image_url: width: 320 }}"
+                  srcset="{{ img | image_url: width: 160 }} 160w, {{ img | image_url: width: 240 }} 240w, {{ img | image_url: width: 320 }} 320w"
+                  sizes="96px"
                   alt="{{ product.title | escape }} view {{ forloop.index }}"
                   width="320"
                   height="320"
