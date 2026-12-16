@@ -1,0 +1,12 @@
+{% doc %}
+  Renders the Shiprocket Fastrr cart checkout button, pre-filled so it reads "Checkout".
+  Shiprocket's shopify.js builds its own "BUY NOW" button only inside an empty container, so this
+  markup (same structure and inline handler as theirs) keeps our label. layout/theme.liquid shows it
+  for India and hides it elsewhere.
+
+  @param {string} type - Container type: 'mini-cart' (bag drawer) or 'cart' (cart page)
+
+  @example
+  {% render 'sr-cart-button', type: 'mini-cart' %}
+{% enddoc %}
+<div class="shiprocket-headless" data-type="{{ type | default: 'mini-cart' }}"><button type="button" class="sr-headless-checkout" onclick="shiprocketCheckoutEvents.buyCart(event)"><div class="sr-d-flex flex-center"><div class="sr-d-flex full-width flex-center"><div class="sr-button-text-container"><span class="sr-checkout-visible2" style="display: inline-block;">{{ 'femminari.cart.checkout' | t }}</span></div> <img src="https://fastrr-boost-ui.pickrr.com/assets/images/boost_button/upi_options.svg" alt="Google Pay | Phone Pay | UPI" class="sr-pl-15 sr-checkout-visible sr-payment-icons" width="42" height="17" style="display: inline-block;"><div class="loader5" style="display: none;"></div></div><div class="sr-discount-label"><span></span></div><div class="sr-brand-badge-container"><span class="sr-powered-by"><img src="https://fastrr-boost-ui.pickrr.com/assets/images/boost_button/powered_by.svg" alt="" width="82" height="9"></span></div></div></button></div>

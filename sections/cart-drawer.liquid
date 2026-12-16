@@ -1,7 +1,22 @@
+{% comment %}
+  Section contract.
+  Slide-out bag drawer. layout/theme.liquid renders it once; assets/femminari.js re-fetches it
+  (refreshCartDrawer → /?section_id=cart-drawer) after every cart change and swaps the inner HTML.
+  JS hooks kept stable: data-fn-cart-count, data-fn-close, data-fn-cart-qty + data-line, #cart-note,
+  data-fn-upsell-add, data-fn-up-pick, data-fn-bill-toggle, data-fn-bill-close and data-fk (focus keys
+  restored after a re-render).
+  The footer is always in the DOM (hidden when the bag is empty): Shiprocket's script replaces any
+  a[href="/checkout"] with its own button unless a mini-cart container exists, and it fills that
+  container only while it is empty, so snippets/sr-cart-button.liquid pre-fills it with our "Checkout" label.
+  @example
+  {% section 'cart-drawer' %}
+{% endcomment %}
 {%- liquid
   assign free_threshold_rupees = settings.fn_free_shipping_threshold | default: 0 | plus: 0
   assign free_threshold_paise = free_threshold_rupees | times: 100
   assign cart_total = cart.total_price
+  assign remaining_paise = 0
+  assign pct = 100
   if free_threshold_paise > 0
     assign remaining_paise = free_threshold_paise | minus: cart_total
     if remaining_paise < 0
@@ -11,153 +26,500 @@
     if pct > 100
       assign pct = 100
     endif
-  else
-    assign remaining_paise = 0
-    assign pct = 100
   endif
 
-  assign upsell_product = nil
-  for p in collections.all.products
-    assign in_cart = false
-    for item in cart.items
-      if item.product_id == p.id
-        assign in_cart = true
-      endif
-    endfor
-    unless in_cart or p.tags contains 'limited-edition'
-      if p.available
-        assign upsell_product = p
-        break
-      endif
-    endunless
+  # MRP = compare-at price when it is above the selling price, otherwise the selling price.
+  assign mrp_total = 0
+  assign cart_ids = ','
+  for item in cart.items
+    assign unit_mrp = item.original_price
+    if item.variant.compare_at_price > item.original_price
+      assign unit_mrp = item.variant.compare_at_price
+    endif
+    assign line_mrp = unit_mrp | times: item.quantity
+    assign mrp_total = mrp_total | plus: line_mrp
+    assign cart_ids = cart_ids | append: item.product_id | append: ','
   endfor
+  assign mrp_discount = mrp_total | minus: cart.original_total_price
+  assign total_savings = mrp_total | minus: cart.total_price
+  if total_savings < 0
+    assign total_savings = 0
+  endif
+  # Money strings are formatted before they go into translations (a filter after t: would format the whole sentence).
+  assign savings_money = total_savings | money_without_trailing_zeros
+  assign remaining_money = remaining_paise | money_without_trailing_zeros
+
+  # "Complete the set": the chosen collection, else the whole catalogue. Skips pieces already in
+  # the bag, sold-out pieces and limited editions.
+  assign up_products = collections.all.products
+  if section.settings.upsell_collection != blank and section.settings.upsell_collection.products_count > 0
+    assign up_products = section.settings.upsell_collection.products
+  endif
+  assign up_limit = section.settings.upsell_limit | default: 4
+  assign up_heading = section.settings.upsell_heading
+  if up_heading == blank
+    assign up_heading = 'femminari.cart.upsell_heading' | t
+  endif
+  assign up_shown = 0
 -%}
 
-<aside id="fn-cart-drawer" class="dr" aria-label="Shopping bag">
-  <span class="sr-only" data-fn-cart-count="{{ cart.item_count }}"></span>
-  <div class="ch">
-    <h3>{{ 'femminari.cart.title' | t }}</h3>
-    <button class="lnk" type="button" data-fn-close>{{ 'actions.close' | t }}</button>
-  </div>
-
-  <div class="cb">
-    {%- if cart.item_count > 0 -%}
-      <div class="ship-box">
-        {%- if remaining_paise > 0 -%}
-          Add <b>{{ remaining_paise | money_without_trailing_zeros }}</b> more for <b>free standard shipping</b>
-        {%- else -%}
-          <b>✓ Unlocked:</b> Free standard delivery across India
-        {%- endif -%}
-        <div class="ship-bar">
-          <div class="ship-fill{% if remaining_paise == 0 %} full{% endif %}" style="width:{{ pct }}%"></div>
-        </div>
-      </div>
-
-      {%- for item in cart.items -%}
-        <div class="ci">
-          {%- if item.image != blank -%}
-            <img
-              src="{{ item.image | image_url: width: 160 }}"
-              alt="{{ item.product.title | escape }}"
-              width="64"
-              height="64"
-              loading="lazy"
-            >
+{%- capture upsell_cards -%}
+  {%- if section.settings.upsell_enable -%}
+    {%- for p in up_products limit: 30 -%}
+      {%- liquid
+        if up_shown >= up_limit
+          break
+        endif
+        assign id_key = ',' | append: p.id | append: ','
+        if cart_ids contains id_key or p.available == false or p.tags contains 'limited-edition'
+          continue
+        endif
+        assign up_shown = up_shown | plus: 1
+        assign v = p.selected_or_first_available_variant
+        assign single_variant = false
+        if p.has_only_default_variant or p.variants.size == 1
+          assign single_variant = true
+        endif
+      -%}
+      <li class="cd-up-card">
+        <a class="cd-up-media" href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+          {%- if p.featured_image != blank -%}
+            {{
+              p.featured_image
+              | image_url: width: 420
+              | image_tag:
+                widths: '180, 280, 420',
+                sizes: '140px',
+                loading: 'lazy',
+                alt: ''
+            }}
           {%- endif -%}
-          <div>
-            <b style="font-weight:500">{{ item.product.title | escape }}</b>
-            <small>
-              {%- unless item.variant.title == 'Default Title' -%}
-                Size {{ item.variant.title | escape }} ·
-              {%- endunless -%}
-              {{ item.final_price | money_without_trailing_zeros }}
-            </small>
-            <div class="q">
-              <button
-                type="button"
-                data-fn-cart-qty="{{ item.quantity | minus: 1 }}"
-                data-line="{{ forloop.index }}"
-                aria-label="Decrease quantity"
-              >−</button>
-              <span>{{ item.quantity }}</span>
-              <button
-                type="button"
-                data-fn-cart-qty="{{ item.quantity | plus: 1 }}"
-                data-line="{{ forloop.index }}"
-                aria-label="Increase quantity"
-              >+</button>
-              <button
-                class="lnk"
-                type="button"
-                data-fn-cart-qty="0"
-                data-line="{{ forloop.index }}"
-              >Remove</button>
+        </a>
+        <a class="cd-up-name" href="{{ p.url }}">{{ p.title | escape }}</a>
+        <p class="cd-up-price">
+          {%- if v.compare_at_price > v.price -%}
+            <span class="sr-only">{{ 'femminari.cart.sale_price' | t }}</span>
+          {%- endif -%}
+          <b{% if v.compare_at_price > v.price %} class="is-sale"{% endif %}>{{ v.price | money_without_trailing_zeros }}</b>
+          {%- if v.compare_at_price > v.price -%}
+            <s><span class="sr-only">{{ 'femminari.cart.regular_price' | t }}</span>{{ v.compare_at_price | money_without_trailing_zeros }}</s>
+          {%- endif -%}
+        </p>
+        {%- if single_variant -%}
+          <button
+            class="cd-up-btn"
+            type="button"
+            data-fn-upsell-add="{{ v.id }}"
+            data-fk="up-{{ p.id }}"
+            aria-label="{{ 'femminari.cart.add_to_bag' | t }}: {{ p.title | escape }}"
+          >
+            {%- render 'icon', name: 'plus' -%}
+            <span>{{ 'femminari.cart.add_to_bag' | t }}</span>
+          </button>
+        {%- else -%}
+          <button
+            class="cd-up-btn"
+            type="button"
+            data-fn-up-pick
+            data-fk="up-{{ p.id }}"
+            aria-expanded="false"
+            aria-controls="cd-up-sz-{{ p.id }}"
+          >
+            <span>{{ 'femminari.cart.choose_size' | t }}</span>
+            {%- render 'icon', name: 'chevron-down' -%}
+          </button>
+          <div
+            class="cd-up-sizes"
+            id="cd-up-sz-{{ p.id }}"
+            role="group"
+            aria-label="{{ 'femminari.cart.pick_size' | t: title: p.title | escape }}"
+            hidden
+          >
+            <div class="cd-up-sizes-in">
+              {%- for variant in p.variants -%}
+                <button
+                  class="cd-up-sz"
+                  type="button"
+                  data-fn-upsell-add="{{ variant.id }}"
+                  aria-label="{{ 'femminari.cart.size' | t: size: variant.title | escape }}, {{ 'femminari.cart.add_to_bag' | t }}: {{ p.title | escape }}{% unless variant.available %} ({{ 'femminari.cart.sold_out' | t }}){% endunless %}"
+                  {% unless variant.available %}
+                    disabled
+                  {% endunless %}
+                >
+                  {{- variant.title | escape -}}
+                </button>
+              {%- endfor -%}
             </div>
           </div>
-          <b style="font-weight:500">{{ item.final_line_price | money_without_trailing_zeros }}</b>
-        </div>
-      {%- endfor -%}
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
 
-      <div class="cart-note">
-        <label for="cart-note">{{ 'femminari.cart.gift_note_label' | t }}</label>
-        <input
+<aside
+  id="fn-cart-drawer"
+  class="dr cd"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="fn-cd-title"
+>
+  <span class="sr-only" data-fn-cart-count="{{ cart.item_count }}"></span>
+
+  <header class="cd-head">
+    <h2 class="cd-title" id="fn-cd-title">
+      {{- 'femminari.cart.title' | t -}}
+      {%- if cart.item_count > 0 %} <span class="cd-count">({{ cart.item_count }})</span>{% endif -%}
+    </h2>
+    <button
+      class="cd-x"
+      type="button"
+      data-fn-close
+      data-fk="close"
+      aria-label="{{ 'femminari.cart.close' | t }}"
+    >
+      {%- render 'icon', name: 'close' -%}
+    </button>
+  </header>
+
+  {%- if cart.item_count > 0 -%}
+    <div class="cd-ship{% if remaining_paise == 0 %} is-free{% endif %}">
+      <span class="cd-ship-ic">{%- render 'icon', name: 'truck' -%}</span>
+      <div class="cd-ship-txt">
+        <p>
+          {%- if remaining_paise > 0 -%}
+            {{ 'femminari.cart.ship_remaining_html' | t: amount: remaining_money }}
+          {%- else -%}
+            {{ 'femminari.cart.ship_unlocked_html' | t }}
+          {%- endif -%}
+        </p>
+        {%- if free_threshold_paise > 0 -%}
+          <div class="cd-ship-bar" aria-hidden="true">
+            <span style="--cd-ship-pct: {{ pct }}%"></span>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  <div class="cd-body" data-fn-cd-body>
+    {%- if cart.item_count > 0 -%}
+      <ul class="cd-items" role="list">
+        {%- for item in cart.items -%}
+          {%- liquid
+            assign unit_mrp = item.original_price
+            if item.variant.compare_at_price > item.original_price
+              assign unit_mrp = item.variant.compare_at_price
+            endif
+            assign line_mrp = unit_mrp | times: item.quantity
+            assign on_sale = false
+            assign pct_off = 0
+            if line_mrp > item.final_line_price
+              assign on_sale = true
+              assign line_off = line_mrp | minus: item.final_line_price
+              assign pct_off = line_off | times: 100.0 | divided_by: line_mrp | round
+            endif
+            assign at_max = false
+            if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny' and item.quantity >= item.variant.inventory_quantity
+              assign at_max = true
+            endif
+            capture is_one_of_one
+              render 'one-of-one', product: item.product
+            endcapture
+            assign is_one_of_one = is_one_of_one | strip
+          -%}
+          <li class="cd-item">
+            <a class="cd-thumb" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+              {%- if item.image != blank -%}
+                {{
+                  item.image
+                  | image_url: width: 252
+                  | image_tag: widths: '126, 189, 252', sizes: '84px', loading: 'lazy', alt: ''
+                }}
+              {%- endif -%}
+            </a>
+            <div class="cd-info">
+              <div class="cd-top">
+                <a class="cd-name" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                <button
+                  class="cd-del"
+                  type="button"
+                  data-fn-cart-qty="0"
+                  data-line="{{ forloop.index }}"
+                  data-fk="del-{{ item.key }}"
+                  aria-label="{{ 'femminari.cart.remove' | t: title: item.product.title | escape }}"
+                >
+                  {%- render 'icon', name: 'trash' -%}
+                </button>
+              </div>
+
+              <p class="cd-meta">
+                {%- unless item.product.has_only_default_variant -%}
+                  <span>{{ 'femminari.cart.size' | t: size: item.variant.title | escape }}</span>
+                {%- endunless -%}
+                {%- if is_one_of_one == 'true' -%}
+                  <span class="cd-tag">{%- render 'icon', name: 'gem' -%}1 of 1</span>
+                {%- endif -%}
+              </p>
+
+              {%- for allocation in item.line_level_discount_allocations -%}
+                <p class="cd-disc">
+                  {{ allocation.discount_application.title | escape }}
+                  (−{{ allocation.amount | money_without_trailing_zeros }})
+                </p>
+              {%- endfor -%}
+
+              <div class="cd-bot">
+                <div class="cd-qty" role="group" aria-label="{{ 'femminari.cart.quantity' | t }}">
+                  <button
+                    type="button"
+                    data-fn-cart-qty="{{ item.quantity | minus: 1 }}"
+                    data-line="{{ forloop.index }}"
+                    data-fk="dec-{{ item.key }}"
+                    aria-label="{{ 'femminari.cart.decrease' | t: title: item.product.title | escape }}"
+                    {% if item.quantity <= 1 %}
+                      disabled
+                    {% endif %}
+                  >
+                    {%- render 'icon', name: 'minus' -%}
+                  </button>
+                  <span class="cd-qty-n">{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    data-fn-cart-qty="{{ item.quantity | plus: 1 }}"
+                    data-line="{{ forloop.index }}"
+                    data-fk="inc-{{ item.key }}"
+                    aria-label="{{ 'femminari.cart.increase' | t: title: item.product.title | escape }}"
+                    {% if at_max %}
+                      disabled
+                      title="{{ 'femminari.cart.max_qty' | t: count: item.variant.inventory_quantity }}"
+                    {% endif %}
+                  >
+                    {%- render 'icon', name: 'plus' -%}
+                  </button>
+                </div>
+
+                <div class="cd-price">
+                  <p class="cd-price-row">
+                    {%- if on_sale -%}
+                      <s class="cd-was">
+                        <span class="sr-only">{{ 'femminari.cart.regular_price' | t }}</span>
+                        {{- line_mrp | money_without_trailing_zeros -}}
+                      </s>
+                      <b class="cd-now is-sale">
+                        <span class="sr-only">{{ 'femminari.cart.sale_price' | t }}</span>
+                        {{- item.final_line_price | money_without_trailing_zeros -}}
+                      </b>
+                    {%- else -%}
+                      <b class="cd-now">{{ item.final_line_price | money_without_trailing_zeros }}</b>
+                    {%- endif -%}
+                  </p>
+                  {%- if pct_off > 0 -%}
+                    <span class="cd-off">{{ 'femminari.cart.percent_off' | t: percent: pct_off }}</span>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+
+      <div class="cd-note">
+        <label class="cd-note-l" for="cart-note">
+          {%- render 'icon', name: 'gift' -%}
+          <span>{{ 'femminari.cart.gift_note_label' | t }}</span>
+        </label>
+        <textarea
           id="cart-note"
-          type="text"
-          value="{{ cart.note | escape }}"
+          rows="2"
           placeholder="{{ 'femminari.cart.gift_note_placeholder' | t }}"
-        >
+        >{{ cart.note | escape }}</textarea>
       </div>
 
-      {%- if upsell_product != blank -%}
-        {%- assign up_variant = upsell_product.selected_or_first_available_variant -%}
-        <div class="up">
-          <b style="font-weight:500">Complete the set</b>
-          <div>{{ upsell_product.title | escape }} · {{ up_variant.price | money_without_trailing_zeros }}</div>
-          <button
-            class="sv"
-            type="button"
-            data-fn-upsell-add="{{ up_variant.id }}"
-          >
-            Add (size {{ up_variant.option1 | escape }})
-          </button>
-        </div>
+      {%- if up_shown > 0 -%}
+        <section class="cd-up" aria-labelledby="fn-cd-up-title">
+          <h3 class="cd-up-title" id="fn-cd-up-title">{{ up_heading | escape }}</h3>
+          <ul class="cd-up-list" role="list">
+            {{ upsell_cards }}
+          </ul>
+        </section>
       {%- endif -%}
     {%- else -%}
-      <p style="color:var(--mu)">{{ 'femminari.cart.empty' | t }}</p>
-      <a class="btn" href="{{ routes.all_products_collection_url }}" style="margin-top:12px">Explore bangles</a>
+      <div class="cd-empty">
+        <span class="cd-empty-ic">{%- render 'icon', name: 'bag' -%}</span>
+        <p class="cd-empty-h">{{ 'femminari.cart.empty' | t }}</p>
+        <p class="cd-empty-p">{{ 'femminari.cart.empty_text' | t }}</p>
+        <a class="add fill cd-empty-cta" href="{{ routes.all_products_collection_url }}">
+          {{- 'femminari.cart.empty_cta' | t -}}
+        </a>
+      </div>
+      {%- if up_shown > 0 -%}
+        <section class="cd-up" aria-labelledby="fn-cd-up-title">
+          <h3 class="cd-up-title" id="fn-cd-up-title">{{ 'femminari.cart.empty_picks' | t }}</h3>
+          <ul class="cd-up-list" role="list">
+            {{ upsell_cards }}
+          </ul>
+        </section>
+      {%- endif -%}
     {%- endif -%}
   </div>
 
-  <div class="cf">
-    <div class="ct">
-      <span>{{ 'femminari.cart.subtotal' | t }}</span>
-      <b style="font-weight:500">{{ cart.total_price | money_without_trailing_zeros }}</b>
-    </div>
-    <small style="color:var(--mu);display:block">
-      {%- if remaining_paise > 0 or cart.item_count == 0 -%}
-        Free standard delivery across India · Taxes calculated at checkout.
-      {%- else -%}
-        Free standard delivery across India applied · Taxes included.
+  {%- if cart.item_count > 0 -%}
+    <div class="cd-dim" data-fn-bill-close aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div
+    class="cd-foot"
+    {% if cart.item_count == 0 %}
+      hidden
+    {% endif %}
+  >
+    {%- if cart.item_count > 0 -%}
+      <section class="cd-bill" id="fn-cd-bill" aria-labelledby="fn-cd-bill-title">
+        <div class="cd-bill-head">
+          <h3 class="cd-bill-title" id="fn-cd-bill-title">
+            {{- 'femminari.cart.bill_title' | t }}
+            <span>({{ cart.item_count }})</span>
+          </h3>
+          <button
+            class="cd-bill-x"
+            type="button"
+            data-fn-bill-close
+            data-fk="bill-close"
+            aria-label="{{ 'femminari.cart.close_details' | t }}"
+          >
+            {%- render 'icon', name: 'close' -%}
+          </button>
+        </div>
+        <dl class="cd-bill-rows">
+          <div>
+            <dt>{{ 'femminari.cart.total_mrp' | t }}</dt>
+            <dd>{{ mrp_total | money_without_trailing_zeros }}</dd>
+          </div>
+          {%- if mrp_discount > 0 -%}
+            <div class="is-save">
+              <dt>{{ 'femminari.cart.mrp_discount' | t }}</dt>
+              <dd>−{{ mrp_discount | money_without_trailing_zeros }}</dd>
+            </div>
+          {%- endif -%}
+          {%- for application in cart.discount_applications -%}
+            {%- if application.total_allocated_amount > 0 -%}
+              <div class="is-save">
+                <dt>{{ application.title | escape }}</dt>
+                <dd>−{{ application.total_allocated_amount | money_without_trailing_zeros }}</dd>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+          <div>
+            <dt>{{ 'femminari.cart.shipping' | t }}</dt>
+            {%- if remaining_paise == 0 -%}
+              <dd class="is-free">{{ 'femminari.cart.free' | t }}</dd>
+            {%- else -%}
+              <dd class="is-muted">{{ 'femminari.cart.shipping_at_checkout' | t }}</dd>
+            {%- endif -%}
+          </div>
+        </dl>
+        <div class="cd-bill-total">
+          <span>{{ 'femminari.cart.order_total' | t }}</span>
+          <b>{{ cart.total_price | money_without_trailing_zeros }}</b>
+        </div>
+        <p class="cd-bill-tax">
+          {%- if cart.taxes_included -%}
+            {{ 'femminari.cart.tax_included' | t }}
+          {%- else -%}
+            {{ 'femminari.cart.tax_excluded' | t }}
+          {%- endif -%}
+        </p>
+        {%- if total_savings > 0 -%}
+          <p class="cd-bill-save">
+            {%- render 'icon', name: 'star' -%}
+            <span>{{ 'femminari.cart.you_save_order' | t: amount: savings_money }}</span>
+          </p>
+        {%- endif -%}
+      </section>
+    {%- endif -%}
+
+    <div class="cd-foot-in">
+      {%- if cart.item_count > 0 -%}
+        <button
+          class="cd-est"
+          type="button"
+          data-fn-bill-toggle
+          data-fk="bill-toggle"
+          aria-expanded="false"
+          aria-controls="fn-cd-bill"
+        >
+          <span class="cd-est-l">
+            <span class="cd-est-k">{{ 'femminari.cart.estimated_total' | t }}</span>
+            <span class="cd-est-sub{% if total_savings > 0 %} is-save{% endif %}">
+              {%- if total_savings > 0 -%}
+                {{ 'femminari.cart.you_save' | t: amount: savings_money }}
+              {%- else -%}
+                {{ 'femminari.cart.view_details' | t }}
+              {%- endif -%}
+            </span>
+          </span>
+          <span class="cd-est-r">
+            <b>{{ cart.total_price | money_without_trailing_zeros }}</b>
+            <span class="cd-est-ic">{%- render 'icon', name: 'chevron-up' -%}</span>
+          </span>
+        </button>
       {%- endif -%}
-    </small>
-    <p class="cart-prepaid-notice">All orders are prepaid. Cash on delivery is not available.</p>
-    {% comment %}
-      Shopify checkout stays for visitors outside India; layout/theme.liquid hides it when Shiprocket Fastrr is shown.
-    {% endcomment %}
-    <a
-      href="/checkout"
-      class="add fill fn-native-checkout{% if cart.item_count == 0 %} disabled{% endif %}"
-      style="margin-top:14px{% if cart.item_count == 0 %};pointer-events:none;opacity:.4{% endif %}"
-    >
-      {{ 'femminari.cart.checkout' | t }}
-    </a>
-    <div class="shiprocket-headless" data-type="mini-cart"><button type="button" class="sr-headless-checkout" onclick="shiprocketCheckoutEvents.buyCart(event)"><div class="sr-d-flex flex-center"><div class="sr-d-flex full-width flex-center"><div class="sr-button-text-container"><span class="sr-checkout-visible2" style="display: inline-block;">BUY NOW</span></div> <img src="https://fastrr-boost-ui.pickrr.com/assets/images/boost_button/upi_options.svg" alt="Google Pay | Phone Pay | UPI" class="sr-pl-15 sr-checkout-visible sr-payment-icons" width="42" height="17" style="display: inline-block;"><div class="loader5" style="display: none;"></div></div><div class="sr-discount-label"><span></span></div><div class="sr-brand-badge-container"><span class="sr-powered-by"><img src="https://fastrr-boost-ui.pickrr.com/assets/images/boost_button/powered_by.svg" alt="" width="82" height="9"></span></div></div></button></div>
+
+      {% comment %}
+        Shopify checkout stays for visitors outside India; layout/theme.liquid hides it when Shiprocket Fastrr is shown.
+      {% endcomment %}
+      <a href="/checkout" class="add fill cd-native fn-native-checkout">
+        {%- render 'icon', name: 'lock' -%}
+        <span>{{ 'femminari.cart.checkout' | t }}</span>
+      </a>
+      {%- render 'sr-cart-button', type: 'mini-cart' -%}
+
+      <p class="cd-secure">
+        {%- render 'icon', name: 'shield' -%}
+        <span>{{ 'femminari.cart.secure_note' | t }}</span>
+      </p>
+    </div>
   </div>
 </aside>
 
 {% schema %}
 {
   "name": "FemmiNari Cart Drawer",
-  "settings": []
+  "settings": [
+    {
+      "type": "header",
+      "content": "Complete the set"
+    },
+    {
+      "type": "checkbox",
+      "id": "upsell_enable",
+      "label": "Show product suggestions",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "upsell_heading",
+      "label": "Heading",
+      "default": "Complete the set",
+      "visible_if": "{{ section.settings.upsell_enable }}"
+    },
+    {
+      "type": "collection",
+      "id": "upsell_collection",
+      "label": "Suggest products from",
+      "info": "Leave empty to suggest from all products. Pieces already in the bag, sold-out pieces and products tagged limited-edition are skipped."
+    },
+    {
+      "type": "range",
+      "id": "upsell_limit",
+      "label": "Number of suggestions",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "visible_if": "{{ section.settings.upsell_enable }}"
+    }
+  ]
 }
 {% endschema %}
