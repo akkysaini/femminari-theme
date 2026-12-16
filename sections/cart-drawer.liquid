@@ -217,7 +217,8 @@
             if line_mrp > item.final_line_price
               assign on_sale = true
               assign line_off = line_mrp | minus: item.final_line_price
-              assign pct_off = line_off | times: 100.0 | divided_by: line_mrp | round
+              # Whole-number division rounds down, matching the PDP and product cards (never overstates).
+              assign pct_off = line_off | times: 100 | divided_by: line_mrp
             endif
             assign at_max = false
             if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny' and item.quantity >= item.variant.inventory_quantity
