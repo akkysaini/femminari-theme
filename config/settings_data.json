@@ -136,7 +136,7 @@
       },
       "15683396631634586217": {
         "type": "shopify://apps/inbox/blocks/chat/841fc607-4181-4ad1-842d-e24d7f8bad6b",
-        "disabled": false,
+        "disabled": true,
         "settings": {
           "greeting_message": "",
           "show_featured_products": true,
@@ -160,6 +160,11 @@
           "agent_activator_font_size": 16,
           "agent_border_radius": 16
         }
+      },
+      "12517126615598574901": {
+        "type": "shopify://apps/loman-maintenance/blocks/maintenance/01a039b6-6f8d-7db9-b1b6-f3dcc5f7db17",
+        "disabled": false,
+        "settings": {}
       }
     },
     "color_palette": {
