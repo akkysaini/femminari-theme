@@ -81,7 +81,7 @@
       </div>
 
       <nav class="ft-col" aria-label="{{ section.settings.shop_heading | default: 'Shop' | escape }}">
-        <h4>{{ section.settings.shop_heading | default: 'Shop' | escape }}</h4>
+        <h2 class="ft-h">{{ section.settings.shop_heading | default: 'Shop' | escape }}</h2>
         <div class="ft-links">
           {%- if shop_menu != blank and shop_menu.links.size > 0 -%}
             {%- for link in shop_menu.links -%}
@@ -98,7 +98,7 @@
       </nav>
 
       <nav class="ft-col" aria-label="{{ section.settings.atelier_heading | default: 'Customer Care' | escape }}">
-        <h4>{{ section.settings.atelier_heading | default: 'Customer Care' | escape }}</h4>
+        <h2 class="ft-h">{{ section.settings.atelier_heading | default: 'Customer Care' | escape }}</h2>
         <div class="ft-links">
           {%- if atelier_menu != blank and atelier_menu.links.size > 0 -%}
             {%- for link in atelier_menu.links -%}
@@ -128,7 +128,7 @@
       </nav>
 
       <nav class="ft-col ft-col-policies" aria-label="{{ section.settings.policies_heading | default: 'Policies' | escape }}">
-        <h4>{{ section.settings.policies_heading | default: 'Policies' | escape }}</h4>
+        <h2 class="ft-h">{{ section.settings.policies_heading | default: 'Policies' | escape }}</h2>
         <div class="ft-links">
           {%- if policies_menu != blank and policies_menu.links.size > 0 -%}
             {%- for link in policies_menu.links -%}
@@ -146,7 +146,7 @@
 
       {%- if section.settings.show_newsletter -%}
         <div class="ft-nl-box">
-          <h4>{{ section.settings.newsletter_heading | escape }}</h4>
+          <h2 class="ft-h">{{ section.settings.newsletter_heading | escape }}</h2>
           <p>{{ section.settings.newsletter_copy | escape }}</p>
           {%- form 'customer', id: 'footer-newsletter-form', class: 'ft-nl-form' -%}
             <input type="hidden" name="contact[tags]" value="newsletter">

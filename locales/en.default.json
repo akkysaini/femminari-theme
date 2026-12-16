@@ -437,6 +437,7 @@
       "placeholder": "Search bangles, kadas, gifts…"
     },
     "collection": {
+      "grid_heading": "Products",
       "filter_by_price": "Filter by price",
       "any_price": "Any price",
       "price_under": "Under {{ amount }}",

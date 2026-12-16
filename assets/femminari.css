@@ -2295,7 +2295,10 @@ h2 {
   align-items: start;
 }
 
-.ft h4 {
+/* Column titles are h2 for a correct outline; they keep the small label look. */
+.ft .ft-h {
+  font-family: inherit;
+  line-height: inherit;
   color: var(--gold);
   font-size: 11px;
   letter-spacing: .2em;
@@ -2306,7 +2309,7 @@ h2 {
   font-weight: 500;
 }
 
-.ft-nl-box h4 {
+.ft-nl-box .ft-h {
   padding-bottom: 0;
   border-bottom: 0;
   margin-bottom: 14px;

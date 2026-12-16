@@ -24,6 +24,7 @@
 
   {%- if search.performed -%}
     {%- paginate search.results by 24 -%}
+      <h2 class="sr-only">{{ 'femminari.collection.grid_heading' | t }}</h2>
       <div class="g4 prod-grid">
         {%- for item in search.results -%}
           {%- if item.object_type == 'product' -%}

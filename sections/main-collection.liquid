@@ -188,6 +188,7 @@
   </div>
 
   {%- paginate collection.products by per_page -%}
+    <h2 class="sr-only">{{ 'femminari.collection.grid_heading' | t }}</h2>
     <div class="g4 prod-grid" id="gr">
       {%- if collection.products.size > 0 -%}
         {%- for product in collection.products -%}
