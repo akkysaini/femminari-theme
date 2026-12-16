@@ -2,7 +2,7 @@
   --iv: #F9F6F2;
   --ink: #1F1410;
   --or: #EAB325;
-  --ot: #9E740B;
+  --ot: #876308; /* text gold: 5.1:1 on ivory, 4.6:1 on beige (WCAG AA) */
   --ruby: #7E1628;
   --gold: #F4CF67;
   --hl: #FCC522;
@@ -3204,20 +3204,6 @@ h2 {
 
 #ts.on {
   opacity: 1;
-}
-
-/* Shopify Inbox stacking below sticky ATC strip */
-inbox-online-store-chat,
-#ShopifyChat,
-#shopify-chat,
-iframe#ShopifyChat,
-[id^="shopify-chat"] {
-  z-index: 18 !important;
-}
-
-inbox-online-store-chat[is-open="true"],
-#ShopifyChat[is-open="true"] {
-  z-index: 55 !important;
 }
 
 /* WhatsApp FAB */
