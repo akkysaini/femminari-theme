@@ -83,6 +83,8 @@
       assign org_logo = settings.logo | image_url: width: 600 | prepend: 'https:'
     endif
     assign instagram = settings.fn_instagram_url | default: 'https://www.instagram.com/femminari/'
+    # Built here: a closing brace inside an output tag would end the tag early.
+    assign search_target = shop.url | append: routes.search_url | append: '?q={search_term_string}'
   -%}
   <script type="application/ld+json">
     {
@@ -106,7 +108,7 @@
           "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
           "potentialAction": {
             "@type": "SearchAction",
-            "target": {{ shop.url | append: routes.search_url | append: '?q={search_term_string}' | json }},
+            "target": {{ search_target | json }},
             "query-input": "required name=search_term_string"
           }
         }
