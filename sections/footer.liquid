@@ -10,10 +10,12 @@
 -%}
 {%- comment -%} URL settings point at full-size files: build CDN-resized srcsets. {%- endcomment -%}
 {%- capture logo_srcset -%}{%- if settings.logo == blank -%}{% render 'cdn-srcset', url: logo_url, widths: '160,240,320,480' %}{%- endif -%}{%- endcapture -%}
+{%- capture pay_srcset -%}{% render 'cdn-srcset', url: section.settings.payment_icons_url, widths: '280,560,768' %}{%- endcapture -%}
 {%- capture art_srcset -%}{%- if section.settings.heritage_artwork == blank -%}{% render 'cdn-srcset', url: artwork_url, widths: '480,768,1080,1440,1800,2172' %}{%- endif -%}{%- endcapture -%}
 {%- liquid
   assign logo_srcset = logo_srcset | strip
   assign art_srcset = art_srcset | strip
+  assign pay_srcset = pay_srcset | strip
   # Contact column: number as +91 99993 84431 when it is an Indian mobile.
   assign wa_number = settings.fn_whatsapp_number | remove: '+' | remove: ' '
   assign support_email = settings.fn_atelier_email
@@ -252,7 +254,10 @@
         <img
           class="ft-pay"
           src="{{ section.settings.payment_icons_url }}"
-          alt="Accepted payment methods"
+          {% if pay_srcset != blank %}
+            srcset="{{ pay_srcset }}" sizes="280px"
+          {% endif %}
+          alt="Accepted payment methods: PhonePe, Google Pay, Paytm, RuPay, Visa, Mastercard"
           width="280"
           height="24"
           loading="lazy"
@@ -431,7 +436,7 @@
       "type": "text",
       "id": "payment_icons_url",
       "label": "Payment icons image URL",
-      "default": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp"
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/femminari-payment-icons.webp?v=1797708111"
     },
     {
       "type": "image_picker",
