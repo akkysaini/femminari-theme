@@ -1,0 +1,675 @@
+{% comment %}
+  Section contract.
+  The About page (templates/page.about.json): hero, beliefs (pillar blocks), craft,
+  collection cards (mood blocks), limited edition, founder story and a closing note.
+  Images come from image pickers, or from Shopify Files URLs when none is picked.
+  @example
+  <!-- Online Store > Customize > Pages > About -->
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+-%}
+
+{% stylesheet %}
+  .w.abx-hero { padding-top: 56px; padding-bottom: 88px; }
+  .abx-hero-g { display: grid; grid-template-columns: 1.05fr 1fr; gap: 72px; align-items: center; }
+  .abx-hero h1 { font-size: clamp(44px, 5.4vw, 78px); line-height: 1.02; letter-spacing: -.01em; }
+  .abx-intro { font-size: 19px; line-height: 1.65; color: #4B3D34; max-width: 520px; margin: 0 0 34px; }
+  .abx-col { position: relative; padding: 0 0 64px 64px; }
+  .ph.abx-col-main { aspect-ratio: 4 / 5; border-radius: 20px; }
+  .ph.abx-col-acc { position: absolute; left: 0; bottom: 0; width: 48%; aspect-ratio: 3 / 2; border: 6px solid var(--iv); border-radius: 18px; box-shadow: 0 18px 44px rgba(31, 20, 16, .18); }
+  .abx-tag { position: absolute; top: 28px; left: 92px; background: #fff; border: 1px solid var(--ln); border-radius: 999px; padding: 10px 20px; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 19px; line-height: 1.2; box-shadow: 0 10px 26px rgba(31, 20, 16, .1); transform: rotate(-3deg); }
+
+  .abx-sub { max-width: 680px; margin: 0 auto; color: var(--mu); font-size: 17px; }
+  .abx-pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 52px; text-align: left; }
+  .abx-pillar { padding: 28px 24px; border: 1px solid var(--ln); border-radius: 16px; background: var(--iv); }
+  .abx-pillar .trust-ic { width: 46px; height: 46px; }
+  .abx-pillar h3 { font-size: 25px; margin: 18px 0 6px; }
+  .abx-pillar p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--mu); }
+
+  .abx-r11 { aspect-ratio: 1 / 1; }
+  .abx-r45 { aspect-ratio: 4 / 5; }
+  .abx-craft-body p:last-child { margin-bottom: 0; }
+  .abx-pm { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 30px; }
+  .abx-pm > div { background: #fff; border: 1px solid var(--ln); border-radius: 14px; padding: 20px 22px; }
+  .abx-pm .eye { margin-bottom: 8px; font-size: 11px; }
+  .split .abx-pm p { margin: 0; font-size: 15.5px; line-height: 1.5; }
+
+  .abx-hd { max-width: 760px; margin: 0 auto; }
+  .abx-moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 48px; }
+  .abx-mood { display: block; }
+  .abx-mood .ph img { transition: transform .6s ease; }
+  .abx-mood:hover .ph img { transform: scale(1.04); }
+  .abx-mood h3 { font-size: 27px; margin: 16px 0 4px; }
+  .abx-mood p { margin: 0 0 10px; color: var(--mu); font-size: 14.5px; line-height: 1.5; }
+  .abx-more { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ot); }
+  .abx-mood:hover .abx-more { text-decoration: underline; text-underline-offset: 4px; }
+
+  #founder { scroll-margin-top: 90px; }
+  .split .abx-quote { margin: 28px 0; padding-left: 22px; border-left: 2px solid var(--or); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 32px; line-height: 1.25; color: var(--ink); }
+  .abx-story p:last-child { margin-bottom: 0; }
+  .abx-sign { display: flex; flex-direction: column; margin-top: 30px; }
+  .abx-sign b { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 42px; line-height: 1; }
+  .abx-sign span { margin-top: 8px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--mu); }
+
+  .abx-close-in { max-width: 1120px; margin: 0 auto; padding: 72px 48px; border: 1px solid var(--ln); border-radius: 22px; background: radial-gradient(120% 90% at 50% 0%, #F3EAE0 0%, #fff 72%); }
+  .abx-close .lead { font-style: italic; }
+  .abx-cta { margin-top: 30px; }
+  .abx-cta .btn { margin: 6px; }
+
+  @media (max-width: 860px) {
+    .w.abx-hero { padding-top: 28px; padding-bottom: 52px; }
+    .abx-hero-g { grid-template-columns: 1fr; gap: 36px; }
+    .abx-intro { font-size: 17px; margin-bottom: 26px; }
+    .abx-col { padding: 0 0 40px 30px; }
+    .ph.abx-col-acc { width: 52%; border-width: 4px; }
+    .abx-tag { top: 14px; left: 44px; padding: 8px 14px; font-size: 15px; }
+    .abx-pillars { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; }
+    .abx-pillar { padding: 18px 16px; }
+    .abx-pillar .trust-ic { width: 40px; height: 40px; }
+    .abx-pillar h3 { font-size: 21px; margin-top: 14px; }
+    .abx-pillar p { font-size: 13.5px; }
+    .abx-pm { grid-template-columns: 1fr; gap: 12px; }
+    .abx-moods { grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px; }
+    .abx-mood h3 { font-size: 21px; margin-top: 12px; }
+    .abx-mood p { font-size: 13.5px; }
+    .split .abx-quote { font-size: 26px; margin: 22px 0; }
+    .abx-sign b { font-size: 36px; }
+    .abx-close-in { padding: 44px 22px; border-radius: 18px; }
+  }
+{% endstylesheet %}
+
+{%- comment -%} 1. Hero {%- endcomment -%}
+<section class="w abx-hero">
+  <div class="abx-hero-g">
+    <div>
+      {%- if s.hero_eyebrow != blank -%}
+        <div class="eye">{{ s.hero_eyebrow | escape }}</div>
+      {%- endif -%}
+      <h1>{% render 'hl-text', text: s.hero_heading %}</h1>
+      <div class="rule"></div>
+      {%- if s.hero_intro != blank -%}
+        <p class="abx-intro">{{ s.hero_intro | escape }}</p>
+      {%- endif -%}
+      <a class="btn bk" href="{{ routes.all_products_collection_url }}">
+        {{- s.hero_button_label | escape -}}
+      </a>
+      <a class="btn" href="#founder">Meet the founder</a>
+    </div>
+
+    <div class="abx-col">
+      <div class="ph abx-col-main">
+        {% render 'cdn-image',
+          image: s.hero_image,
+          url: s.hero_image_url,
+          alt: 'Model wearing a stack of FemmiNari gold bangles',
+          widths: '480,720,960,1200',
+          sizes: '(max-width: 860px) 86vw, 600px',
+          width: 1086,
+          height: 1448,
+          eager: true
+        %}
+      </div>
+      <div class="ph abx-col-acc">
+        {% render 'cdn-image',
+          image: s.hero_accent,
+          url: s.hero_accent_url,
+          alt: 'Bride with mehndi wearing gold bangles',
+          widths: '360,540,720',
+          sizes: '(max-width: 860px) 46vw, 300px',
+          width: 1536,
+          height: 1024
+        %}
+      </div>
+      {%- if s.hero_tag != blank -%}
+        <p class="abx-tag">{{ s.hero_tag | escape }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{%- comment -%} 2. What we believe {%- endcomment -%}
+<div class="band band-w">
+  <section class="w sec ctr">
+    {%- if s.belief_eyebrow != blank -%}
+      <div class="eye">{{ s.belief_eyebrow | escape }}</div>
+    {%- endif -%}
+    <p class="lead">{% render 'hl-text', text: s.belief_lead %}</p>
+    <div class="rule"></div>
+    {%- if s.belief_text != blank -%}
+      <p class="abx-sub">{{ s.belief_text | escape }}</p>
+    {%- endif -%}
+
+    <div class="abx-pillars">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'pillar' -%}
+          <div class="abx-pillar" {{ block.shopify_attributes }}>
+            <span class="trust-ic" aria-hidden="true">{% render 'icon', name: block.settings.icon, size: 22 %}</span>
+            <h3>{{ block.settings.title | escape }}</h3>
+            <p>{{ block.settings.text | escape }}</p>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+</div>
+
+{%- comment -%} 3. Craft, purpose and mission {%- endcomment -%}
+<div class="band band-warm">
+  <section class="w sec">
+    <div class="split">
+      <div class="ph abx-r11">
+        {% render 'cdn-image',
+          image: s.craft_image,
+          url: s.craft_image_url,
+          alt: 'Artisan hand-painting an enamel bangle',
+          widths: '480,720,960,1200',
+          sizes: '(max-width: 860px) 92vw, 46vw',
+          width: 1254,
+          height: 1254
+        %}
+      </div>
+      <div>
+        {%- if s.craft_eyebrow != blank -%}
+          <div class="eye">{{ s.craft_eyebrow | escape }}</div>
+        {%- endif -%}
+        <h2>{% render 'hl-text', text: s.craft_heading %}</h2>
+        <div class="rule"></div>
+        <div class="abx-craft-body">{{ s.craft_body }}</div>
+        <div class="abx-pm">
+          <div>
+            <div class="eye">Our purpose</div>
+            <p>{{ s.purpose | escape }}</p>
+          </div>
+          <div>
+            <div class="eye">Our mission</div>
+            <p>{{ s.mission | escape }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{%- comment -%} 4. Collections for every mood {%- endcomment -%}
+<div class="band">
+  <section class="w sec">
+    <div class="abx-hd ctr">
+      {%- if s.moods_eyebrow != blank -%}
+        <div class="eye">{{ s.moods_eyebrow | escape }}</div>
+      {%- endif -%}
+      <h2>{% render 'hl-text', text: s.moods_heading %}</h2>
+      <div class="rule"></div>
+      {%- if s.moods_text != blank -%}
+        <p class="abx-sub">{{ s.moods_text | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="abx-moods">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'mood' -%}
+          {%- liquid
+            assign c = block.settings.collection
+            assign mood_title = block.settings.title | default: c.title
+            assign mood_url = routes.all_products_collection_url
+            if c != blank
+              assign mood_url = c.url
+            endif
+          -%}
+          <a class="abx-mood" href="{{ mood_url }}" {{ block.shopify_attributes }}>
+            <div class="ph abx-r45">
+              {% render 'cdn-image',
+                image: block.settings.image,
+                url: block.settings.image_url,
+                alt: mood_title,
+                widths: '360,540,720',
+                sizes: '(max-width: 860px) 46vw, 25vw',
+                width: 1086,
+                height: 1448
+              %}
+            </div>
+            <h3>{{ mood_title | escape }}</h3>
+            <p>{{ block.settings.text | escape }}</p>
+            <span class="abx-more">Explore {% render 'icon', name: 'arrow-right', size: 14 %}</span>
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+</div>
+
+{%- comment -%} 5. Limited edition {%- endcomment -%}
+<div class="band band-w">
+  <section class="w sec">
+    <div class="ltd">
+      <div class="tx">
+        <div class="eye">Limited edition</div>
+        <h2>{{ s.ltd_heading | escape }}</h2>
+        <p>{{ s.ltd_text | escape }}</p>
+        <a class="btn bo" href="{{ routes.collections_url }}/limited-edition">
+          {{- s.ltd_button_label | escape -}}
+        </a>
+      </div>
+      <div class="ph">
+        {% render 'cdn-image',
+          image: s.ltd_image,
+          url: s.ltd_image_url,
+          alt: 'Limited edition Kundan bangles on burgundy velvet',
+          widths: '480,720,960,1200',
+          sizes: '(max-width: 860px) 92vw, 46vw',
+          width: 1254,
+          height: 1254
+        %}
+      </div>
+    </div>
+  </section>
+</div>
+
+{%- comment -%} 6. Founder {%- endcomment -%}
+<div class="band band-warm" id="founder">
+  <section class="w sec">
+    <div class="split">
+      <div class="ph abx-r45">
+        {% render 'cdn-image',
+          image: s.founder_image,
+          url: s.founder_image_url,
+          alt: 'Nandini, founder of FemmiNari',
+          widths: '480,720,960,1200',
+          sizes: '(max-width: 860px) 92vw, 46vw',
+          width: 1122,
+          height: 1402
+        %}
+      </div>
+      <div>
+        <div class="eye">From the founder</div>
+        <h2>{% render 'hl-text', text: s.founder_heading %}</h2>
+        <div class="rule"></div>
+        <div class="abx-story">{{ s.founder_story_1 }}</div>
+        {%- if s.founder_quote != blank -%}
+          <p class="abx-quote">{{ s.founder_quote | escape }}</p>
+        {%- endif -%}
+        <div class="abx-story">{{ s.founder_story_2 }}</div>
+        <div class="abx-sign">
+          <b>{{ s.founder_name | escape }}</b>
+          <span>{{ s.founder_role | escape }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{%- comment -%} 7. Closing {%- endcomment -%}
+<section class="w sec ctr abx-close">
+  <div class="abx-close-in">
+    {%- if s.close_eyebrow != blank -%}
+      <div class="eye">{{ s.close_eyebrow | escape }}</div>
+    {%- endif -%}
+    <p class="lead">{{ s.close_lead | escape }}</p>
+    <div class="rule"></div>
+    {%- if s.close_text != blank -%}
+      <p class="abx-sub">{{ s.close_text | escape }}</p>
+    {%- endif -%}
+    <div class="abx-cta">
+      <a class="btn bk" href="{{ routes.all_products_collection_url }}">Shop all bangles</a>
+      <a class="btn" href="/pages/contact">Say hello</a>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "FemmiNari About",
+  "class": "fn-about",
+  "enabled_on": {
+    "templates": [
+      "page"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Hero"
+    },
+    {
+      "type": "paragraph",
+      "content": "In headings, wrap a word in *asterisks* to set it in gold italic."
+    },
+    {
+      "type": "text",
+      "id": "hero_eyebrow",
+      "label": "Eyebrow",
+      "default": "Our story"
+    },
+    {
+      "type": "text",
+      "id": "hero_heading",
+      "label": "Heading",
+      "default": "Bangles are never *just* bangles."
+    },
+    {
+      "type": "textarea",
+      "id": "hero_intro",
+      "label": "Intro",
+      "default": "They’re an expression, a feeling and the finishing touch that makes an entire look. Welcome to FemmiNari, where India’s love affair with bangles meets a contemporary point of view."
+    },
+    {
+      "type": "text",
+      "id": "hero_button_label",
+      "label": "Button label",
+      "default": "Shop all bangles"
+    },
+    {
+      "type": "text",
+      "id": "hero_tag",
+      "label": "Tag on the image",
+      "default": "No such thing as too many bangles."
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Main image (portrait)"
+    },
+    {
+      "type": "text",
+      "id": "hero_image_url",
+      "label": "Main image URL (used when no image is picked)",
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-champagne-hearts-on-model.png?v=1796576261"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_accent",
+      "label": "Small overlapping image (landscape)"
+    },
+    {
+      "type": "text",
+      "id": "hero_accent_url",
+      "label": "Small image URL (used when no image is picked)",
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Bridal_Mehndi_and_Golden_Bangles.png?v=1797354852"
+    },
+    {
+      "type": "header",
+      "content": "What we believe"
+    },
+    {
+      "type": "text",
+      "id": "belief_eyebrow",
+      "label": "Eyebrow",
+      "default": "What we believe"
+    },
+    {
+      "type": "textarea",
+      "id": "belief_lead",
+      "label": "Statement",
+      "default": "Inspired by India’s love affair with bangles, we bring together beautiful designs, thoughtful details and a *contemporary* point of view."
+    },
+    {
+      "type": "textarea",
+      "id": "belief_text",
+      "label": "Text",
+      "default": "We celebrate the artistry and heritage behind this timeless piece of Indian culture, while exploring all the ways it can be reimagined, styled and worn today."
+    },
+    {
+      "type": "header",
+      "content": "Craft"
+    },
+    {
+      "type": "image_picker",
+      "id": "craft_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "craft_image_url",
+      "label": "Image URL (used when no image is picked)",
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Artisan_Painting_an_Enamel_Bangle.png?v=1795823707"
+    },
+    {
+      "type": "text",
+      "id": "craft_eyebrow",
+      "label": "Eyebrow",
+      "default": "Heritage, reimagined"
+    },
+    {
+      "type": "text",
+      "id": "craft_heading",
+      "label": "Heading",
+      "default": "Rooted in craft. Made for *now*."
+    },
+    {
+      "type": "richtext",
+      "id": "craft_body",
+      "label": "Text",
+      "default": "<p>Rooted in centuries of handcrafted heritage, FemmiNari was born to honour the artisans whose hands transform raw metal into wearable art. Each bangle carries a story of rebirth, where ancient Indian craft traditions meet the language of contemporary luxury.</p><p>This is not merely jewellery. It is heritage, reimagined for the radiant modern woman.</p>"
+    },
+    {
+      "type": "textarea",
+      "id": "purpose",
+      "label": "Our purpose",
+      "default": "To celebrate feminine strength through timeless artisanal elegance."
+    },
+    {
+      "type": "textarea",
+      "id": "mission",
+      "label": "Our mission",
+      "default": "To craft exquisite bangles that honour the richness of Indian artisanal tradition while embracing contemporary luxury."
+    },
+    {
+      "type": "header",
+      "content": "Collections"
+    },
+    {
+      "type": "text",
+      "id": "moods_eyebrow",
+      "label": "Eyebrow",
+      "default": "The collections"
+    },
+    {
+      "type": "text",
+      "id": "moods_heading",
+      "label": "Heading",
+      "default": "A little FemmiNari for every *mood*"
+    },
+    {
+      "type": "textarea",
+      "id": "moods_text",
+      "label": "Text",
+      "default": "From everyday stacks to statement kadas and wedding-worthy creations, there’s a piece for every moment and every version of you."
+    },
+    {
+      "type": "header",
+      "content": "Limited edition"
+    },
+    {
+      "type": "text",
+      "id": "ltd_heading",
+      "label": "Heading",
+      "default": "Made once. Never recreated."
+    },
+    {
+      "type": "textarea",
+      "id": "ltd_text",
+      "label": "Text",
+      "default": "For those who love owning something truly special, our limited-edition creations are made just once, making that particular FemmiNari stack entirely yours."
+    },
+    {
+      "type": "text",
+      "id": "ltd_button_label",
+      "label": "Button label",
+      "default": "Shop limited edition"
+    },
+    {
+      "type": "image_picker",
+      "id": "ltd_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "ltd_image_url",
+      "label": "Image URL (used when no image is picked)",
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png?v=1795821469"
+    },
+    {
+      "type": "header",
+      "content": "Founder"
+    },
+    {
+      "type": "image_picker",
+      "id": "founder_image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "founder_image_url",
+      "label": "Image URL (used when no image is picked)",
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Bangle_Artisan_in_a_Warm_Studio.png?v=1795821696"
+    },
+    {
+      "type": "text",
+      "id": "founder_heading",
+      "label": "Heading",
+      "default": "The girl *behind* the bangles."
+    },
+    {
+      "type": "richtext",
+      "id": "founder_story_1",
+      "label": "Story, before the quote",
+      "default": "<p>Hi, I’m Nandini, founder of FemmiNari, a girl with a soft spot for pretty bangles, big dreams and the belief that getting dressed should always be a little fun.</p><p>My love affair with bangles goes way back to my 16th birthday, when I received a pair of green and pink bangles from my dad. Such a little thing, but I still remember how they made me feel: beautiful, and never wanting to take them off.</p><p>Years later, a Sunday conversation with my Papa turned that love into a much bigger dream: taking India’s beautiful bangle culture beyond borders and giving it a place in the world of contemporary fashion.</p>"
+    },
+    {
+      "type": "text",
+      "id": "founder_quote",
+      "label": "Quote",
+      "default": "And just like that, FemmiNari happened."
+    },
+    {
+      "type": "richtext",
+      "id": "founder_story_2",
+      "label": "Story, after the quote",
+      "default": "<p>Today, this brand is my little way of celebrating the woman who loves to dress up, stand out, experiment and never wait for an occasion to feel special.</p><p>If you ask me, there’s no such thing as too many bangles. Welcome to my world!</p>"
+    },
+    {
+      "type": "text",
+      "id": "founder_name",
+      "label": "Signature",
+      "default": "Nandini"
+    },
+    {
+      "type": "text",
+      "id": "founder_role",
+      "label": "Role",
+      "default": "Founder, FemmiNari"
+    },
+    {
+      "type": "header",
+      "content": "Closing"
+    },
+    {
+      "type": "text",
+      "id": "close_eyebrow",
+      "label": "Eyebrow",
+      "default": "A little feeling we believe in"
+    },
+    {
+      "type": "textarea",
+      "id": "close_lead",
+      "label": "Statement",
+      "default": "Somewhere between the colours, the details and that one stack you just can’t stop looking at, your heart knows what it loves before your hands ever reach for it."
+    },
+    {
+      "type": "textarea",
+      "id": "close_text",
+      "label": "Text",
+      "default": "Keeping the love for bangles alive across generations, from the women who have cherished them for years to a whole new generation making them their own."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "pillar",
+      "name": "Belief",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "gem",
+              "label": "Gem"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "made-in-india",
+              "label": "Made in India"
+            },
+            {
+              "value": "premium-quality",
+              "label": "Premium quality"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            }
+          ],
+          "default": "gem"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Indian at heart"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "The artistry of India’s bangle culture, styled for the way you dress today."
+        }
+      ]
+    },
+    {
+      "type": "mood",
+      "name": "Collection card",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title (defaults to the collection title)"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "image_url",
+          "label": "Image URL (used when no image is picked)"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

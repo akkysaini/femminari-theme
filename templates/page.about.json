@@ -1,12 +1,88 @@
 {
   "sections": {
     "main": {
-      "type": "main-page",
-      "settings": {
-        "eyebrow": "Our story",
-        "heading": "Heritage, reimagined for the radiant modern woman.",
-        "show_brand_story": true
-      }
+      "type": "main-about",
+      "blocks": {
+        "pillar-heritage": {
+          "type": "pillar",
+          "settings": {
+            "icon": "gem",
+            "title": "Indian at heart",
+            "text": "The artistry of India’s bangle culture, styled for the way you dress today."
+          }
+        },
+        "pillar-generations": {
+          "type": "pillar",
+          "settings": {
+            "icon": "heart",
+            "title": "For every generation",
+            "text": "For the women who’ve cherished bangles for years, and a new generation making them their own."
+          }
+        },
+        "pillar-occasion": {
+          "type": "pillar",
+          "settings": {
+            "icon": "star",
+            "title": "No occasion needed",
+            "text": "Dress up, stand out, experiment. Sometimes the occasion is simply feeling good about yourself."
+          }
+        },
+        "pillar-borders": {
+          "type": "pillar",
+          "settings": {
+            "icon": "made-in-india",
+            "title": "From India, to the world",
+            "text": "Taking India’s beautiful bangle culture beyond borders, into the world of contemporary fashion."
+          }
+        },
+        "mood-everyday": {
+          "type": "mood",
+          "settings": {
+            "collection": "everyday-stacks",
+            "title": "Everyday Stacks",
+            "text": "Light, easy stacks for coffee runs, work days and everything in between.",
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-blush-drops-on-model.png?v=1796576261"
+          }
+        },
+        "mood-kadas": {
+          "type": "mood",
+          "settings": {
+            "collection": "statement-kadas",
+            "title": "Statement Kadas",
+            "text": "One wrist, all the attention. Bold pieces that finish the look.",
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-crystal-drops-lifestyle.png?v=1796576261"
+          }
+        },
+        "mood-bridal": {
+          "type": "mood",
+          "settings": {
+            "collection": "bridal-wedding",
+            "title": "Bridal & Wedding",
+            "text": "Wedding-worthy sets for brides, bridesmaids and every ceremony in between.",
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-golden-bells-lifestyle.png?v=1796576261"
+          }
+        },
+        "mood-gifting": {
+          "type": "mood",
+          "settings": {
+            "collection": "gifting",
+            "title": "Gifting",
+            "text": "Thoughtful gifts for a mother, daughter, sister, friend, or yourself.",
+            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Golden_Bangles_in_a_Romantic_Gift_Box.png?v=1797354970"
+          }
+        }
+      },
+      "block_order": [
+        "pillar-heritage",
+        "pillar-generations",
+        "pillar-occasion",
+        "pillar-borders",
+        "mood-everyday",
+        "mood-kadas",
+        "mood-bridal",
+        "mood-gifting"
+      ],
+      "settings": {}
     }
   },
   "order": [

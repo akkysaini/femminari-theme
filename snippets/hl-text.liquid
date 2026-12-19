@@ -1,0 +1,18 @@
+{% doc %}
+  Prints plain text, escaped, with every *word* between asterisks set in the
+  gold italic highlight (.hl) used across FemmiNari headings.
+
+  @param {string} text - Text such as 'Bangles are never *just* bangles.'
+
+  @example
+  <h2>{% render 'hl-text', text: section.settings.heading %}</h2>
+{% enddoc %}
+{%- assign parts = text | escape | split: '*' -%}
+{%- for part in parts -%}
+  {%- assign odd = forloop.index0 | modulo: 2 -%}
+  {%- if odd == 1 -%}
+    <span class="hl">{{ part }}</span>
+  {%- else -%}
+    {{ part }}
+  {%- endif -%}
+{%- endfor -%}
