@@ -1,7 +1,7 @@
 {% comment %}
   Section contract.
   The About page (templates/page.about.json): hero, beliefs (pillar blocks), craft,
-  collection cards (mood blocks), limited edition, founder story and a closing note.
+  limited edition, founder story and a closing note.
   Images come from image pickers, or from Shopify Files URLs when none is picked.
   @example
   <!-- Online Store > Customize > Pages > About -->
@@ -35,15 +35,6 @@
   .abx-pm .eye { margin-bottom: 8px; font-size: 11px; }
   .split .abx-pm p { margin: 0; font-size: 15.5px; line-height: 1.5; }
 
-  .abx-hd { max-width: 760px; margin: 0 auto; }
-  .abx-moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 48px; }
-  .abx-mood { display: block; }
-  .abx-mood .ph img { transition: transform .6s ease; }
-  .abx-mood:hover .ph img { transform: scale(1.04); }
-  .abx-mood h3 { font-size: 27px; margin: 16px 0 4px; }
-  .abx-mood p { margin: 0 0 10px; color: var(--mu); font-size: 14.5px; line-height: 1.5; }
-  .abx-more { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ot); }
-  .abx-mood:hover .abx-more { text-decoration: underline; text-underline-offset: 4px; }
 
   #founder { scroll-margin-top: 90px; }
   .split .abx-quote { margin: 28px 0; padding-left: 22px; border-left: 2px solid var(--or); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 32px; line-height: 1.25; color: var(--ink); }
@@ -70,9 +61,6 @@
     .abx-pillar h3 { font-size: 21px; margin-top: 14px; }
     .abx-pillar p { font-size: 13.5px; }
     .abx-pm { grid-template-columns: 1fr; gap: 12px; }
-    .abx-moods { grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px; }
-    .abx-mood h3 { font-size: 21px; margin-top: 12px; }
-    .abx-mood p { font-size: 13.5px; }
     .split .abx-quote { font-size: 26px; margin: 22px 0; }
     .abx-sign b { font-size: 36px; }
     .abx-close-in { padding: 44px 22px; border-radius: 18px; }
@@ -191,54 +179,7 @@
   </section>
 </div>
 
-{%- comment -%} 4. Collections for every mood {%- endcomment -%}
-<div class="band">
-  <section class="w sec">
-    <div class="abx-hd ctr">
-      {%- if s.moods_eyebrow != blank -%}
-        <div class="eye">{{ s.moods_eyebrow | escape }}</div>
-      {%- endif -%}
-      <h2>{% render 'hl-text', text: s.moods_heading %}</h2>
-      <div class="rule"></div>
-      {%- if s.moods_text != blank -%}
-        <p class="abx-sub">{{ s.moods_text | escape }}</p>
-      {%- endif -%}
-    </div>
-
-    <div class="abx-moods">
-      {%- for block in section.blocks -%}
-        {%- if block.type == 'mood' -%}
-          {%- liquid
-            assign c = block.settings.collection
-            assign mood_title = block.settings.title | default: c.title
-            assign mood_url = routes.all_products_collection_url
-            if c != blank
-              assign mood_url = c.url
-            endif
-          -%}
-          <a class="abx-mood" href="{{ mood_url }}" {{ block.shopify_attributes }}>
-            <div class="ph abx-r45">
-              {% render 'cdn-image',
-                image: block.settings.image,
-                url: block.settings.image_url,
-                alt: mood_title,
-                widths: '360,540,720',
-                sizes: '(max-width: 860px) 46vw, 25vw',
-                width: 1086,
-                height: 1448
-              %}
-            </div>
-            <h3>{{ mood_title | escape }}</h3>
-            <p>{{ block.settings.text | escape }}</p>
-            <span class="abx-more">Explore {% render 'icon', name: 'arrow-right', size: 14 %}</span>
-          </a>
-        {%- endif -%}
-      {%- endfor -%}
-    </div>
-  </section>
-</div>
-
-{%- comment -%} 5. Limited edition {%- endcomment -%}
+{%- comment -%} 4. Limited edition {%- endcomment -%}
 <div class="band band-w">
   <section class="w sec">
     <div class="ltd">
@@ -265,7 +206,7 @@
   </section>
 </div>
 
-{%- comment -%} 6. Founder {%- endcomment -%}
+{%- comment -%} 5. Founder {%- endcomment -%}
 <div class="band band-warm" id="founder">
   <section class="w sec">
     <div class="split">
@@ -298,7 +239,7 @@
   </section>
 </div>
 
-{%- comment -%} 7. Closing {%- endcomment -%}
+{%- comment -%} 6. Closing {%- endcomment -%}
 <section class="w sec ctr abx-close">
   <div class="abx-close-in">
     {%- if s.close_eyebrow != blank -%}
@@ -452,28 +393,6 @@
       "id": "mission",
       "label": "Our mission",
       "default": "To craft exquisite bangles that honour the richness of Indian artisanal tradition while embracing contemporary luxury."
-    },
-    {
-      "type": "header",
-      "content": "Collections"
-    },
-    {
-      "type": "text",
-      "id": "moods_eyebrow",
-      "label": "Eyebrow",
-      "default": "The collections"
-    },
-    {
-      "type": "text",
-      "id": "moods_heading",
-      "label": "Heading",
-      "default": "A little FemmiNari for every *mood*"
-    },
-    {
-      "type": "textarea",
-      "id": "moods_text",
-      "label": "Text",
-      "default": "From everyday stacks to statement kadas and wedding-worthy creations, there’s a piece for every moment and every version of you."
     },
     {
       "type": "header",
@@ -635,38 +554,6 @@
           "id": "text",
           "label": "Text",
           "default": "The artistry of India’s bangle culture, styled for the way you dress today."
-        }
-      ]
-    },
-    {
-      "type": "mood",
-      "name": "Collection card",
-      "limit": 4,
-      "settings": [
-        {
-          "type": "collection",
-          "id": "collection",
-          "label": "Collection"
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Title (defaults to the collection title)"
-        },
-        {
-          "type": "text",
-          "id": "text",
-          "label": "Text"
-        },
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Image"
-        },
-        {
-          "type": "text",
-          "id": "image_url",
-          "label": "Image URL (used when no image is picked)"
         }
       ]
     }
