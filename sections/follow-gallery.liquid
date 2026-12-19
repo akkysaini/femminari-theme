@@ -11,10 +11,7 @@
   <section class="w sec">
     <div class="sh">
       <h2>
-        {{ section.settings.heading_before | escape }}
-        {%- if section.settings.heading_highlight != blank -%}
-          <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
-        {%- endif -%}
+        {% render 'hl-heading', before: section.settings.heading_before, highlight: section.settings.heading_highlight %}
       </h2>
       {%- if section.settings.handle_label != blank -%}
         <a href="{{ section.settings.handle_link | default: '/pages/contact' }}">

@@ -1,0 +1,244 @@
+{% comment %}
+  Section contract.
+  Tabbed product showcase for the home page: one tab per collection block, switched in
+  place without a page load. Desktop shows two rows of four; mobile a 2 × 2 grid.
+  Panels are server-rendered, so every product link works before or without JavaScript.
+  @example
+  <!-- templates/index.json → bestseller_tabs -->
+{% endcomment %}
+{%- liquid
+  assign band_class = 'band'
+  if section.settings.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif section.settings.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+  assign tabs_id = 'ptabs-' | append: section.id
+-%}
+
+{% stylesheet %}
+  .ptabs-hd { text-align: center; max-width: 760px; margin: 0 auto 26px; }
+  .ptabs-hd .rule { margin: 16px auto 18px; }
+  .ptabs-sub { margin: 0; color: var(--mu); font-size: 16px; }
+  .ptabs-list { display: flex; justify-content: center; gap: 8px; margin: 0 0 30px; padding: 0; }
+  .ptabs-tab { flex-shrink: 0; padding: 10px 20px; border: 1px solid var(--ln); border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 500; letter-spacing: .04em; color: var(--ink); cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+  .ptabs-tab:hover { border-color: var(--ot); }
+  .ptabs-tab[aria-selected='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .ptabs-tab:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  .ptabs-panel[hidden] { display: none; }
+  .ptabs-panel .g4 { gap: 22px; }
+  .ptabs-more { margin-top: 30px; text-align: center; }
+  .ptabs-more .btn { margin: 0; }
+  .ptabs-empty { text-align: center; color: var(--mu); }
+
+  @media (max-width: 860px) {
+    .ptabs-hd { margin-bottom: 18px; }
+    .ptabs-hd h2 { font-size: 30px; }
+    .ptabs-sub { font-size: 14.5px; }
+    .ptabs-list { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * clamp(18px, 3.5vw, 56px)) 20px; padding: 2px clamp(18px, 3.5vw, 56px); }
+    .ptabs-list::-webkit-scrollbar { display: none; }
+    .ptabs-tab { padding: 9px 16px; font-size: 12.5px; }
+    .ptabs-panel .g4 { gap: 12px; }
+    .ptabs-panel .g4 > :nth-child(n + 5) { display: none; }
+    .ptabs-more { margin-top: 22px; }
+  }
+{% endstylesheet %}
+
+<div class="{{ band_class }}">
+  <section class="w sec" data-fn-tabs>
+    <div class="ptabs-hd">
+      {%- if section.settings.eyebrow != blank -%}
+        <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+      {%- endif -%}
+      <h2>{% render 'hl-text', text: section.settings.heading %}</h2>
+      <div class="rule"></div>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="ptabs-sub">{{ section.settings.subtitle | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 1 -%}
+      <div class="ptabs-list" role="tablist" aria-label="{{ section.settings.heading | remove: '*' | escape }}">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign col = block.settings.collection | default: collections.all
+            assign tab_label = block.settings.label | default: col.title
+          -%}
+          <button
+            class="ptabs-tab"
+            type="button"
+            role="tab"
+            id="{{ tabs_id }}-tab-{{ forloop.index }}"
+            aria-controls="{{ tabs_id }}-panel-{{ forloop.index }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            {% unless forloop.first %}
+              tabindex="-1"
+            {% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            {{ tab_label | escape }}
+          </button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign col = block.settings.collection | default: collections.all
+        assign tab_label = block.settings.label | default: col.title
+      -%}
+      <div
+        class="ptabs-panel"
+        id="{{ tabs_id }}-panel-{{ forloop.index }}"
+        {% if section.blocks.size > 1 %}
+          role="tabpanel" aria-labelledby="{{ tabs_id }}-tab-{{ forloop.index }}" tabindex="0"
+        {% endif %}
+        {% unless forloop.first %}
+          hidden
+        {% endunless %}
+      >
+        {%- if col.products_count > 0 -%}
+          <div class="g4">
+            {%- for product in col.products limit: section.settings.products_limit -%}
+              {% render 'product-card', product: product, sizes: '(max-width: 860px) 46vw, 24vw' %}
+            {%- endfor -%}
+          </div>
+          <div class="ptabs-more">
+            <a class="btn" href="{{ col.url }}">
+              {%- if block.settings.button_label != blank -%}
+                {{ block.settings.button_label | escape }}
+              {%- else -%}
+                Shop all {{ tab_label | escape }}
+              {%- endif -%}
+            </a>
+          </div>
+        {%- else -%}
+          <p class="ptabs-empty">New pieces are on their way.</p>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </section>
+</div>
+
+<script>
+  (() => {
+    if (window.fnTabsReady) return;
+    window.fnTabsReady = true;
+
+    const select = (tab, focus) => {
+      const list = tab.closest('[role="tablist"]');
+      if (!list) return;
+      list.querySelectorAll('[role="tab"]').forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    };
+
+    document.addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-fn-tabs] [role="tab"]');
+      if (tab) select(tab, false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tab = e.target.closest('[data-fn-tabs] [role="tab"]');
+      if (!tab || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]')];
+      let i = tabs.indexOf(tab);
+      if (e.key === 'ArrowRight') i = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') i = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') i = 0;
+      else i = tabs.length - 1;
+      e.preventDefault();
+      select(tabs[i], true);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product tabs",
+  "class": "fn-ptabs",
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "white"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Most loved"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "info": "Wrap a word in *asterisks* to set it in gold italic.",
+      "default": "Our *bestsellers*"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "The stacks everyone keeps asking about."
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Products per tab",
+      "info": "Mobile shows the first four.",
+      "min": 4,
+      "max": 12,
+      "step": 4,
+      "default": 8
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection",
+          "info": "Leave empty for all products."
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Tab label (defaults to the collection title)"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label (defaults to “Shop all” + tab label)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product tabs",
+      "blocks": [
+        { "type": "tab", "settings": { "label": "All" } },
+        { "type": "tab", "settings": { "collection": "everyday-stacks" } },
+        { "type": "tab", "settings": { "collection": "statement-kadas" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

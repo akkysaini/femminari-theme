@@ -7,6 +7,61 @@
   endif
 -%}
 
+{% stylesheet %}
+  .tstrip { background: #fff; border-bottom: 1px solid var(--ln); overflow: hidden; }
+  .tstrip-row { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 auto; padding-block: 18px; list-style: none; }
+  .tstrip-it { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 16px; min-width: 0; }
+  .tstrip-it + .tstrip-it { border-left: 1px solid var(--ln); }
+  .tstrip-ic { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #F5ECE2; color: var(--ot); }
+  .tstrip-it b { display: block; font-size: 14px; font-weight: 500; line-height: 1.25; }
+  .tstrip-it small { display: block; margin-top: 1px; font-size: 12.5px; line-height: 1.35; color: var(--mu); }
+  .tstrip-dup { display: none; }
+
+  @media (max-width: 860px) {
+    .tstrip-row { display: flex; width: max-content; padding: 12px 0; animation: tstrip-run 26s linear infinite; }
+    .tstrip-dup { display: flex; }
+    .tstrip-it { flex: 0 0 auto; gap: 9px; padding: 0 20px; }
+    .tstrip-ic { width: 30px; height: 30px; }
+    .tstrip-ic svg { width: 15px; height: 15px; }
+    .tstrip-it b { font-size: 13px; white-space: nowrap; }
+    .tstrip-it small { display: none; }
+  }
+
+  @keyframes tstrip-run {
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  @media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+    .tstrip { overflow-x: auto; }
+    .tstrip-row { animation: none; }
+    .tstrip-dup { display: none; }
+  }
+{% endstylesheet %}
+
+{%- if section.settings.layout == 'strip' -%}
+  <div class="tstrip">
+    <ul class="w tstrip-row" role="list">
+      {%- for block in section.blocks -%}
+        <li class="tstrip-it" {{ block.shopify_attributes }}>
+          <span class="tstrip-ic" aria-hidden="true">{% render 'icon', name: block.settings.icon, size: 18 %}</span>
+          <span>
+            <b>{{ block.settings.title | escape }}</b>
+            {%- if block.settings.subtitle != blank -%}
+              <small>{{ block.settings.subtitle | escape }}</small>
+            {%- endif -%}
+          </span>
+        </li>
+      {%- endfor -%}
+      {%- comment -%} A second copy makes the mobile marquee loop without a gap; screen readers skip it. {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        <li class="tstrip-it tstrip-dup" aria-hidden="true">
+          <span class="tstrip-ic">{% render 'icon', name: block.settings.icon, size: 18 %}</span>
+          <span><b>{{ block.settings.title | escape }}</b></span>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+{%- else -%}
 <div class="{{ band_class }}">
   <section class="w sec ctr">
     {%- if section.settings.eyebrow != blank -%}
@@ -15,11 +70,7 @@
 
     {%- if section.settings.lead_before != blank or section.settings.lead_highlight != blank or section.settings.lead_after != blank -%}
       <p class="lead">
-        {{ section.settings.lead_before | escape }}
-        {%- if section.settings.lead_highlight != blank -%}
-          <span class="hl">{{ section.settings.lead_highlight | escape }}</span>
-        {%- endif -%}
-        {{ section.settings.lead_after | escape }}
+        {% render 'hl-heading', before: section.settings.lead_before, highlight: section.settings.lead_highlight, after: section.settings.lead_after %}
       </p>
     {%- endif -%}
 
@@ -48,6 +99,7 @@
     {%- endif -%}
   </section>
 </div>
+{%- endif -%}
 
 {% schema %}
 {
@@ -55,12 +107,38 @@
   "settings": [
     {
       "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "full",
+          "label": "Story with trust cards"
+        },
+        {
+          "value": "strip",
+          "label": "Slim trust strip"
+        }
+      ],
+      "default": "full",
+      "info": "The slim strip shows only the trust items, as one row under the hero."
+    },
+    {
+      "type": "select",
       "id": "band_surface",
       "label": "Background surface",
       "options": [
-        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
-        { "value": "white", "label": "White (#FFFFFF)" },
-        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+        {
+          "value": "ivory",
+          "label": "Ivory (#F9F6F2)"
+        },
+        {
+          "value": "white",
+          "label": "White (#FFFFFF)"
+        },
+        {
+          "value": "warm",
+          "label": "Warm Champagne (#F3EAE0)"
+        }
       ],
       "default": "white"
     },
@@ -111,10 +189,38 @@
           "id": "icon",
           "label": "Icon",
           "options": [
-            { "value": "star", "label": "Star" },
-            { "value": "gem", "label": "Gem" },
-            { "value": "gift", "label": "Gift" },
-            { "value": "shield", "label": "Shield" }
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "gem",
+              "label": "Gem"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "made-in-india",
+              "label": "Made in india"
+            },
+            {
+              "value": "premium-quality",
+              "label": "Premium quality"
+            }
           ],
           "default": "star"
         },

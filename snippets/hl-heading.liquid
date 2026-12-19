@@ -1,0 +1,31 @@
+{% doc %}
+  Prints a heading made of three settings, with the middle phrase in the gold italic
+  highlight (.hl), and exactly one space between the parts. No space goes before an
+  "after" part that starts with punctuation, so "rebirth" + "." stays "rebirth.".
+
+  @param {string} [before] - Text before the highlight
+  @param {string} [highlight] - Highlighted phrase
+  @param {string} [after] - Text after the highlight
+
+  @example
+  <h2>{% render 'hl-heading', before: 'Shop by', highlight: 'collection', after: '' %}</h2>
+{% enddoc %}
+{%- liquid
+  assign b = before | strip | escape
+  assign h = highlight | strip | escape
+  assign a = after | strip | escape
+  assign a_first = a | slice: 0
+  assign glue = ' '
+  if '.,!?:;)'  contains a_first and a_first != blank
+    assign glue = ''
+  endif
+-%}
+{{- b -}}
+{%- if h != blank -%}
+  {%- if b != blank -%}{{ ' ' }}{%- endif -%}
+  <span class="hl">{{ h }}</span>
+{%- endif -%}
+{%- if a != blank -%}
+  {%- if b != blank or h != blank -%}{{ glue }}{%- endif -%}
+  {{- a -}}
+{%- endif -%}

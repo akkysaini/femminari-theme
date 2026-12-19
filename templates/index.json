@@ -96,7 +96,8 @@
         "lead_highlight": "feminine grace",
         "lead_after": "and the living legacy of Indian artisanal mastery.",
         "button_label": "Read our story",
-        "button_link": "/pages/about"
+        "button_link": "/pages/about",
+        "layout": "strip"
       }
     },
     "collection_list": {
@@ -109,7 +110,8 @@
             "custom_title": "Everyday Stacks",
             "subtitle": "Stack them, mix them, make them yours.",
             "fallback_image_url": "",
-            "fallback_url": ""
+            "fallback_url": "",
+            "image": "shopify://shop_images/01-blush-drops-on-model.png"
           }
         },
         "c2": {
@@ -119,7 +121,8 @@
             "custom_title": "Statement Kadas",
             "subtitle": "The finishing touch that completes the look.",
             "fallback_image_url": "",
-            "fallback_url": ""
+            "fallback_url": "",
+            "image": "shopify://shop_images/04-crystal-drops-side-kada.png"
           }
         },
         "c3": {
@@ -129,7 +132,8 @@
             "custom_title": "Bridal & Wedding",
             "subtitle": "For brides, bridesmaids and wedding guests.",
             "fallback_image_url": "",
-            "fallback_url": ""
+            "fallback_url": "",
+            "image": "shopify://shop_images/Bridal_Mehndi_and_Golden_Bangles.png"
           }
         },
         "c4": {
@@ -139,7 +143,8 @@
             "custom_title": "Gifting",
             "subtitle": "Wrapped with care, remembered for years.",
             "fallback_image_url": "",
-            "fallback_url": ""
+            "fallback_url": "",
+            "image": "shopify://shop_images/Golden_Bangles_in_a_Romantic_Gift_Box.png"
           }
         },
         "c5": {
@@ -149,7 +154,8 @@
             "custom_title": "Limited Edition",
             "subtitle": "One pair. One design.",
             "fallback_image_url": "",
-            "fallback_url": ""
+            "fallback_url": "",
+            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png"
           }
         }
       },
@@ -162,10 +168,11 @@
       ],
       "settings": {
         "band_surface": "ivory",
-        "heading_before": "Shop by",
-        "heading_highlight": "collection",
-        "view_all_label": "View all bangles",
-        "view_all_link": "/collections/all"
+        "heading_before": "Find your",
+        "heading_highlight": "stack",
+        "view_all_label": "View all",
+        "view_all_link": "/collections/all",
+        "eyebrow": "Shop by category"
       }
     },
     "pieces_we_love": {
@@ -180,7 +187,8 @@
         "subtitle": "Handcrafted icons and most-adored stacks from our atelier.",
         "view_all_label": "View all",
         "view_all_link": "/collections/all"
-      }
+      },
+      "disabled": true
     },
     "made_by_hand": {
       "type": "split-editorial",
@@ -213,12 +221,13 @@
         "subtitle": "Effortless wrist-stacking from morning coffee to festive evenings.",
         "view_all_label": "View all",
         "view_all_link": "/collections/everyday-stacks"
-      }
+      },
+      "disabled": true
     },
     "limited_edition_banner": {
       "type": "limited-edition",
       "settings": {
-        "band_surface": "white",
+        "band_surface": "ivory",
         "eyebrow": "Limited edition",
         "heading": "One pair. One design. Entirely yours.",
         "body": "Our limited-edition creations are made just once, never to be recreated, so that particular FemmiNari stack is yours alone.",
@@ -231,7 +240,7 @@
     "bridal_slider": {
       "type": "product-slider",
       "settings": {
-        "band_surface": "warm",
+        "band_surface": "white",
         "collection": "bridal-wedding",
         "products_limit": 8,
         "heading_before": "Bridal, gifting &",
@@ -279,13 +288,14 @@
         "u3"
       ],
       "settings": {
-        "band_surface": "ivory",
+        "band_surface": "warm",
         "eyebrow": "Gifting",
         "heading_before": "The",
         "heading_highlight": "unboxing",
         "heading_after": "ritual",
         "button_label": "Shop gifting",
-        "button_link": "/collections/gifting"
+        "button_link": "/collections/gifting",
+        "intro": "Every FemmiNari order arrives ready to gift, with a handwritten note on us. All that’s left is the look on their face."
       }
     },
     "founder_story": {
@@ -658,22 +668,77 @@
         "concierge_copy": "Measure with our Size Guide or message customer care before ordering.",
         "contact_url": "/pages/contact"
       }
+    },
+    "bestseller_tabs": {
+      "type": "product-tabs",
+      "blocks": {
+        "tab-all": {
+          "type": "tab",
+          "settings": {
+            "label": "All",
+            "button_label": "Shop all bangles"
+          }
+        },
+        "tab-everyday": {
+          "type": "tab",
+          "settings": {
+            "collection": "everyday-stacks",
+            "label": "Everyday Stacks"
+          }
+        },
+        "tab-kadas": {
+          "type": "tab",
+          "settings": {
+            "collection": "statement-kadas",
+            "label": "Statement Kadas"
+          }
+        },
+        "tab-bridal": {
+          "type": "tab",
+          "settings": {
+            "collection": "bridal-wedding",
+            "label": "Bridal"
+          }
+        },
+        "tab-gifting": {
+          "type": "tab",
+          "settings": {
+            "collection": "gifting",
+            "label": "Gifting"
+          }
+        }
+      },
+      "block_order": [
+        "tab-all",
+        "tab-everyday",
+        "tab-kadas",
+        "tab-bridal",
+        "tab-gifting"
+      ],
+      "settings": {
+        "band_surface": "white",
+        "eyebrow": "Shop the edit",
+        "heading": "Pieces we *love*",
+        "subtitle": "Handcrafted icons and most-adored stacks, sorted by mood.",
+        "products_limit": 8
+      }
     }
   },
   "order": [
     "hero_slider",
     "story_trust",
     "collection_list",
-    "pieces_we_love",
-    "made_by_hand",
-    "everyday_stacks_slider",
+    "bestseller_tabs",
     "limited_edition_banner",
-    "bridal_slider",
     "unboxing_ritual",
+    "bridal_slider",
+    "made_by_hand",
     "founder_story",
     "reviews_marquee",
-    "follow_gallery",
     "1796728544cca717b9",
-    "home_faq"
+    "follow_gallery",
+    "home_faq",
+    "pieces_we_love",
+    "everyday_stacks_slider"
   ]
 }

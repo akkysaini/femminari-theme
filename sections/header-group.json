@@ -18,21 +18,24 @@
           "type": "announcement",
           "settings": {
             "text": "Limited-edition pieces: made once, never recreated",
-            "link": "/collections/limited-edition"
+            "link": "/collections/limited-edition",
+            "text_mobile": "1-of-1 pieces · never recreated"
           }
         },
         "ann_2": {
           "type": "announcement",
           "settings": {
             "text": "Free standard shipping across India · Orders dispatch within 48 hours",
-            "link": "/policies/shipping-policy"
+            "link": "/policies/shipping-policy",
+            "text_mobile": "Free shipping · Dispatch in 48 hrs"
           }
         },
         "ann_3": {
           "type": "announcement",
           "settings": {
             "text": "Complimentary handwritten gift note with every order",
-            "link": "/collections/gifting"
+            "link": "/collections/gifting",
+            "text_mobile": "Free handwritten gift note"
           }
         }
       },
@@ -73,12 +76,57 @@
             "caption": "The unboxing ritual",
             "link": "/collections/gifting"
           }
+        },
+        "drawer_tile_1": {
+          "type": "drawer_tile",
+          "settings": {
+            "collection": "everyday-stacks",
+            "label": "Everyday",
+            "image": "shopify://shop_images/01-blush-drops-on-model.png"
+          }
+        },
+        "drawer_tile_2": {
+          "type": "drawer_tile",
+          "settings": {
+            "collection": "statement-kadas",
+            "label": "Kadas",
+            "image": "shopify://shop_images/04-crystal-drops-side-kada.png"
+          }
+        },
+        "drawer_tile_3": {
+          "type": "drawer_tile",
+          "settings": {
+            "collection": "bridal-wedding",
+            "label": "Bridal",
+            "image": "shopify://shop_images/Bridal_Mehndi_and_Golden_Bangles.png"
+          }
+        },
+        "drawer_tile_4": {
+          "type": "drawer_tile",
+          "settings": {
+            "collection": "gifting",
+            "label": "Gifting",
+            "image": "shopify://shop_images/Golden_Bangles_in_a_Romantic_Gift_Box.png"
+          }
+        },
+        "drawer_tile_5": {
+          "type": "drawer_tile",
+          "settings": {
+            "collection": "limited-edition",
+            "label": "1-of-1",
+            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png"
+          }
         }
       },
       "block_order": [
         "promo_bangles",
         "promo_bridal",
-        "promo_gifting"
+        "promo_gifting",
+        "drawer_tile_1",
+        "drawer_tile_2",
+        "drawer_tile_3",
+        "drawer_tile_4",
+        "drawer_tile_5"
       ],
       "settings": {
         "menu": "main-menu",
@@ -99,7 +147,8 @@
         "show_account": true,
         "about_url": "/pages/about",
         "contact_url": "/pages/contact",
-        "wishlist_url": "/pages/wishlist"
+        "wishlist_url": "/pages/wishlist",
+        "mobile_drawer_note": "Free shipping · Dispatch in 48 hrs"
       }
     }
   },

@@ -200,6 +200,11 @@
     if (sel === '#fn-search-drawer') {
       setTimeout(() => $('#fn-drawer-q')?.focus(), 250);
     }
+    if (sel === '#fn-menu-drawer') {
+      setTimeout(() => {
+        if (dr.classList.contains('open')) $('.mdr-x', dr)?.focus({ preventScroll: true });
+      }, 60);
+    }
     if (sel === '#fn-cart-drawer') {
       cartDrawerOpener = opener && opener !== document.body && !dr.contains(opener) ? opener : null;
       setTimeout(() => {
@@ -546,16 +551,26 @@
       if (!trk || !trk.children.length) return;
       let idx = 0;
       let timer = null;
-      const total = trk.children.length;
+      let hovered = false;
+      let focused = false;
+      const slides = Array.from(trk.children);
+      const total = slides.length;
 
       const go = n => {
         idx = (n + total) % total;
         trk.style.transform = `translate3d(-${idx * 100}%, 0, 0)`;
+        slides.forEach((s, i) => {
+          const off = i !== idx;
+          s.setAttribute('aria-hidden', off ? 'true' : 'false');
+          if (s.tagName === 'A') s.tabIndex = off ? -1 : 0;
+        });
       };
 
+      const stop = () => clearInterval(timer);
       const play = () => {
-        clearInterval(timer);
-        if (total <= 1 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+        stop();
+        if (total <= 1 || hovered || focused || document.hidden) return;
+        if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
         timer = setInterval(() => go(idx + 1), 4500);
       };
 
@@ -569,8 +584,43 @@
         }
       });
 
-      bar.addEventListener('mouseenter', () => clearInterval(timer));
-      bar.addEventListener('mouseleave', play);
+      // Swipe on touch screens; a horizontal drag of 40px or more changes the slide.
+      let sx = 0;
+      let sy = 0;
+      let swiping = false;
+      const vp = $('.bar-vp', bar);
+      vp?.addEventListener('touchstart', e => {
+        const p = e.touches[0];
+        sx = p.clientX;
+        sy = p.clientY;
+        swiping = true;
+        stop();
+      }, { passive: true });
+      vp?.addEventListener('touchend', e => {
+        if (!swiping) return;
+        swiping = false;
+        const p = e.changedTouches[0];
+        const dx = p.clientX - sx;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(p.clientY - sy)) {
+          go(idx + (dx < 0 ? 1 : -1));
+          // Stop the tap that follows the swipe from opening the link.
+          const block = ev => ev.preventDefault();
+          vp.addEventListener('click', block, { once: true, capture: true });
+          setTimeout(() => vp.removeEventListener('click', block, true), 400);
+        }
+        play();
+      }, { passive: true });
+
+      bar.addEventListener('mouseenter', () => { hovered = true; stop(); });
+      bar.addEventListener('mouseleave', () => { hovered = false; play(); });
+      bar.addEventListener('focusin', () => { focused = true; stop(); });
+      bar.addEventListener('focusout', e => {
+        if (bar.contains(e.relatedTarget)) return;
+        focused = false;
+        play();
+      });
+      document.addEventListener('visibilitychange', play);
+      go(0);
       play();
     });
   }

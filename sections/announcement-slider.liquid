@@ -17,13 +17,21 @@
     <div class="bar-vp">
       <div class="bar-trk">
         {%- for block in section.blocks -%}
+          {%- capture ann_text -%}
+            {%- if block.settings.text_mobile != blank -%}
+              <span class="bar-t bar-t--lg">{{ block.settings.text | escape }}</span>
+              <span class="bar-t bar-t--sm">{{ block.settings.text_mobile | escape }}</span>
+            {%- else -%}
+              <span class="bar-t">{{ block.settings.text | escape }}</span>
+            {%- endif -%}
+          {%- endcapture -%}
           {%- if block.settings.link != blank -%}
             <a class="bar-it" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>
-              {{- block.settings.text | escape -}}
+              {{- ann_text -}}
             </a>
           {%- else -%}
             <span class="bar-it" {{ block.shopify_attributes }}>
-              {{- block.settings.text | escape -}}
+              {{- ann_text -}}
             </span>
           {%- endif -%}
         {%- endfor -%}
@@ -54,6 +62,12 @@
           "id": "text",
           "label": "Text",
           "default": "Free standard shipping across India"
+        },
+        {
+          "type": "text",
+          "id": "text_mobile",
+          "label": "Short text for mobile",
+          "info": "Shown on small screens so the message fits on one line. Keep it under 32 characters."
         },
         {
           "type": "url",
