@@ -1,3 +1,10 @@
+{% comment %}
+  Section contract.
+  "Shop by category" rail on the home page: one arch-framed tile per collection block.
+  Five across on desktop; on mobile a swipeable row, so every category fits in one screen.
+  @example
+  <!-- templates/index.json → collection_list -->
+{% endcomment %}
 {%- liquid
   assign band_class = 'band'
   if section.settings.band_surface == 'white'
@@ -7,82 +14,103 @@
   endif
 -%}
 
-<div class="{{ band_class }}">
+{% stylesheet %}
+  .cat-band.band { padding: 56px 0 60px; }
+  .cat-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+  .cat-hd .eye { margin-bottom: 10px; }
+  .cat-all { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ot); border-bottom: 1px solid currentColor; padding-bottom: 3px; white-space: nowrap; }
+  .cat-all:hover { color: var(--ink); }
+  .cat-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; margin: 0; padding: 0; list-style: none; }
+  .cat-tile { display: block; text-align: center; }
+  .cat-arch { position: relative; padding: 7px; border: 1px solid rgba(158, 116, 11, .35); border-radius: 999px 999px 20px 20px; transition: border-color .3s ease, transform .3s ease; }
+  .cat-arch .ph { aspect-ratio: 3 / 4; border-radius: 999px 999px 14px 14px; }
+  .cat-arch .ph img { transition: transform .6s ease; }
+  .cat-tile:hover .cat-arch { border-color: var(--or); transform: translateY(-4px); }
+  .cat-tile:hover .ph img { transform: scale(1.05); }
+  .cat-tile h3 { margin: 16px 0 2px; font-size: 24px; font-weight: 500; }
+  .cat-tile p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mu); }
+  .cat-go { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ot); }
+
+  @media (max-width: 860px) {
+    .cat-band.band { padding: 36px 0 40px; }
+    .cat-hd { margin-bottom: 20px; }
+    .cat-hd h2 { font-size: 30px; }
+    .cat-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * clamp(18px, 3.5vw, 56px)); padding: 4px clamp(18px, 3.5vw, 56px) 6px; }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-row > li { flex: 0 0 34%; scroll-snap-align: start; }
+    .cat-arch { padding: 4px; }
+    .cat-tile h3 { margin-top: 10px; font-size: 17px; line-height: 1.15; }
+    .cat-tile p, .cat-go { display: none; }
+  }
+{% endstylesheet %}
+
+<div class="{{ band_class }} cat-band">
   <section class="w sec">
-    <div class="sh">
-      <h2>
-        {{ section.settings.heading_before | escape }}
-        {%- if section.settings.heading_highlight != blank -%}
-          <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
+    <div class="cat-hd">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <div class="eye">{{ section.settings.eyebrow | escape }}</div>
         {%- endif -%}
-      </h2>
+        <h2>
+          {% render 'hl-heading', before: section.settings.heading_before, highlight: section.settings.heading_highlight %}
+        </h2>
+      </div>
       {%- if section.settings.view_all_label != blank -%}
-        <a href="{{ section.settings.view_all_link | default: '/collections/all' }}">
-          {{ section.settings.view_all_label | escape }}
+        <a class="cat-all" href="{{ section.settings.view_all_link | default: routes.all_products_collection_url }}">
+          {{- section.settings.view_all_label | escape }}
+          {% render 'icon', name: 'arrow-right', size: 14 -%}
         </a>
       {%- endif -%}
     </div>
 
-    <div class="g5">
+    <ul class="cat-row" role="list">
       {%- for block in section.blocks -%}
         {%- liquid
           assign col = block.settings.collection
-          assign col_url = col.url | default: block.settings.fallback_url | default: '/collections/all'
+          assign col_url = col.url | default: block.settings.fallback_url | default: routes.all_products_collection_url
           assign col_title = block.settings.custom_title | default: col.title | default: 'Collection'
           assign col_desc = block.settings.subtitle | default: col.description | strip_html
           assign img = block.settings.image
           if img == blank and col != blank
             assign img = col.featured_image | default: col.products.first.featured_image
           endif
-          assign hover_img = nil
-          if col != blank and col.products.first.images[1] != blank
-            assign hover_img = col.products.first.images[1]
-          endif
         -%}
-        <a class="tile" href="{{ col_url }}" {{ block.shopify_attributes }}>
-          <div class="ph r34">
-            {%- if img != blank -%}
-              <img
-                src="{{ img | image_url: width: 640 }}"
-                srcset="{{ img | image_url: width: 320 }} 320w, {{ img | image_url: width: 480 }} 480w, {{ img | image_url: width: 640 }} 640w, {{ img | image_url: width: 800 }} 800w"
-                sizes="(max-width: 860px) 46vw, 22vw"
-                alt="{{ col_title | escape }}"
-                width="{{ img.width | default: 640 }}"
-                height="{{ img.height | default: 853 }}"
-                loading="lazy"
-                decoding="async"
-              >
-            {%- elsif block.settings.fallback_image_url != blank -%}
-              <img
-                src="{{ block.settings.fallback_image_url }}"
-                alt="{{ col_title | escape }}"
-                width="640"
-                height="853"
-                loading="lazy"
-                decoding="async"
-              >
+        <li {{ block.shopify_attributes }}>
+          <a class="cat-tile" href="{{ col_url }}">
+            <div class="cat-arch">
+              <div class="ph">
+                {%- if img != blank -%}
+                  <img
+                    src="{{ img | image_url: width: 560 }}"
+                    srcset="{{ img | image_url: width: 240 }} 240w, {{ img | image_url: width: 360 }} 360w, {{ img | image_url: width: 560 }} 560w, {{ img | image_url: width: 720 }} 720w"
+                    sizes="(max-width: 860px) 34vw, 18vw"
+                    alt="{{ col_title | escape }}"
+                    width="{{ img.width | default: 560 }}"
+                    height="{{ img.height | default: 747 }}"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                {%- elsif block.settings.fallback_image_url != blank -%}
+                  <img
+                    src="{{ block.settings.fallback_image_url }}"
+                    alt="{{ col_title | escape }}"
+                    width="560"
+                    height="747"
+                    loading="lazy"
+                    decoding="async"
+                  >
+                {%- endif -%}
+              </div>
+            </div>
+            <h3>{{ col_title | escape }}</h3>
+            {%- if col_desc != blank -%}
+              <p>{{ col_desc | escape }}</p>
             {%- endif -%}
-            {%- if hover_img != blank -%}
-              <img
-                class="h2"
-                src="{{ hover_img | image_url: width: 640 }}"
-                srcset="{{ hover_img | image_url: width: 320 }} 320w, {{ hover_img | image_url: width: 480 }} 480w, {{ hover_img | image_url: width: 640 }} 640w, {{ hover_img | image_url: width: 800 }} 800w"
-                sizes="(max-width: 860px) 46vw, 22vw"
-                alt=""
-                width="{{ hover_img.width | default: 640 }}"
-                height="{{ hover_img.height | default: 853 }}"
-                loading="lazy"
-                decoding="async"
-              >
-            {%- endif -%}
-          </div>
-          <h3>{{ col_title | escape }}</h3>
-          {%- if col_desc != blank -%}
-            <p>{{ col_desc | escape }}</p>
-          {%- endif -%}
-        </a>
+            <span class="cat-go">Shop now {% render 'icon', name: 'arrow-right', size: 12 %}</span>
+          </a>
+        </li>
       {%- endfor -%}
-    </div>
+    </ul>
   </section>
 </div>
 
@@ -95,11 +123,26 @@
       "id": "band_surface",
       "label": "Background surface",
       "options": [
-        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
-        { "value": "white", "label": "White (#FFFFFF)" },
-        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+        {
+          "value": "ivory",
+          "label": "Ivory (#F9F6F2)"
+        },
+        {
+          "value": "white",
+          "label": "White (#FFFFFF)"
+        },
+        {
+          "value": "warm",
+          "label": "Warm Champagne (#F3EAE0)"
+        }
       ],
       "default": "ivory"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Shop by category"
     },
     {
       "type": "text",

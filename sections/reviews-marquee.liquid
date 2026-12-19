@@ -14,10 +14,7 @@
     <div class="sh sh-pro">
       <div>
         <h2>
-          {{ section.settings.heading_before | escape }}
-          {%- if section.settings.heading_highlight != blank -%}
-            <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
-          {%- endif -%}
+          {% render 'hl-heading', before: section.settings.heading_before, highlight: section.settings.heading_highlight %}
         </h2>
         {%- if section.settings.badge_text != blank -%}
           <div class="rv-badge">

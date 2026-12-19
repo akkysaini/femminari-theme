@@ -1,3 +1,10 @@
+{% comment %}
+  Section contract.
+  Gifting story on the home page: heading, intro and numbered steps beside a mosaic of the
+  step images. Frames keep the images' own 3:2 shape, so nothing is cropped on any screen.
+  @example
+  <!-- templates/index.json → unboxing_ritual -->
+{% endcomment %}
 {%- liquid
   assign band_class = 'band'
   if section.settings.band_surface == 'white'
@@ -7,61 +14,90 @@
   endif
 -%}
 
+{% stylesheet %}
+  .gift-g { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(36px, 5vw, 80px); align-items: center; }
+  .gift-intro { margin: 0 0 30px; max-width: 460px; font-size: 17px; color: #4B3D34; }
+  .gift-steps { margin: 0 0 32px; padding: 0; list-style: none; counter-reset: gift; }
+  .gift-steps li { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: start; padding: 18px 0; border-top: 1px solid var(--ln); counter-increment: gift; }
+  .gift-steps li:last-child { border-bottom: 1px solid var(--ln); }
+  .gift-steps li::before { content: '0' counter(gift); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 34px; line-height: 1; color: var(--ot); }
+  .gift-steps h3 { margin: 0 0 3px; font-size: 24px; }
+  .gift-steps p { margin: 0; font-size: 14.5px; color: var(--mu); }
+  .gift-mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gift-mosaic .ph { aspect-ratio: 3 / 2; margin: 0; }
+  .gift-mosaic .ph:first-child { grid-column: 1 / -1; }
+  .gift-num { position: absolute; left: 12px; top: 12px; z-index: 1; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .92); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 18px; color: var(--ink); box-shadow: 0 4px 14px rgba(31, 20, 16, .12); }
+
+  @media (max-width: 860px) {
+    .gift-g { grid-template-columns: 1fr; gap: 26px; }
+    .gift-intro { font-size: 15.5px; margin-bottom: 18px; }
+    .gift-steps { margin-bottom: 24px; }
+    .gift-steps li { grid-template-columns: 40px 1fr; gap: 12px; padding: 14px 0; }
+    .gift-steps li::before { font-size: 28px; }
+    .gift-steps h3 { font-size: 20px; }
+    .gift-steps p { font-size: 13.5px; }
+    .gift-mosaic { gap: 10px; order: -1; }
+    .gift-num { left: 8px; top: 8px; min-width: 28px; height: 28px; font-size: 15px; }
+  }
+{% endstylesheet %}
+
 <div class="{{ band_class }}">
-  <section class="w sec ctr">
-    {%- if section.settings.eyebrow != blank -%}
-      <div class="eye">{{ section.settings.eyebrow | escape }}</div>
-    {%- endif -%}
+  <section class="w sec">
+    <div class="gift-g">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+        {%- endif -%}
+        <h2>
+          {% render 'hl-heading', before: section.settings.heading_before, highlight: section.settings.heading_highlight, after: section.settings.heading_after %}
+        </h2>
+        <div class="rule"></div>
+        {%- if section.settings.intro != blank -%}
+          <p class="gift-intro">{{ section.settings.intro | escape }}</p>
+        {%- endif -%}
+        <ol class="gift-steps">
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}>
+              <div>
+                <h3>{{ block.settings.title | escape }}</h3>
+                <p>{{ block.settings.description | escape }}</p>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ol>
+        {%- if section.settings.button_label != blank -%}
+          <a class="btn bk" href="{{ section.settings.button_link | default: '/collections/gifting' }}">
+            {{- section.settings.button_label | escape -}}
+          </a>
+        {%- endif -%}
+      </div>
 
-    <h2>
-      {{ section.settings.heading_before | escape }}
-      {%- if section.settings.heading_highlight != blank -%}
-        <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
-      {%- endif -%}
-      {{ section.settings.heading_after | escape }}
-    </h2>
-
-    <div class="rule"></div>
-
-    <div class="g3" style="text-align:left">
-      {%- for block in section.blocks -%}
-        {%- liquid
-          assign img_url = block.settings.image_url
-          if block.settings.image != blank
-            assign img_url = block.settings.image | image_url: width: 720
-          endif
-        -%}
-        {%- comment -%} The URL setting points at the full-size file: offer CDN-resized copies. {%- endcomment -%}
-        {%- capture img_srcset -%}{%- if block.settings.image == blank -%}{% render 'cdn-srcset', url: img_url, widths: '400,600,800' %}{%- endif -%}{%- endcapture -%}
-        {%- assign img_srcset = img_srcset | strip -%}
-        <div {{ block.shopify_attributes }}>
-          <div class="ph" style="height:300px">
-            {%- if img_url != blank -%}
-              <img
-                src="{{ img_url }}"
-                {% if img_srcset != blank %}
-                  srcset="{{ img_srcset }}" sizes="(max-width: 860px) 92vw, 30vw"
-                {% endif %}
-                alt="{{ block.settings.title | escape }}"
-                width="600"
-                height="300"
-                loading="lazy"
-                decoding="async"
-              >
-            {%- endif -%}
-          </div>
-          <h3 style="font-size:24px;margin:14px 0 4px">{{ block.settings.title | escape }}</h3>
-          <p style="margin:0;color:var(--mu)">{{ block.settings.description | escape }}</p>
-        </div>
-      {%- endfor -%}
+      <div class="gift-mosaic">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            if forloop.first
+              assign img_sizes = '(max-width: 860px) 92vw, 52vw'
+              assign img_widths = '480,720,960,1200'
+            else
+              assign img_sizes = '(max-width: 860px) 46vw, 26vw'
+              assign img_widths = '360,540,720'
+            endif
+          -%}
+          <figure class="ph">
+            <span class="gift-num" aria-hidden="true">0{{ forloop.index }}</span>
+            {% render 'cdn-image',
+              image: block.settings.image,
+              url: block.settings.image_url,
+              alt: block.settings.title,
+              widths: img_widths,
+              sizes: img_sizes,
+              width: 1536,
+              height: 1024
+            %}
+          </figure>
+        {%- endfor -%}
+      </div>
     </div>
-
-    {%- if section.settings.button_label != blank -%}
-      <div style="height:28px"></div>
-      <a class="btn" href="{{ section.settings.button_link | default: '/collections/gifting' }}">
-        {{ section.settings.button_label | escape }}
-      </a>
-    {%- endif -%}
   </section>
 </div>
 
@@ -74,9 +110,18 @@
       "id": "band_surface",
       "label": "Background surface",
       "options": [
-        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
-        { "value": "white", "label": "White (#FFFFFF)" },
-        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+        {
+          "value": "ivory",
+          "label": "Ivory (#F9F6F2)"
+        },
+        {
+          "value": "white",
+          "label": "White (#FFFFFF)"
+        },
+        {
+          "value": "warm",
+          "label": "Warm Champagne (#F3EAE0)"
+        }
       ],
       "default": "ivory"
     },
@@ -103,6 +148,12 @@
       "id": "heading_after",
       "label": "Heading (after highlight)",
       "default": " ritual"
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Intro",
+      "default": "Every FemmiNari order arrives ready to gift, with a handwritten note on us. All that’s left is the look on their face."
     },
     {
       "type": "text",

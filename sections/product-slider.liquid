@@ -17,11 +17,7 @@
     <div class="sh sh-pro">
       <div>
         <h2>
-          {{ section.settings.heading_before | escape }}
-          {%- if section.settings.heading_highlight != blank -%}
-            <span class="hl">{{ section.settings.heading_highlight | escape }}</span>
-          {%- endif -%}
-          {{ section.settings.heading_after | escape }}
+          {% render 'hl-heading', before: section.settings.heading_before, highlight: section.settings.heading_highlight, after: section.settings.heading_after %}
         </h2>
         {%- if section.settings.subtitle != blank -%}
           <p class="sh-sub">{{ section.settings.subtitle | escape }}</p>
