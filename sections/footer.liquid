@@ -10,10 +10,22 @@
 -%}
 {%- comment -%} URL settings point at full-size files: build CDN-resized srcsets. {%- endcomment -%}
 {%- capture logo_srcset -%}{%- if settings.logo == blank -%}{% render 'cdn-srcset', url: logo_url, widths: '160,240,320,480' %}{%- endif -%}{%- endcapture -%}
+{%- capture pay_srcset -%}{% render 'cdn-srcset', url: section.settings.payment_icons_url, widths: '280,560,768' %}{%- endcapture -%}
 {%- capture art_srcset -%}{%- if section.settings.heritage_artwork == blank -%}{% render 'cdn-srcset', url: artwork_url, widths: '480,768,1080,1440,1800,2172' %}{%- endif -%}{%- endcapture -%}
 {%- liquid
   assign logo_srcset = logo_srcset | strip
   assign art_srcset = art_srcset | strip
+  assign pay_srcset = pay_srcset | strip
+  # Contact column: number as +91 99993 84431 when it is an Indian mobile.
+  assign wa_number = settings.fn_whatsapp_number | remove: '+' | remove: ' '
+  assign support_email = settings.fn_atelier_email
+  assign phone_label = wa_number | prepend: '+'
+  assign cc = wa_number | slice: 0, 2
+  if wa_number.size == 12 and cc == '91'
+    assign phone_label = wa_number | slice: 2, 5 | prepend: '+91 ' | append: ' '
+    assign phone_tail = wa_number | slice: 7, 5
+    assign phone_label = phone_label | append: phone_tail
+  endif
   assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode
 
   assign shop_menu = linklists[section.settings.shop_menu]
@@ -36,7 +48,23 @@
 
 <footer class="ft">
   <div class="w">
-    <div class="fg">
+    {%- if section.blocks.size > 0 -%}
+      <ul class="ft-perks" role="list">
+        {%- for block in section.blocks -%}
+          <li class="ft-perk" {{ block.shopify_attributes }}>
+            <span class="ft-perk-ic" aria-hidden="true">{% render 'icon', name: block.settings.icon, size: 20 %}</span>
+            <span class="ft-perk-tx">
+              <b>{{ block.settings.title | escape }}</b>
+              {%- if block.settings.text != blank -%}
+                <span>{{ block.settings.text | escape }}</span>
+              {%- endif -%}
+            </span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    <div class="ft-top">
       <div class="ft-brand" id="fl">
         {%- if logo_url != blank -%}
           <a class="ft-logo-link" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
@@ -44,11 +72,11 @@
               class="ft-brand-logo"
               src="{{ logo_url }}"
               {% if logo_srcset != blank %}
-                srcset="{{ logo_srcset }}" sizes="140px"
+                srcset="{{ logo_srcset }}" sizes="210px"
               {% endif %}
               alt="{{ shop.name | escape }}"
-              width="190"
-              height="38"
+              width="210"
+              height="45"
               loading="lazy"
               decoding="async"
             >
@@ -56,30 +84,66 @@
         {%- endif -%}
         <p class="ft-tag">{{ section.settings.tagline | escape }}</p>
         <p class="ft-desc">{{ section.settings.brand_description | escape }}</p>
-        <div class="ft-soc">
-          <a
-            class="ft-soc-link"
-            href="{{ settings.fn_instagram_url | default: 'https://www.instagram.com/femminari/' }}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="ft-soc-ic" aria-hidden="true">{% render 'icon', name: 'instagram', size: 17 %}</span>
-            <span>{{ section.settings.instagram_handle | default: '@femminari' | escape }}</span>
-          </a>
-          {%- if settings.fn_whatsapp_number != blank -%}
-            <a
-              class="ft-soc-link"
-              href="https://wa.me/{{ settings.fn_whatsapp_number | remove: '+' | remove: ' ' }}?text={{ wa_msg }}"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span class="ft-soc-ic" aria-hidden="true">{% render 'icon', name: 'whatsapp-outline', size: 17 %}</span>
-              <span>WhatsApp</span>
-            </a>
-          {%- endif -%}
-        </div>
+        <a
+          class="ft-soc-link"
+          href="{{ settings.fn_instagram_url | default: 'https://www.instagram.com/femminari/' }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="ft-soc-ic" aria-hidden="true">{% render 'icon', name: 'instagram', size: 16 %}</span>
+          <span>Follow {{ section.settings.instagram_handle | default: '@femminari' | escape }}</span>
+        </a>
       </div>
 
+      {%- if section.settings.show_newsletter -%}
+        <div class="ft-nl-box">
+          <h2 class="ft-h">{{ section.settings.newsletter_heading | escape }}</h2>
+          {%- if section.settings.newsletter_title != blank -%}
+            <p class="ft-nl-title">{% render 'hl-text', text: section.settings.newsletter_title %}</p>
+          {%- endif -%}
+          <p class="ft-nl-copy">{{ section.settings.newsletter_copy | escape }}</p>
+          {%- form 'customer', id: 'footer-newsletter-form', class: 'ft-nl-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="ft-nl-row">
+              <label class="sr-only" for="footer-newsletter-email">Email address</label>
+              <input
+                id="footer-newsletter-email"
+                type="email"
+                name="contact[email]"
+                required
+                autocorrect="off"
+                autocapitalize="off"
+                autocomplete="email"
+                aria-label="Email address"
+                placeholder="{{ section.settings.newsletter_placeholder | default: 'Your email' | escape }}"
+                value="{{ form.email | escape }}"
+                {% if form.errors %}aria-invalid="true"{% endif %}
+              >
+              <button type="submit">
+                {{- section.settings.newsletter_button_label | default: 'Join' | escape }}
+                {% render 'icon', name: 'arrow-right', size: 15 -%}
+              </button>
+            </div>
+
+            {%- if form.posted_successfully? -%}
+              <p class="ft-nl-msg ok" role="status">
+                {{ section.settings.newsletter_success_message | default: 'Thank you for joining the circle — you’re subscribed for early access.' | escape }}
+              </p>
+            {%- elsif form.errors -%}
+              <div class="ft-nl-msg err" role="alert">
+                {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+              </div>
+            {%- endif -%}
+          {%- endform -%}
+          <small class="ft-nl-note">
+            Optional updates — unsubscribe anytime.
+            <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy Policy</a>
+          </small>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="fg">
       <nav class="ft-col" aria-label="{{ section.settings.shop_heading | default: 'Shop' | escape }}">
         <h2 class="ft-h">{{ section.settings.shop_heading | default: 'Shop' | escape }}</h2>
         <div class="ft-links">
@@ -144,46 +208,40 @@
         </div>
       </nav>
 
-      {%- if section.settings.show_newsletter -%}
-        <div class="ft-nl-box">
-          <h2 class="ft-h">{{ section.settings.newsletter_heading | escape }}</h2>
-          <p>{{ section.settings.newsletter_copy | escape }}</p>
-          {%- form 'customer', id: 'footer-newsletter-form', class: 'ft-nl-form' -%}
-            <input type="hidden" name="contact[tags]" value="newsletter">
-            <div class="ft-nl-row">
-              <label class="sr-only" for="footer-newsletter-email">Email address</label>
-              <input
-                id="footer-newsletter-email"
-                type="email"
-                name="contact[email]"
-                required
-                autocorrect="off"
-                autocapitalize="off"
-                autocomplete="email"
-                aria-label="Email address"
-                placeholder="{{ section.settings.newsletter_placeholder | default: 'Your email' | escape }}"
-                value="{{ form.email | escape }}"
-                {% if form.errors %}aria-invalid="true"{% endif %}
-              >
-              <button type="submit">{{ section.settings.newsletter_button_label | default: 'Join' | escape }}</button>
-            </div>
-
-            {%- if form.posted_successfully? -%}
-              <p class="ft-nl-msg ok" role="status">
-                {{ section.settings.newsletter_success_message | default: 'Thank you for joining the circle — you’re subscribed for early access.' | escape }}
-              </p>
-            {%- elsif form.errors -%}
-              <div class="ft-nl-msg err" role="alert">
-                {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
-              </div>
-            {%- endif -%}
-          {%- endform -%}
-          <small class="ft-nl-note">
-            Optional updates — unsubscribe anytime.
-            <a href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Privacy Policy</a>
-          </small>
-        </div>
-      {%- endif -%}
+      <div class="ft-col ft-col-contact">
+        <h2 class="ft-h">{{ section.settings.contact_heading | default: 'Say hello' | escape }}</h2>
+        <ul class="ft-contact" role="list">
+          {%- if wa_number != blank -%}
+            <li>
+              <span class="ft-ci" aria-hidden="true">{% render 'icon', name: 'phone', size: 15 %}</span>
+              <a href="tel:+{{ wa_number }}">{{ phone_label }}</a>
+            </li>
+          {%- endif -%}
+          {%- if support_email != blank -%}
+            <li>
+              <span class="ft-ci" aria-hidden="true">{% render 'icon', name: 'mail', size: 15 %}</span>
+              <a href="mailto:{{ support_email | escape }}">{{ support_email | escape }}</a>
+            </li>
+          {%- endif -%}
+          {%- if settings.fn_atelier_hours != blank -%}
+            <li>
+              <span class="ft-ci" aria-hidden="true">{% render 'icon', name: 'clock', size: 15 %}</span>
+              <span>{{ settings.fn_atelier_hours | escape }}</span>
+            </li>
+          {%- endif -%}
+        </ul>
+        {%- if wa_number != blank -%}
+          <a
+            class="ft-wa"
+            href="https://wa.me/{{ wa_number }}?text={{ wa_msg }}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span aria-hidden="true">{% render 'icon', name: 'whatsapp-outline', size: 17 %}</span>
+            Chat on WhatsApp
+          </a>
+        {%- endif -%}
+      </div>
     </div>
 
     <div class="cp">
@@ -196,7 +254,10 @@
         <img
           class="ft-pay"
           src="{{ section.settings.payment_icons_url }}"
-          alt="Accepted payment methods"
+          {% if pay_srcset != blank %}
+            srcset="{{ pay_srcset }}" sizes="280px"
+          {% endif %}
+          alt="Accepted payment methods: PhonePe, Google Pay, Paytm, RuPay, Visa, Mastercard"
           width="280"
           height="24"
           loading="lazy"
@@ -318,6 +379,13 @@
       "label": "Contact & Help page URL"
     },
     {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Contact column heading",
+      "default": "Say hello",
+      "info": "Phone, email and hours come from Theme settings → FemmiNari Brand."
+    },
+    {
       "type": "header",
       "content": "Newsletter & Footer media"
     },
@@ -332,6 +400,13 @@
       "id": "newsletter_heading",
       "label": "Newsletter heading",
       "default": "Join the circle"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_title",
+      "label": "Newsletter title",
+      "info": "Wrap a word in *asterisks* to set it in gold italic.",
+      "default": "First dibs on every *1-of-1* drop."
     },
     {
       "type": "text",
@@ -361,7 +436,7 @@
       "type": "text",
       "id": "payment_icons_url",
       "label": "Payment icons image URL",
-      "default": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp"
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/femminari-payment-icons.webp?v=1797708111"
     },
     {
       "type": "image_picker",
@@ -374,6 +449,80 @@
       "label": "Footer heritage artwork CDN URL (fallback)",
       "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Hand-Painted_Heritage_Bangle_Craft.png?v=1795822602"
     }
-  ]
+  ],
+  "blocks": [
+    {
+      "type": "perk",
+      "name": "Service highlight",
+      "limit": 4,
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "truck",
+          "options": [
+            {
+              "value": "truck",
+              "label": "Truck"
+            },
+            {
+              "value": "clock",
+              "label": "Clock"
+            },
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+            {
+              "value": "lock",
+              "label": "Lock"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "refresh",
+              "label": "Refresh"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "gem",
+              "label": "Gem"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "made-in-india",
+              "label": "Made in india"
+            },
+            {
+              "value": "premium-quality",
+              "label": "Premium quality"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Free shipping"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Across India, on every order"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 4
 }
 {% endschema %}

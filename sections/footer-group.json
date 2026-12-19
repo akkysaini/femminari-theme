@@ -4,6 +4,46 @@
   "sections": {
     "footer_main": {
       "type": "footer",
+      "blocks": {
+        "perk-shipping": {
+          "type": "perk",
+          "settings": {
+            "icon": "truck",
+            "title": "Free shipping",
+            "text": "Across India, on every order"
+          }
+        },
+        "perk-dispatch": {
+          "type": "perk",
+          "settings": {
+            "icon": "clock",
+            "title": "Dispatched within 48 hours",
+            "text": "Packed with care, sent fast"
+          }
+        },
+        "perk-gift": {
+          "type": "perk",
+          "settings": {
+            "icon": "gift",
+            "title": "Handwritten gift note",
+            "text": "Complimentary with every order"
+          }
+        },
+        "perk-secure": {
+          "type": "perk",
+          "settings": {
+            "icon": "lock",
+            "title": "Secure payments",
+            "text": "UPI, cards and wallets"
+          }
+        }
+      },
+      "block_order": [
+        "perk-shipping",
+        "perk-dispatch",
+        "perk-gift",
+        "perk-secure"
+      ],
       "settings": {
         "tagline": "Where tradition meets elegance.",
         "brand_description": "Handcrafted Indian bangles reimagined for the radiant modern woman.",
@@ -17,8 +57,10 @@
         "contact_url": "/pages/contact",
         "newsletter_heading": "Join the circle",
         "newsletter_copy": "Early access to 1-of-1 limited editions, bridal drops and atelier stories.",
-        "payment_icons_url": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp",
-        "heritage_artwork_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Hand-Painted_Heritage_Bangle_Craft.png?v=1795822602"
+        "payment_icons_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/femminari-payment-icons.webp?v=1797708111",
+        "heritage_artwork_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Hand-Painted_Heritage_Bangle_Craft.png?v=1795822602",
+        "newsletter_title": "First dibs on every *1-of-1* drop.",
+        "contact_heading": "Say hello"
       }
     }
   },

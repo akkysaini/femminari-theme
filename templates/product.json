@@ -12,7 +12,7 @@
     "main": {
       "type": "main-product",
       "settings": {
-        "payment_icons_url": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp",
+        "payment_icons_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/femminari-payment-icons.webp?v=1797708111",
         "show_pincode_checker": true,
         "pincode_heading": "Check delivery availability",
         "dispatch_business_days": 2,

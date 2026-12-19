@@ -388,10 +388,15 @@
         {%- endif -%}
 
         {%- if section.settings.payment_icons_url != blank -%}
+          {%- capture pay_srcset -%}{% render 'cdn-srcset', url: section.settings.payment_icons_url, widths: '280,560,768' %}{%- endcapture -%}
+          {%- assign pay_srcset = pay_srcset | strip -%}
           <img
             class="pd-pay"
             src="{{ section.settings.payment_icons_url }}"
-            alt="Accepted payment methods"
+            {% if pay_srcset != blank %}
+              srcset="{{ pay_srcset }}" sizes="280px"
+            {% endif %}
+            alt="Accepted payment methods: PhonePe, Google Pay, Paytm, RuPay, Visa, Mastercard"
             width="280"
             height="22"
             loading="lazy"
@@ -569,7 +574,7 @@
       "type": "text",
       "id": "payment_icons_url",
       "label": "Payment icons URL",
-      "default": "https://naina.sigmaformula.in/wp-content/uploads/2026/06/PAYMENT-ICONS-768x66.webp"
+      "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/femminari-payment-icons.webp?v=1797708111"
     },
     {
       "type": "header",
