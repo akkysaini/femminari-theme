@@ -1155,7 +1155,7 @@ a.bar-it:hover {
   margin: 0 0 10px;
   font-size: 14.5px;
   font-weight: 500;
-  color: var(--ink);
+  color: var(--ruby);
 }
 
 .card-pr del {
@@ -1902,6 +1902,11 @@ a.bar-it:hover {
   font-weight: 500;
   margin: 0;
   color: var(--ink);
+}
+
+/* Product-page price in ruby (client request); the cart subtotal keeps .pr in ink. */
+.pr-wrap .pr {
+  color: var(--ruby);
 }
 
 .pr-tax {
