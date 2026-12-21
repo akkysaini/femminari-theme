@@ -1,5 +1,5 @@
 {% doc %}
-  Renders a FemmiNari product card with hover image swap, wishlist button, rating pill,
+  Renders a FemmiNari product card with hover image swap, wishlist button, Judge.me star badge,
   color-coded badge, INR pricing with compare-at discount pill, and quick-size modal trigger.
 
   A 1-of-1 piece (see the one-of-one snippet) gets a "Limited · 1 of 1" strip across the top of
@@ -20,7 +20,6 @@
   assign secondary_image = product.images[1]
   assign badge_label = product.metafields.femminari.badge.value | default: ''
   assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
-  assign rating_val = product.metafields.femminari.rating.value | default: '4.9'
 
   if badge_label == blank
     for tag in product.tags
@@ -28,8 +27,6 @@
         assign badge_label = tag | remove: 'badge:'
       elsif tag contains 'badge-tone:'
         assign badge_tone = tag | remove: 'badge-tone:'
-      elsif tag contains 'rating:'
-        assign rating_val = tag | remove: 'rating:'
       endif
     endfor
   endif
@@ -99,11 +96,6 @@
         {%- if badge_label != blank -%}
           <i class="tag{% if badge_tone != blank %} tag-{{ badge_tone }}{% endif %}">{{ badge_label | escape }}</i>
         {%- endif -%}
-        {%- if rating_val != blank -%}
-          <span class="card-rat" aria-label="{{ 'femminari.product.rated_out_of' | t: rating: rating_val }}">
-            <i>★</i>{{ rating_val | escape }}
-          </span>
-        {%- endif -%}
       </div>
     </a>
     <button
@@ -122,6 +114,14 @@
   <a href="{{ product.url }}">
     <h3 title="{{ product.title | escape }}">{{ product.title | escape }}</h3>
   </a>
+
+  {%- comment -%}
+    Real ratings from Judge.me only. The app's core embed fills the badge for products whose
+    judgeme.badge metafield is empty, and keeps it hidden while a product has no reviews.
+  {%- endcomment -%}
+  <div class="jdgm-widget jdgm-preview-badge card-jdgm" data-id="{{ product.id }}">
+    {{- product.metafields.judgeme.badge -}}
+  </div>
 
   <div class="card-pr">
     <span>{{ product.price | money_without_trailing_zeros }}</span>

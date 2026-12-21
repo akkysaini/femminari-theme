@@ -3,7 +3,6 @@
   assign primary_col = product.collections.first
   assign badge_label = product.metafields.femminari.badge.value | default: ''
   assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
-  assign rating_val = product.metafields.femminari.rating.value | default: '4.9'
   assign story_copy = product.metafields.femminari.story.value
   assign details_copy = product.metafields.femminari.details.value
   assign material_copy = product.metafields.femminari.material.value
@@ -186,12 +185,10 @@
             href="#pdp-judgeme-reviews"
             onclick="event.preventDefault();document.getElementById('pdp-judgeme-reviews')?.scrollIntoView({behavior:'smooth'})"
           >
+            {%- comment -%} Real ratings from Judge.me only; hidden while the product has no reviews. {%- endcomment -%}
             <div class="jdgm-widget jdgm-preview-badge" data-id="{{ product.id }}">
-              {{ product.metafields.judgeme.badge }}
+              {{- product.metafields.judgeme.badge -}}
             </div>
-            {%- if product.metafields.judgeme.badge == blank -%}
-              <span class="pd-rat-fb"><i>★★★★★</i> <span>{{ rating_val | escape }} · Reviews</span></span>
-            {%- endif -%}
           </a>
         </div>
 
