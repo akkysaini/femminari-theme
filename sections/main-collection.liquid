@@ -106,12 +106,22 @@
 
   <div class="fl">
     <div class="fl-chips">
-      <a class="chip{% if collection.handle == 'all' %} on{% endif %}" href="{{ routes.all_products_collection_url }}">All</a>
+      {%- if section.settings.show_all_chip -%}
+        <a class="chip{% if collection.handle == 'all' %} on{% endif %}" href="{{ routes.all_products_collection_url }}">
+          {{- section.settings.all_chip_label | default: 'All' | escape -}}
+        </a>
+      {%- endif -%}
+      {%- if section.settings.chip_collections.count > 0 -%}
+        {%- for chip_col in section.settings.chip_collections -%}
+          <a class="chip{% if chip_col.handle == collection.handle %} on{% endif %}" href="{{ chip_col.url }}">{{ chip_col.title | escape }}</a>
+        {%- endfor -%}
+      {%- else -%}
       <a class="chip{% if collection.handle == 'everyday-stacks' %} on{% endif %}" href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
       <a class="chip{% if collection.handle == 'statement-kadas' %} on{% endif %}" href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
       <a class="chip{% if collection.handle == 'bridal-wedding' %} on{% endif %}" href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
       <a class="chip{% if collection.handle == 'gifting' %} on{% endif %}" href="{{ routes.collections_url }}/gifting">Gifting</a>
       <a class="chip{% if collection.handle == 'limited-edition' %} on{% endif %}" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+      {%- endif -%}
     </div>
 
     {%- comment -%}
@@ -231,6 +241,33 @@
 {
   "name": "FemmiNari Collection",
   "settings": [
+    {
+      "type": "header",
+      "content": "Category chips"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_all_chip",
+      "label": "Show “All” chip",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "all_chip_label",
+      "label": "“All” chip label",
+      "default": "All"
+    },
+    {
+      "type": "collection_list",
+      "id": "chip_collections",
+      "label": "Category chips",
+      "info": "Pick and reorder the collections shown as chips above the products. Empty shows the five default categories.",
+      "limit": 12
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
     {
       "type": "range",
       "id": "products_per_page",

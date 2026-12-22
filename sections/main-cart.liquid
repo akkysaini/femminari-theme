@@ -17,8 +17,8 @@
 -%}
 
 <section class="w sec" style="padding-top:56px;max-width:960px">
-  <div class="eye">Shopping bag</div>
-  <h1>Your bag</h1>
+  {%- if section.settings.eyebrow != blank -%}<div class="eye">{{ section.settings.eyebrow | escape }}</div>{%- endif -%}
+  <h1>{{ section.settings.heading | default: 'Your bag' | escape }}</h1>
   <div class="rule"></div>
 
   {%- if cart.item_count > 0 -%}
@@ -58,7 +58,9 @@
         <input id="cart-page-note" type="text" name="note" value="{{ cart.note | escape }}" placeholder="{{ 'femminari.cart.gift_note_placeholder' | t }}">
       </div>
 
-      <p class="cart-prepaid-notice" style="margin-top:20px">All orders are prepaid. Cash on delivery is not available.</p>
+      {%- if section.settings.payment_note != blank -%}
+        <p class="cart-prepaid-notice" style="margin-top:20px">{{ section.settings.payment_note | escape }}</p>
+      {%- endif -%}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:16px">
         <div>
           <span style="color:var(--mu)">Subtotal</span>
@@ -70,13 +72,24 @@
     </form>
   {%- else -%}
     <p style="color:var(--mu)">{{ 'femminari.cart.empty' | t }}</p>
-    <a class="btn" href="{{ routes.all_products_collection_url }}">Explore bangles</a>
+    <a class="btn" href="{{ routes.all_products_collection_url }}">{{ section.settings.empty_button_label | default: 'Explore bangles' | escape }}</a>
   {%- endif -%}
 </section>
 
 {% schema %}
 {
   "name": "FemmiNari Cart",
-  "settings": []
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shopping bag" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Your bag" },
+    {
+      "type": "text",
+      "id": "payment_note",
+      "label": "Payment note",
+      "info": "Shown above the subtotal. Leave empty to hide (for example, if cash on delivery is turned on). The slide cart line is under Edit theme content → Femminari → Cart → Secure note.",
+      "default": "All orders are prepaid. Cash on delivery is not available."
+    },
+    { "type": "text", "id": "empty_button_label", "label": "Empty cart button label", "default": "Explore bangles" }
+  ]
 }
 {% endschema %}
