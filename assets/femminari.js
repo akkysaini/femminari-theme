@@ -1471,6 +1471,9 @@
     if (e.target instanceof HTMLDetailsElement) e.target.open = true;
   });
 
+  // Product cards added after load (deferred home tabs) pick up wishlist state.
+  document.addEventListener('fn:cards-added', syncWishlistUI);
+
   document.addEventListener('DOMContentLoaded', () => {
     try {
       localStorage.removeItem(LEGACY_GIFT_KEY);

@@ -677,6 +677,12 @@ a.bar-it:hover {
   transition: opacity .5s ease, transform .5s ease, box-shadow .5s ease;
 }
 
+/* With loop clones the first real slide is the 2nd child: start there before JS runs,
+   so first paint shows the hero (LCP) in place. Equals slide.offsetLeft (84% + gap). */
+.trk--loop {
+  transform: translate3d(calc(-84% - 20px), 0, 0);
+}
+
 .sd.is-active {
   opacity: 1;
   transform: scale(1);
@@ -4921,6 +4927,10 @@ body:has(.dr.open) .wa-fab {
 
   .trk {
     gap: 12px;
+  }
+
+  .trk--loop {
+    transform: translate3d(calc(-86% - 12px), 0, 0);
   }
 
   .sd {

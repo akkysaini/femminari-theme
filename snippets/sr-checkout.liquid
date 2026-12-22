@@ -2,7 +2,9 @@
 checkoutBuyer = "https://fastrr-boost-ui.pickrr.com/";
 </script>
 <input type="hidden" value="femminari.com" id="sellerDomain"/>
-<link rel="stylesheet" href="https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css">
+{%- comment -%} Loaded without blocking first paint: it only styles the Shiprocket buttons, which its deferred script renders later. {%- endcomment -%}
+<link rel="stylesheet" href="https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fastrr-boost-ui.pickrr.com/assets/styles/shopify.css"></noscript>
 <script src="https://fastrr-boost-ui.pickrr.com/assets/js/channels/shopify.js" defer></script>
 <script src="https://fastrr-boost-ui.pickrr.com/assets/js/channels/shiprocketMarketing.js" defer></script>
 <input type="hidden" value="rz" id="template"/>
