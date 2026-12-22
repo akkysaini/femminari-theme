@@ -1917,6 +1917,43 @@ a.bar-it:hover {
   font-size: 15.5px;
   line-height: 1.6;
   margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+/* The short description is a rich text field: paragraphs, lists, links and headings. */
+.pd-story p,
+.pd-story ul,
+.pd-story ol {
+  margin: 0 0 8px;
+}
+
+.pd-story ul,
+.pd-story ol {
+  padding-inline-start: 20px;
+}
+
+.pd-story > :last-child,
+.pd-story .metafield-rich_text_field > :last-child {
+  margin-bottom: 0;
+}
+
+.pd-story a {
+  color: var(--ot);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pd-story h1,
+.pd-story h2,
+.pd-story h3,
+.pd-story h4,
+.pd-story h5,
+.pd-story h6 {
+  margin: 0 0 6px;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .pd-stat {
@@ -2253,6 +2290,57 @@ a.bar-it:hover {
   color: var(--mu);
   font-size: 14.5px;
   margin: 10px 0 4px;
+}
+
+/* Tab text written in the theme editor or the product Description (rich text). */
+.pd-tab-rte {
+  color: var(--mu);
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+.pd-tab-rte ul,
+.pd-tab-rte ol {
+  margin: 10px 0 4px;
+  padding-inline-start: 20px;
+}
+
+.pd-tab-rte li + li {
+  margin-top: 4px;
+}
+
+.pd-tab-rte a {
+  color: var(--ot);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pd-tab-rte a:hover {
+  color: var(--ink);
+}
+
+.pd-tab-rte h1,
+.pd-tab-rte h2,
+.pd-tab-rte h3,
+.pd-tab-rte h4,
+.pd-tab-rte h5,
+.pd-tab-rte h6 {
+  margin: 14px 0 4px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.pd-tab-rte img {
+  max-width: 100%;
+  height: auto;
+}
+
+.pd details .pd-tab-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
 }
 
 .pdp-sticky {

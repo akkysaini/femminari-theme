@@ -444,7 +444,7 @@
       "percent_off": "{{ percent }}% off",
       "ship_remaining_html": "Add <b>{{ amount }}</b> more for <b>free shipping</b>",
       "ship_unlocked_html": "Yay! <b>Free shipping</b> on your order",
-      "upsell_heading": "Complete the set",
+      "upsell_heading": "You may also like",
       "empty_picks": "Pieces to start with",
       "empty_text": "Find a piece that feels like you — handcrafted, gift-ready and made to be treasured.",
       "empty_cta": "Explore bangles",

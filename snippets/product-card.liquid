@@ -155,7 +155,7 @@
       "url": {{ product.url | json }},
       "price": {{ product.price | json }},
       "priceFormatted": {{ product.price | money_without_trailing_zeros | json }},
-      "image": {{ primary_image | image_url: width: 320 | json }},
+      "image": {% if primary_image != blank %}{{ primary_image | image_url: width: 320 | json }}{% else %}null{% endif %},
       "isLimited": {{ is_ltd | json }},
       "variants": [
         {%- for v in product.variants -%}

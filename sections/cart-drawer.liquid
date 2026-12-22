@@ -49,7 +49,7 @@
   assign savings_money = total_savings | money_without_trailing_zeros
   assign remaining_money = remaining_paise | money_without_trailing_zeros
 
-  # "Complete the set": the chosen collection, else the whole catalogue. Skips pieces already in
+  # "You may also like": the chosen collection, else the whole catalogue. Skips pieces already in
   # the bag, sold-out pieces and limited editions.
   assign up_products = collections.all.products
   if section.settings.upsell_collection != blank and section.settings.upsell_collection.products_count > 0
@@ -490,7 +490,7 @@
   "settings": [
     {
       "type": "header",
-      "content": "Complete the set"
+      "content": "You may also like"
     },
     {
       "type": "checkbox",
@@ -502,7 +502,7 @@
       "type": "text",
       "id": "upsell_heading",
       "label": "Heading",
-      "default": "Complete the set",
+      "default": "You may also like",
       "visible_if": "{{ section.settings.upsell_enable }}"
     },
     {

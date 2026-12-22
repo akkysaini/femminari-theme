@@ -1,0 +1,171 @@
+{% comment %}
+  Section contract.
+  "You may also like" slider under the product details. Shows products from the chosen
+  collection, else from the product's own category collection, then tops up with the newest products
+  from the whole catalogue. The current product is never repeated and the section hides itself
+  when there is nothing to show.
+  @example
+  <!-- templates/product.json → pdp_related -->
+{% endcomment %}
+{%- liquid
+  assign rel_collection = section.settings.collection
+  if rel_collection == blank
+    # The product's own category: skips the catch-all "all" and "frontpage" collections.
+    for col in product.collections
+      if col.handle != 'all' and col.handle != 'frontpage'
+        assign rel_collection = col
+        break
+      endif
+    endfor
+  endif
+  assign rel_limit = section.settings.products_limit | default: 8
+  assign track_id = 'ps-rel-' | append: section.id
+  assign view_url = section.settings.view_all_link | default: routes.all_products_collection_url
+  assign plain_title = section.settings.heading_before | append: ' ' | append: section.settings.heading_highlight | append: ' ' | append: section.settings.heading_after | strip
+  assign shown = 0
+  assign shown_ids = ','
+-%}
+
+{%- capture rel_cards -%}
+  {%- if rel_collection != blank -%}
+    {%- for item in rel_collection.products limit: 50 -%}
+      {%- liquid
+        if shown >= rel_limit
+          break
+        endif
+        if item.id == product.id
+          continue
+        endif
+        assign shown = shown | plus: 1
+        assign shown_ids = shown_ids | append: item.id | append: ','
+      -%}
+      {% render 'product-card', product: item %}
+    {%- endfor -%}
+  {%- endif -%}
+
+  {%- if shown < rel_limit -%}
+    {%- for item in collections.all.products limit: 50 -%}
+      {%- liquid
+        if shown >= rel_limit
+          break
+        endif
+        assign id_key = ',' | append: item.id | append: ','
+        if item.id == product.id or shown_ids contains id_key
+          continue
+        endif
+        assign shown = shown | plus: 1
+        assign shown_ids = shown_ids | append: item.id | append: ','
+      -%}
+      {% render 'product-card', product: item %}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if shown > 0 -%}
+  <section class="w sec">
+    <div class="sh sh-pro">
+      <div>
+        <h2>
+          {% render 'hl-heading', before: section.settings.heading_before, highlight: section.settings.heading_highlight, after: section.settings.heading_after %}
+        </h2>
+        {%- if section.settings.subtitle != blank -%}
+          <p class="sh-sub">{{ section.settings.subtitle | escape }}</p>
+        {%- endif -%}
+      </div>
+      <div class="sh-act">
+        {%- if section.settings.view_all_label != blank -%}
+          <a class="pill-btn" href="{{ view_url }}">{{ section.settings.view_all_label | escape }}</a>
+        {%- endif -%}
+        <button
+          class="ps-nav"
+          type="button"
+          data-fn-scroll-target="{{ track_id }}"
+          data-fn-scroll-dir="prev"
+          aria-label="Previous: {{ plain_title | escape }}"
+        >
+          {% render 'icon', name: 'chevron-left', size: 20 %}
+        </button>
+        <button
+          class="ps-nav"
+          type="button"
+          data-fn-scroll-target="{{ track_id }}"
+          data-fn-scroll-dir="next"
+          aria-label="Next: {{ plain_title | escape }}"
+        >
+          {% render 'icon', name: 'chevron-right', size: 20 %}
+        </button>
+      </div>
+    </div>
+    <div class="ps-trk" id="{{ track_id }}">
+      {{ rel_cards }}
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "You may also like",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading_before",
+      "label": "Heading (before highlight)",
+      "default": "You may also"
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Highlighted word",
+      "info": "Shown in gold italic.",
+      "default": "like"
+    },
+    {
+      "type": "text",
+      "id": "heading_after",
+      "label": "Heading (after highlight)"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Pair your bangles with complementary stacks and statement kadas."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Suggest products from",
+      "info": "Leave empty to use the product's own collection. Newest products fill any remaining spots."
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Number of products",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all button text",
+      "info": "Leave empty to hide the button.",
+      "default": "View all"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all link",
+      "info": "Leave empty to link to all products."
+    }
+  ],
+  "presets": [
+    {
+      "name": "You may also like"
+    }
+  ]
+}
+{% endschema %}

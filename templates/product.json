@@ -11,15 +11,75 @@
   "sections": {
     "main": {
       "type": "main-product",
+      "blocks": {
+        "product_details": {
+          "type": "product_details",
+          "settings": {
+            "heading": "Product details",
+            "open": true,
+            "fallback_text": "<p>Handcrafted brass-alloy base with multi-layer gold-tone finish and precision-set stones.</p>",
+            "note": "<p>Each set is finished by hand, so small variations are natural. Colours may look slightly different in person because of lighting, photography and screen settings.</p>"
+          }
+        },
+        "material_care": {
+          "type": "material_care",
+          "settings": {
+            "heading": "Material & care",
+            "open": false,
+            "fallback_care": "<p>Keep away from water, perfume and harsh chemicals. Wipe gently with a soft, dry cloth and store in an airtight box.</p>",
+            "note": "<p>Put your bangles on after perfume, lotion and make-up, and take them off before bathing, swimming or exercising.</p>"
+          }
+        },
+        "shipping": {
+          "type": "text",
+          "settings": {
+            "heading": "Shipping & Delivery",
+            "open": false,
+            "content": "<p>Free standard shipping across India. Orders dispatch within 48 hours of confirmation, excluding weekends and public holidays. Enter your PIN code for an estimated delivery date. We’ll send tracking and any delay updates to the contact number you provide at checkout. Same-day delivery is available in Delhi NCR for an extra charge based on location.</p>",
+            "show_size_guide": false,
+            "size_guide_label": "Size Guide",
+            "link_label": "Full Shipping & Delivery policy",
+            "link_url": "shopify://policies/shipping-policy"
+          }
+        },
+        "returns": {
+          "type": "text",
+          "settings": {
+            "heading": "Returns & Fit",
+            "open": false,
+            "content": "<p>The right fit matters. Please check our Size Guide before you order, or contact us if you’d like help measuring. We don’t offer returns, exchanges or refunds for a change of mind or if the size you select doesn’t fit. If your order arrives damaged, incomplete or incorrect, get in touch so we can help with a replacement.</p>",
+            "show_size_guide": true,
+            "size_guide_label": "Open Size Guide",
+            "link_label": "Full Returns, Exchanges & Refunds policy",
+            "link_url": "shopify://policies/refund-policy"
+          }
+        },
+        "packaging": {
+          "type": "packaging",
+          "settings": {
+            "heading": "Packaging & Gifting",
+            "open": false,
+            "pouch_text": "<p>This set comes in a signature Femminari pouch. If it’s a gift, you can add a Femminari gift box at checkout. A handwritten note is complimentary.</p>",
+            "gift_box_text": "<p>This set comes in a Femminari gift box. If it’s a gift, you can add a complimentary handwritten note at checkout.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "product_details",
+        "material_care",
+        "shipping",
+        "returns",
+        "packaging"
+      ],
       "settings": {
         "payment_icons_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/femminari-payment-icons.webp?v=1797708111",
         "show_pincode_checker": true,
         "pincode_heading": "Check delivery availability",
         "dispatch_business_days": 2,
-        "metro_transit_min": 2,
-        "metro_transit_max": 4,
+        "metro_transit_min": 1,
+        "metro_transit_max": 3,
         "rest_transit_min": 4,
-        "rest_transit_max": 6,
+        "rest_transit_max": 5,
         "metro_prefixes": "110,121,122,201,400,401,411,500,560,600,700,302,380",
         "same_day_prefixes": "110,1220,1210,2010,2013",
         "same_day_note": "Same-day delivery available in Delhi NCR for an additional charge based on location.",
@@ -29,7 +89,23 @@
         "trust_1_label": "Skin Friendly",
         "trust_2_label": "Free Shipping",
         "trust_3_label": "Made In India",
-        "trust_4_label": "Premium Quality"
+        "trust_4_label": "Premium Quality",
+        "show_gift_note": true,
+        "gift_note_label": "Add a complimentary handwritten gift note",
+        "gift_note_placeholder": "Write your personal message…"
+      }
+    },
+    "pdp_related": {
+      "type": "pdp-related",
+      "settings": {
+        "heading_before": "You may also",
+        "heading_highlight": "like",
+        "heading_after": "",
+        "subtitle": "Pair your bangles with complementary stacks and statement kadas.",
+        "collection": "",
+        "products_limit": 8,
+        "view_all_label": "View all",
+        "view_all_link": "shopify://collections/all"
       }
     },
     "pdp_reviews": {
@@ -254,6 +330,7 @@
   },
   "order": [
     "main",
+    "pdp_related",
     "pdp_reviews",
     "pdp_judgeme",
     "pdp_faq"

@@ -5,7 +5,7 @@
 
   <div class="g4">
     {%- for col in collections -%}
-      {%- if col.handle != 'frontpage' -%}
+      {%- if col.handle != 'frontpage' and col.handle != 'all' -%}
         {%- assign img = col.featured_image | default: col.products.first.featured_image -%}
         <a class="tile" href="{{ col.url }}">
           <div class="ph r34">
