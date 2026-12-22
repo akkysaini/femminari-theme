@@ -1022,27 +1022,25 @@ a.bar-it:hover {
   top: calc(var(--ooo-h) + 12px);
 }
 
-.card-rat {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  z-index: 2;
-  background: rgba(255, 255, 255, .92);
-  backdrop-filter: blur(4px);
-  color: var(--ink);
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 3px 8px;
-  border-radius: 999px;
-  display: inline-flex;
+/* Judge.me star badge under the card title (real reviews only; Judge.me hides it at 0 reviews). */
+.card-jdgm .jdgm-prev-badge {
+  display: flex;
   align-items: center;
-  gap: 3px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+  gap: 4px;
+  margin: -2px 0 8px;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--mu);
 }
 
-.card-rat i {
-  font-style: normal;
-  color: var(--or);
+.card-jdgm .jdgm-star {
+  font-size: 12px !important;
+  padding: 0 1px !important;
+}
+
+.card-jdgm .jdgm-prev-badge__text {
+  margin-left: 2px;
+  color: var(--mu);
 }
 
 .card,
@@ -1155,7 +1153,7 @@ a.bar-it:hover {
   margin: 0 0 10px;
   font-size: 14.5px;
   font-weight: 500;
-  color: var(--ink);
+  color: var(--ruby);
 }
 
 .card-pr del {
@@ -1902,6 +1900,11 @@ a.bar-it:hover {
   font-weight: 500;
   margin: 0;
   color: var(--ink);
+}
+
+/* Product-page price in ruby (client request); the cart subtotal keeps .pr in ink. */
+.pr-wrap .pr {
+  color: var(--ruby);
 }
 
 .pr-tax {
