@@ -1461,6 +1461,16 @@
     if (e.persisted) restoreBagIfNeeded();
   });
 
+  // Theme editor only: these events never fire on the storefront.
+  // A section re-rendered after a settings change gets fresh markup, so the product page is set up again.
+  document.addEventListener('shopify:section:load', e => {
+    if (e.target.querySelector('[data-fn-pdp]')) initProductPage();
+  });
+  // Selecting a product tab block opens that tab so its text can be checked while editing.
+  document.addEventListener('shopify:block:select', e => {
+    if (e.target instanceof HTMLDetailsElement) e.target.open = true;
+  });
+
   document.addEventListener('DOMContentLoaded', () => {
     try {
       localStorage.removeItem(LEGACY_GIFT_KEY);

@@ -114,7 +114,7 @@
         "type": "cart-drawer",
         "settings": {
           "upsell_enable": true,
-          "upsell_heading": "Complete the set",
+          "upsell_heading": "You may also like",
           "upsell_collection": "",
           "upsell_limit": 4
         }

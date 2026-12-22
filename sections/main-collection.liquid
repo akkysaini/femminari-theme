@@ -85,7 +85,7 @@
     <a href="{{ routes.root_url }}">Home</a> /
     <a href="{{ routes.all_products_collection_url }}">Shop</a>
     {%- if collection.handle != 'all' -%}
-      / {{ collection.title | escape }}
+      {{ ' / ' }}{{ collection.title | escape }}
     {%- endif -%}
   </p>
 

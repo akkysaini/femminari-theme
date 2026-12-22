@@ -1,6 +1,24 @@
+{% comment %}
+  Section contract.
+  Product page: gallery, price, short description, size picker, add to bag, delivery checker,
+  trust badges and the product tabs. Each tab is a block (Product details, Material & care,
+  Packaging & gifting, or a Text tab for common info such as shipping and returns).
+  Product-specific copy comes from the product fields (femminari.story / details / material /
+  care / packaging metafields), common copy from the block settings.
+  @example
+  <!-- templates/product.json → main -->
+{% endcomment %}
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
-  assign primary_col = product.collections.first
+  # The product's own category for the label and breadcrumb: skips the catch-all collections
+  # ("all" holds every product, "frontpage" is Shopify's home page collection).
+  assign primary_col = nil
+  for col in product.collections
+    if col.handle != 'all' and col.handle != 'frontpage'
+      assign primary_col = col
+      break
+    endif
+  endfor
   assign badge_label = product.metafields.femminari.badge.value | default: ''
   assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
   assign story_copy = product.metafields.femminari.story.value
@@ -56,7 +74,7 @@
       <a href="{{ routes.root_url }}">Home</a> /
       <a href="{{ routes.all_products_collection_url }}">Shop</a>
       {%- if primary_col != blank -%}
-        / <a href="{{ primary_col.url }}">{{ primary_col.title | escape }}</a>
+        {{ ' / ' }}<a href="{{ primary_col.url }}">{{ primary_col.title | escape }}</a>
       {%- endif -%}
     </p>
 
@@ -203,10 +221,12 @@
           <span class="pr-tax">{{ 'femminari.product.tax_note' | t }}</span>
         </div>
 
+        {%- comment -%}
+          Short description: the product's "Short description" field only. The main Description
+          is shown in the Product details tab, so it is not repeated here.
+        {%- endcomment -%}
         {%- if story_copy != blank -%}
-          <p class="pd-story">{{ story_copy | escape }}</p>
-        {%- elsif product.description != blank -%}
-          <div class="pd-story">{{ product.description }}</div>
+          <p class="pd-story">{{ story_copy | escape | newline_to_br }}</p>
         {%- endif -%}
 
         {%- if product.available == false -%}
@@ -294,21 +314,23 @@
 <input type="hidden" value={{ product.url }} name="productUrl" />
 <div class="shiprocket-headless" data-type="product"></div>
 
-          <div class="pd-gift" id="pd-gift">
-            <label for="gift-cb">
-              <input type="checkbox" id="gift-cb" autocomplete="off">
-              Add a complimentary handwritten gift note
-            </label>
-            <input
-              type="text"
-              id="gift-msg"
-              name="properties[Gift Note]"
-              autocomplete="off"
-              placeholder="Write your personal message…"
-              aria-label="Your gift note message"
-              disabled
-            >
-          </div>
+          {%- if section.settings.show_gift_note -%}
+            <div class="pd-gift" id="pd-gift">
+              <label for="gift-cb">
+                <input type="checkbox" id="gift-cb" autocomplete="off">
+                {{ section.settings.gift_note_label | default: 'Add a complimentary handwritten gift note' | escape }}
+              </label>
+              <input
+                type="text"
+                id="gift-msg"
+                name="properties[Gift Note]"
+                autocomplete="off"
+                placeholder="{{ section.settings.gift_note_placeholder | default: 'Write your personal message…' | escape }}"
+                aria-label="Your gift note message"
+                disabled
+              >
+            </div>
+          {%- endif -%}
         {%- endform -%}
 
         {%- if section.settings.show_pincode_checker -%}
@@ -401,105 +423,90 @@
           >
         {%- endif -%}
 
-        <details open>
-          <summary>Product details</summary>
-          {%- if details_copy != blank -%}
-            <p>{{ details_copy | escape | newline_to_br }}</p>
-          {%- else -%}
-            <p>Handcrafted brass-alloy base with multi-layer gold-tone finish and precision-set stones.</p>
-          {%- endif -%}
-          <p>Each set is finished by hand, so small variations are natural. Colours may look slightly different in person because of lighting, photography and screen settings.</p>
-        </details>
+        {%- comment -%}
+          Product tabs: one accordion per block, managed in the theme editor (Product page >
+          FemmiNari Product > blocks). Product-specific text comes from the product's own fields
+          (Product details, Material, Care instructions, Packaging); the rest is block content.
+        {%- endcomment -%}
+        <div class="pd-tabs">
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                {% render block %}
 
-        <details>
-          <summary>Material &amp; care</summary>
-          {%- if material_copy != blank -%}
-            <p><b>Material:</b> {{ material_copy | escape }}</p>
-          {%- endif -%}
-          {%- if care_copy != blank -%}
-            <p><b>Care:</b> {{ care_copy | escape }}</p>
-          {%- endif -%}
-          {%- if material_copy == blank and care_copy == blank -%}
-            <p>Keep away from water, perfume and harsh chemicals. Wipe gently with a soft, dry cloth and store in an airtight box.</p>
-          {%- endif -%}
-        </details>
+              {%- when 'product_details' -%}
+                <details class="pd-tab"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+                  <summary>{{ block.settings.heading | default: 'Product details' | escape }}</summary>
+                  {%- if details_copy != blank -%}
+                    <p>{{ details_copy | escape | newline_to_br }}</p>
+                  {%- elsif product.description != blank -%}
+                    <div class="pd-tab-rte">{{ product.description }}</div>
+                  {%- elsif block.settings.fallback_text != blank -%}
+                    <div class="pd-tab-rte">{{ block.settings.fallback_text }}</div>
+                  {%- endif -%}
+                  {%- if block.settings.note != blank -%}
+                    <div class="pd-tab-rte">{{ block.settings.note }}</div>
+                  {%- endif -%}
+                </details>
 
-        <details>
-          <summary>Shipping &amp; Delivery</summary>
-          <p>
-            Free standard shipping across India. Orders dispatch within 48 hours of confirmation, excluding weekends and public holidays. Enter your PIN code for an estimated delivery date. We’ll send tracking and any delay updates to the contact number you provide at checkout. Same-day delivery is available in Delhi NCR for an extra charge based on location.
-            <a class="pd-policy-link" href="{{ shop.shipping_policy.url | default: '/policies/shipping-policy' }}">Full Shipping &amp; Delivery policy</a>
-          </p>
-        </details>
+              {%- when 'material_care' -%}
+                <details class="pd-tab"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+                  <summary>{{ block.settings.heading | default: 'Material & care' | escape }}</summary>
+                  {%- if material_copy != blank -%}
+                    <p><b>Material:</b> {{ material_copy | escape | newline_to_br }}</p>
+                  {%- endif -%}
+                  {%- if care_copy != blank -%}
+                    <p><b>Care:</b> {{ care_copy | escape | newline_to_br }}</p>
+                  {%- elsif block.settings.fallback_care != blank -%}
+                    <div class="pd-tab-rte">{{ block.settings.fallback_care }}</div>
+                  {%- endif -%}
+                  {%- if block.settings.note != blank -%}
+                    <div class="pd-tab-rte">{{ block.settings.note }}</div>
+                  {%- endif -%}
+                </details>
 
-        <details>
-          <summary>Returns &amp; Fit</summary>
-          <p>
-            The right fit matters. Please check our
-            <button class="pd-policy-link" type="button" data-fn-size-guide>Size Guide</button>
-            before you order, or contact us if you’d like help measuring. We don’t offer returns, exchanges or refunds for a change of mind or if the size you select doesn’t fit. If your order arrives damaged, incomplete or incorrect, get in touch so we can help with a replacement.
-            <a class="pd-policy-link" href="{{ shop.refund_policy.url | default: '/policies/refund-policy' }}">See our full Returns, Exchanges &amp; Refunds policy</a>.
-          </p>
-        </details>
+              {%- when 'packaging' -%}
+                <details class="pd-tab"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+                  <summary>{{ block.settings.heading | default: 'Packaging & gifting' | escape }}</summary>
+                  <div class="pd-tab-rte">
+                    {%- if is_gift_box_pack -%}
+                      {{ block.settings.gift_box_text }}
+                    {%- else -%}
+                      {{ block.settings.pouch_text }}
+                    {%- endif -%}
+                  </div>
+                </details>
 
-        <details>
-          <summary>Packaging &amp; Gifting</summary>
-          {%- if is_gift_box_pack -%}
-            <p>This set comes in a Femminari gift box. If it’s a gift, you can add a complimentary handwritten note at checkout.</p>
-          {%- else -%}
-            <p>This set comes in a signature Femminari pouch. If it’s a gift, you can add a Femminari gift box at checkout. A handwritten note is complimentary.</p>
-          {%- endif -%}
-        </details>
-      </div>
-    </div>
-  </section>
-
-  {%- assign rel_collection = primary_col | default: collections.all -%}
-  <section class="w sec">
-    <div class="sh sh-pro">
-      <div>
-        <h2>Complete the <span class="hl">set</span></h2>
-        <p class="sh-sub">Pair your bangles with complementary stacks and statement kadas.</p>
-      </div>
-      <div class="sh-act">
-        <a class="pill-btn" href="{{ routes.all_products_collection_url }}">View all</a>
-        <button
-          class="ps-nav"
-          type="button"
-          data-fn-scroll-target="ps-pdp-rel"
-          data-fn-scroll-dir="prev"
-          aria-label="Previous complementary pieces"
-        >
-          {% render 'icon', name: 'chevron-left', size: 20 %}
-        </button>
-        <button
-          class="ps-nav"
-          type="button"
-          data-fn-scroll-target="ps-pdp-rel"
-          data-fn-scroll-dir="next"
-          aria-label="Next complementary pieces"
-        >
-          {% render 'icon', name: 'chevron-right', size: 20 %}
-        </button>
-      </div>
-    </div>
-    <div class="ps-trk" id="ps-pdp-rel">
-      {%- for item in rel_collection.products limit: 8 -%}
-        {%- if item.id != product.id -%}
-          {% render 'product-card', product: item %}
-        {%- endif -%}
-      {%- endfor -%}
-      {%- for item in collections.all.products limit: 8 -%}
-        {%- if item.id != product.id -%}
-          {%- assign already = false -%}
-          {%- for r_item in rel_collection.products -%}
-            {%- if r_item.id == item.id -%}{%- assign already = true -%}{%- endif -%}
+              {%- when 'text' -%}
+                {%- liquid
+                  assign tab_link_url = block.settings.link_url
+                  assign show_tab_actions = false
+                  if block.settings.show_size_guide or tab_link_url != blank and block.settings.link_label != blank
+                    assign show_tab_actions = true
+                  endif
+                -%}
+                <details class="pd-tab"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
+                  <summary>{{ block.settings.heading | escape }}</summary>
+                  {%- if block.settings.content != blank -%}
+                    <div class="pd-tab-rte">{{ block.settings.content }}</div>
+                  {%- endif -%}
+                  {%- if show_tab_actions -%}
+                    <p class="pd-tab-acts">
+                      {%- if block.settings.show_size_guide -%}
+                        <button class="pd-policy-link" type="button" data-fn-size-guide>
+                          {{- block.settings.size_guide_label | default: 'Size Guide' | escape -}}
+                        </button>
+                      {%- endif -%}
+                      {%- if tab_link_url != blank and block.settings.link_label != blank -%}
+                        <a class="pd-policy-link" href="{{ tab_link_url }}">{{ block.settings.link_label | escape }}</a>
+                      {%- endif -%}
+                    </p>
+                  {%- endif -%}
+                </details>
+            {%- endcase -%}
           {%- endfor -%}
-          {%- unless already -%}
-            {% render 'product-card', product: item %}
-          {%- endunless -%}
-        {%- endif -%}
-      {%- endfor -%}
+        </div>
+      </div>
     </div>
   </section>
 
@@ -539,15 +546,17 @@
       {%- endif -%}
       <div class="fn-zoom-canvas" id="fn-zoom-canvas">
         {%- assign zoom_default_img = product.featured_image | default: product.images.first -%}
-        <img
-          id="fn-zoom-img"
-          src="{{ zoom_default_img | image_url: width: 1800 }}"
-          alt="{{ product.title | escape }}"
-          width="{{ zoom_default_img.width | default: 1086 }}"
-          height="{{ zoom_default_img.height | default: 1448 }}"
-          loading="lazy"
-          decoding="async"
-        >
+        {%- if zoom_default_img != blank -%}
+          <img
+            id="fn-zoom-img"
+            src="{{ zoom_default_img | image_url: width: 1800 }}"
+            alt="{{ product.title | escape }}"
+            width="{{ zoom_default_img.width | default: 1086 }}"
+            height="{{ zoom_default_img.height | default: 1448 }}"
+            loading="lazy"
+            decoding="async"
+          >
+        {%- endif -%}
       </div>
       {%- if product.images.size > 1 -%}
         <button class="fn-zoom-nav next" type="button" data-fn-zoom-nav="next" aria-label="Next image">
@@ -703,6 +712,202 @@
       "id": "trust_4_label",
       "label": "Badge 4 label",
       "default": "Premium Quality"
+    },
+    {
+      "type": "header",
+      "content": "Gift note"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_gift_note",
+      "label": "Show gift note option",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "gift_note_label",
+      "label": "Checkbox label",
+      "default": "Add a complimentary handwritten gift note",
+      "visible_if": "{{ section.settings.show_gift_note }}"
+    },
+    {
+      "type": "text",
+      "id": "gift_note_placeholder",
+      "label": "Message placeholder",
+      "default": "Write your personal message…",
+      "visible_if": "{{ section.settings.show_gift_note }}"
+    },
+    {
+      "type": "header",
+      "content": "Product tabs",
+      "info": "Each tab is a block below. Drag to reorder, add or remove tabs. Product-specific text is edited on each product in Shopify admin (Products > product > Metafields)."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "product_details",
+      "name": "Tab: Product details",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shows the product's \"Product details\" field. If that is empty, the product's main Description is shown instead."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tab title",
+          "default": "Product details"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open by default",
+          "default": true
+        },
+        {
+          "type": "richtext",
+          "id": "fallback_text",
+          "label": "Default text",
+          "info": "Shown only when a product has neither Product details nor a Description.",
+          "default": "<p>Handcrafted brass-alloy base with multi-layer gold-tone finish and precision-set stones.</p>"
+        },
+        {
+          "type": "richtext",
+          "id": "note",
+          "label": "Note shown on every product",
+          "info": "Always added at the end of this tab. Leave empty to hide.",
+          "default": "<p>Each set is finished by hand, so small variations are natural. Colours may look slightly different in person because of lighting, photography and screen settings.</p>"
+        }
+      ]
+    },
+    {
+      "type": "material_care",
+      "name": "Tab: Material & care",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shows the product's \"Material\" and \"Care instructions\" fields."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tab title",
+          "default": "Material & care"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open by default",
+          "default": false
+        },
+        {
+          "type": "richtext",
+          "id": "fallback_care",
+          "label": "Default care text",
+          "info": "Shown when a product's Care instructions field is empty.",
+          "default": "<p>Keep away from water, perfume and harsh chemicals. Wipe gently with a soft, dry cloth and store in an airtight box.</p>"
+        },
+        {
+          "type": "richtext",
+          "id": "note",
+          "label": "Note shown on every product",
+          "info": "Always added at the end of this tab, even when the product has its own material and care text. Leave empty to hide.",
+          "default": "<p>Put your bangles on after perfume, lotion and make-up, and take them off before bathing, swimming or exercising.</p>"
+        }
+      ]
+    },
+    {
+      "type": "packaging",
+      "name": "Tab: Packaging & gifting",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Shows one of the two texts below, based on the product's \"Packaging\" field (Pouch or Gift box). Limited editions always use the gift box text."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tab title",
+          "default": "Packaging & gifting"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open by default",
+          "default": false
+        },
+        {
+          "type": "richtext",
+          "id": "pouch_text",
+          "label": "Text for products in a pouch",
+          "default": "<p>This set comes in a signature Femminari pouch. If it’s a gift, you can add a Femminari gift box at checkout. A handwritten note is complimentary.</p>"
+        },
+        {
+          "type": "richtext",
+          "id": "gift_box_text",
+          "label": "Text for products in a gift box",
+          "default": "<p>This set comes in a Femminari gift box. If it’s a gift, you can add a complimentary handwritten note at checkout.</p>"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Tab: Text",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Same text on every product. Use it for shipping, returns or any other common information."
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Tab title",
+          "default": "Tab title"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "Open by default",
+          "default": false
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Text",
+          "default": "<p>Add the text for this tab.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_size_guide",
+          "label": "Show Size Guide link",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "size_guide_label",
+          "label": "Size Guide link text",
+          "default": "Size Guide",
+          "visible_if": "{{ block.settings.show_size_guide }}"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link text",
+          "info": "Shown only when a link is chosen below."
+        },
+        {
+          "type": "url",
+          "id": "link_url",
+          "label": "Link",
+          "info": "For example a policy page."
+        }
+      ]
     }
   ]
 }
