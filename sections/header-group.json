@@ -60,6 +60,7 @@
         },
         "promo_bridal": {
           "type": "mega_menu_promo",
+          "disabled": true,
           "settings": {
             "menu_item": "Bridal & Wedding",
             "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-champagne-hearts-on-model.png?v=1796576261",
@@ -69,6 +70,7 @@
         },
         "promo_gifting": {
           "type": "mega_menu_promo",
+          "disabled": true,
           "settings": {
             "menu_item": "Gifting",
             "image": "shopify://shop_images/Elegant_Lotus_Gift_Box_in_Golden_Light.png",
