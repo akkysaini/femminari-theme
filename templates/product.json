@@ -11,29 +11,6 @@
   "sections": {
     "main": {
       "type": "main-product",
-      "settings": {
-        "payment_icons_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/femminari-payment-icons.webp?v=1797708111",
-        "show_pincode_checker": true,
-        "pincode_heading": "Check delivery availability",
-        "dispatch_business_days": 2,
-        "metro_transit_min": 1,
-        "metro_transit_max": 3,
-        "rest_transit_min": 4,
-        "rest_transit_max": 5,
-        "metro_prefixes": "110,121,122,201,400,401,411,500,560,600,700,302,380",
-        "same_day_prefixes": "110,1220,1210,2010,2013",
-        "same_day_note": "Same-day delivery available in Delhi NCR for an additional charge based on location.",
-        "blocked_pincodes": "",
-        "holiday_dates": "",
-        "show_trust_strip": true,
-        "trust_1_label": "Skin Friendly",
-        "trust_2_label": "Free Shipping",
-        "trust_3_label": "Made In India",
-        "trust_4_label": "Premium Quality",
-        "show_gift_note": true,
-        "gift_note_label": "Add a complimentary handwritten gift note",
-        "gift_note_placeholder": "Write your personal message…"
-      },
       "blocks": {
         "product_details": {
           "type": "product_details",
@@ -93,7 +70,30 @@
         "shipping",
         "returns",
         "packaging"
-      ]
+      ],
+      "settings": {
+        "payment_icons_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/femminari-payment-icons.webp?v=1797708111",
+        "show_pincode_checker": true,
+        "pincode_heading": "Check delivery availability",
+        "dispatch_business_days": 2,
+        "metro_transit_min": 1,
+        "metro_transit_max": 3,
+        "rest_transit_min": 4,
+        "rest_transit_max": 5,
+        "metro_prefixes": "110,121,122,201,400,401,411,500,560,600,700,302,380",
+        "same_day_prefixes": "110,1220,1210,2010,2013",
+        "same_day_note": "Same-day delivery available in Delhi NCR for an additional charge based on location.",
+        "blocked_pincodes": "",
+        "holiday_dates": "",
+        "show_trust_strip": true,
+        "trust_1_label": "Skin Friendly",
+        "trust_2_label": "Free Shipping",
+        "trust_3_label": "Made In India",
+        "trust_4_label": "Premium Quality",
+        "show_gift_note": true,
+        "gift_note_label": "Add a complimentary handwritten gift note",
+        "gift_note_placeholder": "Write your personal message…"
+      }
     },
     "pdp_related": {
       "type": "pdp-related",
@@ -105,7 +105,7 @@
         "collection": "",
         "products_limit": 8,
         "view_all_label": "View all",
-        "view_all_link": ""
+        "view_all_link": "shopify://collections/all"
       }
     },
     "pdp_reviews": {
