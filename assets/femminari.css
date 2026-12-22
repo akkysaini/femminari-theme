@@ -1917,6 +1917,43 @@ a.bar-it:hover {
   font-size: 15.5px;
   line-height: 1.6;
   margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+
+/* The short description is a rich text field: paragraphs, lists, links and headings. */
+.pd-story p,
+.pd-story ul,
+.pd-story ol {
+  margin: 0 0 8px;
+}
+
+.pd-story ul,
+.pd-story ol {
+  padding-inline-start: 20px;
+}
+
+.pd-story > :last-child,
+.pd-story .metafield-rich_text_field > :last-child {
+  margin-bottom: 0;
+}
+
+.pd-story a {
+  color: var(--ot);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pd-story h1,
+.pd-story h2,
+.pd-story h3,
+.pd-story h4,
+.pd-story h5,
+.pd-story h6 {
+  margin: 0 0 6px;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink);
 }
 
 .pd-stat {

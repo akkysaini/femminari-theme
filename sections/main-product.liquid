@@ -3,8 +3,9 @@
   Product page: gallery, price, short description, size picker, add to bag, delivery checker,
   trust badges and the product tabs. Each tab is a block (Product details, Material & care,
   Packaging & gifting, or a Text tab for common info such as shipping and returns).
-  Product-specific copy comes from the product fields (femminari.story / details / material /
-  care / packaging metafields), common copy from the block settings.
+  Product-specific copy comes from the product: Short description (femminari.short_description,
+  rich text) under the price, the Description in the Product details tab, and the material /
+  care / packaging fields; common copy comes from the block settings.
   @example
   <!-- templates/product.json → main -->
 {% endcomment %}
@@ -21,8 +22,9 @@
   endfor
   assign badge_label = product.metafields.femminari.badge.value | default: ''
   assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
-  assign story_copy = product.metafields.femminari.story.value
-  assign details_copy = product.metafields.femminari.details.value
+  assign short_desc = product.metafields.femminari.short_description
+  # Plain text of the Description, so an empty editor (for example "<p></p>") counts as empty.
+  assign description_text = product.description | strip_html | strip
   assign material_copy = product.metafields.femminari.material.value
   assign care_copy = product.metafields.femminari.care.value
 
@@ -222,11 +224,11 @@
         </div>
 
         {%- comment -%}
-          Short description: the product's "Short description" field only. The main Description
-          is shown in the Product details tab, so it is not repeated here.
+          Short description: the product's "Short description" rich text field only, with its
+          formatting. The Description is shown in the Product details tab, so it is not repeated here.
         {%- endcomment -%}
-        {%- if story_copy != blank -%}
-          <p class="pd-story">{{ story_copy | escape | newline_to_br }}</p>
+        {%- if short_desc.value != blank -%}
+          <div class="pd-story">{{ short_desc | metafield_tag }}</div>
         {%- endif -%}
 
         {%- if product.available == false -%}
@@ -437,9 +439,7 @@
               {%- when 'product_details' -%}
                 <details class="pd-tab"{% if block.settings.open %} open{% endif %} {{ block.shopify_attributes }}>
                   <summary>{{ block.settings.heading | default: 'Product details' | escape }}</summary>
-                  {%- if details_copy != blank -%}
-                    <p>{{ details_copy | escape | newline_to_br }}</p>
-                  {%- elsif product.description != blank -%}
+                  {%- if description_text != blank -%}
                     <div class="pd-tab-rte">{{ product.description }}</div>
                   {%- elsif block.settings.fallback_text != blank -%}
                     <div class="pd-tab-rte">{{ block.settings.fallback_text }}</div>
@@ -740,7 +740,7 @@
     {
       "type": "header",
       "content": "Product tabs",
-      "info": "Each tab is a block below. Drag to reorder, add or remove tabs. Product-specific text is edited on each product in Shopify admin (Products > product > Metafields)."
+      "info": "Each tab is a block below. Drag to reorder, add or remove tabs. Product-specific text is edited on each product in Shopify admin: Description for Product details, and the Material, Care instructions and Packaging fields."
     }
   ],
   "blocks": [
@@ -754,7 +754,7 @@
       "settings": [
         {
           "type": "paragraph",
-          "content": "Shows the product's \"Product details\" field. If that is empty, the product's main Description is shown instead."
+          "content": "Shows the product's Description (the main text editor on the product page in Shopify admin)."
         },
         {
           "type": "text",
@@ -772,7 +772,7 @@
           "type": "richtext",
           "id": "fallback_text",
           "label": "Default text",
-          "info": "Shown only when a product has neither Product details nor a Description.",
+          "info": "Shown only when a product's Description is empty.",
           "default": "<p>Handcrafted brass-alloy base with multi-layer gold-tone finish and precision-set stones.</p>"
         },
         {
