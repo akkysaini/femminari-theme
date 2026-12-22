@@ -677,6 +677,12 @@ a.bar-it:hover {
   transition: opacity .5s ease, transform .5s ease, box-shadow .5s ease;
 }
 
+/* With loop clones the first real slide is the 2nd child: start there before JS runs,
+   so first paint shows the hero (LCP) in place. Equals slide.offsetLeft (84% + gap). */
+.trk--loop {
+  transform: translate3d(calc(-84% - 20px), 0, 0);
+}
+
 .sd.is-active {
   opacity: 1;
   transform: scale(1);
@@ -1779,13 +1785,58 @@ a.bar-it:hover {
   height: auto;
   object-fit: contain;
   cursor: zoom-in;
-  transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), opacity .15s ease;
   transform-origin: center center;
 }
 
 .fn-zoom-canvas.is-zoomed img {
   transform: scale(2.15);
   cursor: zoom-out;
+}
+
+/* Horizontal swipes go to the lightbox script; when zoomed, every move pans. */
+.fn-zoom-stage {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fn-zoom-canvas.is-zoomed,
+.fn-zoom-canvas.is-zoomed img {
+  touch-action: none;
+}
+
+.fn-zoom-canvas img {
+  -webkit-user-drag: none;
+}
+
+/* Next image is still decoding: fade the current one and show a small spinner. */
+.fn-zoom-canvas {
+  position: relative;
+}
+
+.fn-zoom-canvas.is-loading img {
+  opacity: .25;
+}
+
+.fn-zoom-canvas.is-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 2px solid rgba(255, 255, 255, .35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: fn-zoom-spin .8s linear infinite;
+}
+
+@keyframes fn-zoom-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .fn-zoom-nav {
@@ -4921,6 +4972,10 @@ body:has(.dr.open) .wa-fab {
 
   .trk {
     gap: 12px;
+  }
+
+  .trk--loop {
+    transform: translate3d(calc(-86% - 12px), 0, 0);
   }
 
   .sd {

@@ -2,7 +2,10 @@
   Section contract.
   Tabbed product showcase for the home page: one tab per collection block, switched in
   place without a page load. Desktop shows two rows of four; mobile a 2 × 2 grid.
-  Panels are server-rendered, so every product link works before or without JavaScript.
+  Every panel is server-rendered. Only the first is live DOM: the others sit in an inert
+  <template> (no layout, no image requests) and are cloned in the first time their tab is
+  hovered, focused or chosen. This keeps 40+ unseen product cards off the initial render.
+  Without JavaScript the first panel and each tab's "Shop all" link still work.
   @example
   <!-- templates/index.json → bestseller_tabs -->
 {% endcomment %}
@@ -97,6 +100,7 @@
           hidden
         {% endunless %}
       >
+        {%- unless forloop.first -%}<template data-fn-tab-tpl>{%- endunless -%}
         {%- if col.products_count > 0 -%}
           <div class="g4">
             {%- for product in col.products limit: section.settings.products_limit -%}
@@ -115,6 +119,7 @@
         {%- else -%}
           <p class="ptabs-empty">New pieces are on their way.</p>
         {%- endif -%}
+        {%- unless forloop.first -%}</template>{%- endunless -%}
       </div>
     {%- endfor -%}
   </section>
@@ -125,6 +130,15 @@
     if (window.fnTabsReady) return;
     window.fnTabsReady = true;
 
+    const hydrate = (tab) => {
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      const tpl = panel && panel.querySelector('template[data-fn-tab-tpl]');
+      if (!tpl) return panel;
+      tpl.replaceWith(tpl.content.cloneNode(true));
+      document.dispatchEvent(new CustomEvent('fn:cards-added', { detail: { root: panel } }));
+      return panel;
+    };
+
     const select = (tab, focus) => {
       const list = tab.closest('[role="tablist"]');
       if (!list) return;
@@ -132,7 +146,7 @@
         const on = t === tab;
         t.setAttribute('aria-selected', on ? 'true' : 'false');
         t.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        const panel = on ? hydrate(t) : document.getElementById(t.getAttribute('aria-controls'));
         if (panel) panel.hidden = !on;
       });
       if (focus) tab.focus();
@@ -141,6 +155,24 @@
 
     document.addEventListener('click', (e) => {
       const tab = e.target.closest('[data-fn-tabs] [role="tab"]');
+      if (tab) select(tab, false);
+    });
+
+    // Start loading a panel's images as soon as the shopper shows intent.
+    ['pointerenter', 'focusin', 'touchstart'].forEach((type) => {
+      document.addEventListener(
+        type,
+        (e) => {
+          const tab = e.target instanceof Element && e.target.closest('[data-fn-tabs] [role="tab"]');
+          if (tab) hydrate(tab);
+        },
+        { capture: true, passive: true }
+      );
+    });
+
+    // Theme editor: selecting a Tab block shows its panel.
+    document.addEventListener('shopify:block:select', (e) => {
+      const tab = e.target.closest && e.target.closest('[data-fn-tabs] [role="tab"]');
       if (tab) select(tab, false);
     });
 

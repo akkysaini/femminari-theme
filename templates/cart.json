@@ -1,7 +1,13 @@
 {
   "sections": {
     "main": {
-      "type": "main-cart"
+      "type": "main-cart",
+      "settings": {
+        "eyebrow": "Shopping bag",
+        "heading": "Your bag",
+        "payment_note": "All orders are prepaid. Cash on delivery is not available.",
+        "empty_button_label": "Explore bangles"
+      }
     }
   },
   "order": [

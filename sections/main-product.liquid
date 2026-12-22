@@ -527,9 +527,9 @@
 
   <div class="fn-zoom" id="fn-zoom-modal" role="dialog" aria-modal="true" aria-label="Product image zoom" hidden>
     <div class="fn-zoom-bar">
-      <span class="fn-zoom-cnt" id="fn-zoom-cnt">1 / {{ product.images.size | at_least: 1 }}</span>
+      <span class="fn-zoom-cnt" id="fn-zoom-cnt" aria-live="polite">1 / {{ product.images.size | at_least: 1 }}</span>
       <div class="fn-zoom-actions">
-        <button class="fn-zoom-btn" type="button" data-fn-zoom-toggle aria-label="Toggle 2x zoom">
+        <button class="fn-zoom-btn" type="button" data-fn-zoom-toggle aria-label="Toggle 2x zoom" aria-pressed="false">
           {% render 'icon', name: 'zoom-in', size: 18 %}
           <span>Zoom 2x</span>
         </button>

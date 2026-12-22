@@ -822,79 +822,171 @@
     const giftCb = $('#gift-cb', pdp);
     const giftWrap = $('#pd-gift', pdp);
     const giftMsg = $('#gift-msg', pdp);
+    const zoomStage = $('#fn-zoom-stage', pdp);
     let currentSlideIdx = 0;
+    // While the page gallery runs a scripted scroll, ignore the in-between scroll
+    // positions; otherwise a fast second click starts from a stale slide.
+    let galScripted = false;
+    let galScriptedTimer = 0;
+
+    const wrapIdx = idx => ((idx % slides.length) + slides.length) % slides.length;
 
     function syncGalleryUI(idx) {
       if (!slides.length) return;
       currentSlideIdx = Math.max(0, Math.min(slides.length - 1, idx));
       thumbs.forEach((t, i) => t.classList.toggle('on', i === currentSlideIdx));
       if (galCnt) galCnt.textContent = `${currentSlideIdx + 1} / ${slides.length}`;
-      if (zoomModal && !zoomModal.hidden && zoomImg) {
-        const slide = slides[currentSlideIdx];
-        const zSrc = slide?.dataset.zoomSrc || $('img', slide)?.src || '';
-        if (zSrc) zoomImg.src = zSrc;
-        if (zoomCnt) zoomCnt.textContent = `${currentSlideIdx + 1} / ${slides.length}`;
-        setZoomed(false);
-      }
     }
 
-    function goToSlide(idx) {
+    function goToSlide(idx, instant) {
       if (!galTrk || !slides.length) return;
-      const wrapped = ((idx % slides.length) + slides.length) % slides.length;
-      const target = slides[wrapped];
-      galTrk.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+      const wrapped = wrapIdx(idx);
+      galScripted = true;
+      clearTimeout(galScriptedTimer);
+      galScriptedTimer = setTimeout(() => { galScripted = false; }, instant ? 50 : 900);
+      galTrk.scrollTo({ left: slides[wrapped].offsetLeft, behavior: instant ? 'instant' : 'smooth' });
       syncGalleryUI(wrapped);
+    }
+
+    if (galTrk && slides.length > 1) {
+      let scrollRaf = 0;
+      const readScroll = () => {
+        const idx = Math.round(galTrk.scrollLeft / (galTrk.clientWidth || 1));
+        if (idx !== currentSlideIdx) syncGalleryUI(idx);
+      };
+      galTrk.addEventListener('scroll', () => {
+        if (galScripted || scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = 0;
+          readScroll();
+        });
+      }, { passive: true });
+      galTrk.addEventListener('scrollend', () => {
+        if (!galScripted) return;
+        galScripted = false;
+        clearTimeout(galScriptedTimer);
+        readScroll();
+      });
+    }
+
+    /* ---------- Lightbox: its own index, preloaded images, no tie to the gallery's scroll ---------- */
+    let zoomIdx = 0;
+    let zoomToken = 0;
+    let zoomReturnFocus = null;
+    const zoomCache = new Map();
+
+    const zoomSrcOf = i => {
+      const slide = slides[i];
+      const img = slide && $('img', slide);
+      return slide?.dataset.zoomSrc || img?.currentSrc || img?.src || '';
+    };
+
+    // Resolves once the image is decoded, so swapping it in never flashes or jumps.
+    function loadZoom(i) {
+      const src = zoomSrcOf(i);
+      if (!src) return Promise.resolve(null);
+      if (!zoomCache.has(src)) {
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = src;
+        const ready = im.decode ? im.decode() : new Promise((res, rej) => { im.onload = res; im.onerror = rej; });
+        zoomCache.set(src, ready.then(() => im, () => im));
+      }
+      return zoomCache.get(src);
     }
 
     function setZoomed(active) {
       if (!zoomCanvas || !zoomImg) return;
       zoomCanvas.classList.toggle('is-zoomed', active);
       zoomToggleBtn?.classList.toggle('is-active', active);
+      zoomToggleBtn?.setAttribute('aria-pressed', active ? 'true' : 'false');
       if (!active) zoomImg.style.transformOrigin = 'center center';
+    }
+
+    function showZoom(idx) {
+      if (!zoomImg || !slides.length) return;
+      zoomIdx = wrapIdx(idx);
+      const n = slides.length;
+      if (zoomCnt) zoomCnt.textContent = `${zoomIdx + 1} / ${n}`;
+      setZoomed(false);
+      const src = zoomSrcOf(zoomIdx);
+      const token = ++zoomToken;
+      if (src && zoomImg.getAttribute('src') !== src) zoomCanvas.classList.add('is-loading');
+      loadZoom(zoomIdx).then(im => {
+        if (token !== zoomToken) return; // a newer navigation won
+        if (im && im.naturalWidth) {
+          zoomImg.width = im.naturalWidth;
+          zoomImg.height = im.naturalHeight;
+        }
+        if (src) zoomImg.src = src;
+        zoomImg.alt = $('img', slides[zoomIdx])?.alt || zoomImg.alt;
+        zoomCanvas.classList.remove('is-loading');
+      });
+      if (n > 1) {
+        loadZoom(wrapIdx(zoomIdx + 1));
+        loadZoom(wrapIdx(zoomIdx - 1));
+      }
+      // Keep the page gallery on the same image (no animation behind the modal).
+      goToSlide(zoomIdx, true);
     }
 
     function openZoom(idx) {
       if (!zoomModal || !slides.length) return;
-      if (typeof idx === 'number') goToSlide(idx);
-      const slide = slides[currentSlideIdx];
-      const zSrc = slide?.dataset.zoomSrc || $('img', slide)?.src || '';
-      if (zoomImg && zSrc) zoomImg.src = zSrc;
-      if (zoomCnt) zoomCnt.textContent = `${currentSlideIdx + 1} / ${slides.length}`;
-      setZoomed(false);
+      zoomReturnFocus = document.activeElement;
       zoomModal.hidden = false;
       document.body.style.overflow = 'hidden';
+      showZoom(typeof idx === 'number' ? idx : currentSlideIdx);
+      $('[data-fn-zoom-close]', zoomModal)?.focus({ preventScroll: true });
     }
 
     function closeZoom() {
       if (!zoomModal || zoomModal.hidden) return;
+      zoomToken++;
       zoomModal.hidden = true;
       setZoomed(false);
+      zoomCanvas?.classList.remove('is-loading');
       document.body.style.overflow = '';
+      // Return focus to the slide now on show if the lightbox was opened from a slide.
+      if (zoomReturnFocus?.classList?.contains('pd-slide')) zoomReturnFocus = slides[zoomIdx] || zoomReturnFocus;
+      if (zoomReturnFocus && document.contains(zoomReturnFocus)) zoomReturnFocus.focus({ preventScroll: true });
+      zoomReturnFocus = null;
     }
 
-    if (galTrk && slides.length > 1) {
-      let scrollRaf = 0;
-      galTrk.addEventListener('scroll', () => {
-        if (scrollRaf) return;
-        scrollRaf = requestAnimationFrame(() => {
-          scrollRaf = 0;
-          const w = galTrk.clientWidth || 1;
-          const idx = Math.round(galTrk.scrollLeft / w);
-          if (idx !== currentSlideIdx) syncGalleryUI(idx);
-        });
-      }, { passive: true });
-    }
-
-    if (zoomCanvas && zoomImg) {
-      zoomCanvas.addEventListener('mousemove', e => {
-        if (!zoomCanvas.classList.contains('is-zoomed')) return;
+    // Swipe (touch or mouse drag) changes image; when zoomed, moving pans instead.
+    let zoomSwiped = false;
+    if (zoomStage && zoomCanvas && zoomImg) {
+      let ptr = null;
+      const panTo = e => {
         const rect = zoomCanvas.getBoundingClientRect();
         const x = ((e.clientX - rect.left) / rect.width) * 100;
         const y = ((e.clientY - rect.top) / rect.height) * 100;
         zoomImg.style.transformOrigin = `${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`;
+      };
+      zoomStage.addEventListener('pointerdown', e => {
+        if (e.button > 0 || e.target.closest('button')) return;
+        ptr = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        zoomSwiped = false;
       });
+      zoomStage.addEventListener('pointermove', e => {
+        if (zoomCanvas.classList.contains('is-zoomed') && (e.pointerType === 'mouse' || (ptr && ptr.id === e.pointerId))) panTo(e);
+      });
+      const endPtr = e => {
+        if (!ptr || ptr.id !== e.pointerId) return;
+        const dx = e.clientX - ptr.x;
+        const dy = e.clientY - ptr.y;
+        ptr = null;
+        if (zoomCanvas.classList.contains('is-zoomed') || slides.length < 2) return;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          zoomSwiped = true;
+          showZoom(zoomIdx + (dx < 0 ? 1 : -1));
+        }
+      };
+      zoomStage.addEventListener('pointerup', endPtr);
+      zoomStage.addEventListener('pointercancel', () => { ptr = null; });
+      zoomImg.addEventListener('dragstart', e => e.preventDefault());
       zoomImg.addEventListener('click', e => {
         e.stopPropagation();
+        if (zoomSwiped) { zoomSwiped = false; return; }
         setZoomed(!zoomCanvas.classList.contains('is-zoomed'));
       });
     }
@@ -902,8 +994,17 @@
     document.addEventListener('keydown', e => {
       if (!zoomModal || zoomModal.hidden) return;
       if (e.key === 'Escape') closeZoom();
-      else if (e.key === 'ArrowLeft') goToSlide(currentSlideIdx - 1);
-      else if (e.key === 'ArrowRight') goToSlide(currentSlideIdx + 1);
+      else if (e.key === 'ArrowLeft') showZoom(zoomIdx - 1);
+      else if (e.key === 'ArrowRight') showZoom(zoomIdx + 1);
+      else if (e.key === 'Tab') {
+        // Keep keyboard focus inside the dialog.
+        const f = $$('button:not([disabled])', zoomModal).filter(b => b.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || !zoomModal.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+      }
     });
 
     /* Every product starts without a gift note; nothing is sent to the cart until the piece is added. */
@@ -942,7 +1043,7 @@
       const zoomNav = e.target.closest('[data-fn-zoom-nav]');
       if (zoomNav) {
         e.preventDefault();
-        goToSlide(currentSlideIdx + (zoomNav.dataset.fnZoomNav === 'next' ? 1 : -1));
+        showZoom(zoomIdx + (zoomNav.dataset.fnZoomNav === 'next' ? 1 : -1));
         return;
       }
 
@@ -952,8 +1053,12 @@
         return;
       }
 
-      if (e.target.closest('[data-fn-zoom-close]') || (e.target === zoomModal || e.target.id === 'fn-zoom-stage')) {
+      if (e.target.closest('[data-fn-zoom-close]') || e.target === zoomModal || e.target.id === 'fn-zoom-stage') {
         e.preventDefault();
+        if (zoomSwiped && !e.target.closest('[data-fn-zoom-close]')) {
+          zoomSwiped = false;
+          return;
+        }
         closeZoom();
         return;
       }
@@ -1470,6 +1575,9 @@
   document.addEventListener('shopify:block:select', e => {
     if (e.target instanceof HTMLDetailsElement) e.target.open = true;
   });
+
+  // Product cards added after load (deferred home tabs) pick up wishlist state.
+  document.addEventListener('fn:cards-added', syncWishlistUI);
 
   document.addEventListener('DOMContentLoaded', () => {
     try {

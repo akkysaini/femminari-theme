@@ -11,7 +11,7 @@
       <h1 class="sr-only">{{ section.settings.seo_heading | escape }}</h1>
     {%- endif -%}
     <div class="sl-vp">
-      <div class="trk">
+      <div class="trk{% if slide_count > 1 %} trk--loop{% endif %}">
         {%- if slide_count > 1 -%}
           {%- assign last_block = section.blocks.last -%}
           <div class="sd" aria-hidden="true">
