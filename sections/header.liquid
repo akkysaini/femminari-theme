@@ -176,24 +176,55 @@
                 {%- if has_children -%}
                   <div class="mgi-cols">
                     {%- if has_grandchildren -%}
+                      {%- comment -%}
+                        Items with their own links become titled columns. Items without links,
+                        when mixed in, are gathered into one more column under the top item's
+                        title, so they show as links rather than empty headings.
+                      {%- endcomment -%}
+                      {%- liquid
+                        assign loose_count = 0
+                        for child_link in link.links
+                          if child_link.links.size == 0 and child_link.url != blank and child_link.url != '#'
+                            assign loose_count = loose_count | plus: 1
+                          endif
+                        endfor
+                      -%}
                       {%- for child_link in link.links -%}
+                        {%- if child_link.links.size > 0 -%}
+                          <div>
+                            {%- if child_link.url != blank and child_link.url != '#' -%}
+                              <h4><a href="{{ child_link.url }}">{{ child_link.title | escape }}</a></h4>
+                            {%- else -%}
+                              <h4>{{ child_link.title | escape }}</h4>
+                            {%- endif -%}
+                            {%- for grandchild_link in child_link.links -%}
+                              <a
+                                class="l{% if grandchild_link.active %} on{% endif %}"
+                                href="{{ grandchild_link.url }}"
+                                {% if grandchild_link.current %}aria-current="page"{% endif %}
+                              >
+                                {{ grandchild_link.title | escape }}
+                              </a>
+                            {%- endfor -%}
+                          </div>
+                        {%- endif -%}
+                      {%- endfor -%}
+                      {%- if loose_count > 0 -%}
                         <div>
-                          {%- if child_link.url != blank and child_link.url != '#' -%}
-                            <h4><a href="{{ child_link.url }}">{{ child_link.title | escape }}</a></h4>
-                          {%- else -%}
-                            <h4>{{ child_link.title | escape }}</h4>
-                          {%- endif -%}
-                          {%- for grandchild_link in child_link.links -%}
-                            <a
-                              class="l{% if grandchild_link.active %} on{% endif %}"
-                              href="{{ grandchild_link.url }}"
-                              {% if grandchild_link.current %}aria-current="page"{% endif %}
-                            >
-                              {{ grandchild_link.title | escape }}
-                            </a>
+                          <h4>{{ link.title | escape }}</h4>
+                          {%- for child_link in link.links -%}
+                            {%- if child_link.links.size == 0 and child_link.url != blank and child_link.url != '#' -%}
+                              <a
+                                class="l{% if child_link.active %} on{% endif %}"
+                                href="{{ child_link.url }}"
+                                {% if child_link.current %}aria-current="page"{% endif %}
+                              >
+                                {{ child_link.title | escape }}
+                              </a>
+                            {%- endif -%}
                           {%- endfor -%}
                         </div>
-                      {%- endfor -%}
+                      {%- endif -%}
                     {%- else -%}
                       <div>
                         <h4>{{ link.title | escape }}</h4>
@@ -360,16 +391,31 @@
               </summary>
               <div class="mdr-sub">
                 {%- if m_has_gc -%}
+                  {%- comment -%} Same grouping as desktop: titled groups first, then plain links. {%- endcomment -%}
                   {%- for child_link in link.links -%}
-                    <p class="mdr-sh">{{ child_link.title | escape }}</p>
                     {%- if child_link.links.size > 0 -%}
+                      <p class="mdr-sh">{{ child_link.title | escape }}</p>
                       {%- for grandchild_link in child_link.links -%}
                         <a href="{{ grandchild_link.url }}">{{ grandchild_link.title | escape }}</a>
                       {%- endfor -%}
-                    {%- elsif child_link.url != blank and child_link.url != '#' -%}
-                      <a href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
                     {%- endif -%}
                   {%- endfor -%}
+                  {%- liquid
+                    assign m_loose = 0
+                    for child_link in link.links
+                      if child_link.links.size == 0 and child_link.url != blank and child_link.url != '#'
+                        assign m_loose = m_loose | plus: 1
+                      endif
+                    endfor
+                  -%}
+                  {%- if m_loose > 0 -%}
+                    <p class="mdr-sh">{{ link.title | escape }}</p>
+                    {%- for child_link in link.links -%}
+                      {%- if child_link.links.size == 0 and child_link.url != blank and child_link.url != '#' -%}
+                        <a href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
                 {%- else -%}
                   {%- for child_link in link.links -%}
                     <a href="{{ child_link.url }}">{{ child_link.title | escape }}</a>
@@ -531,7 +577,7 @@
           "type": "text",
           "id": "menu_item",
           "label": "Matching top-level menu title",
-          "info": "Must match the menu item title in Shopify Admin (e.g. Bangles, Bridal & Wedding, Gifting)."
+          "info": "Must match the menu item title in Online Store → Navigation (e.g. Bangles). If you rename that menu item, change this too. The card shows in that item's dropdown."
         },
         {
           "type": "image_picker",
