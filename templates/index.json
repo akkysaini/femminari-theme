@@ -115,32 +115,36 @@
         "c1": {
           "type": "collection_tile",
           "settings": {
-            "collection": "signature-collection"
+            "collection": "signature-collection",
+            "image": "shopify://shop_images/femminari-tile-signature.jpg"
           }
         },
         "c2": {
           "type": "collection_tile",
           "settings": {
             "collection": "limited-edition",
-            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png"
+            "image": "shopify://shop_images/femminari-tile-limited.jpg"
           }
         },
         "c3": {
           "type": "collection_tile",
           "settings": {
-            "collection": "bridal-affair"
+            "collection": "bridal-affair",
+            "image": "shopify://shop_images/femminari-tile-bridal-affair.jpg"
           }
         },
         "c4": {
           "type": "collection_tile",
           "settings": {
-            "collection": "wedding-wardrobe"
+            "collection": "wedding-wardrobe",
+            "image": "shopify://shop_images/femminari-tile-wedding.jpg"
           }
         },
         "c5": {
           "type": "collection_tile",
           "settings": {
-            "collection": "kadas"
+            "collection": "kadas",
+            "image": "shopify://shop_images/femminari-tile-kadas.jpg"
           }
         }
       },
@@ -712,44 +716,50 @@
         "c1": {
           "type": "collection_tile",
           "settings": {
-            "collection": "haldi-mehendi"
+            "collection": "haldi-mehendi",
+            "image": "shopify://shop_images/femminari-tile-haldi.jpg"
           }
         },
         "c2": {
           "type": "collection_tile",
           "settings": {
-            "collection": "glitz-glam"
+            "collection": "glitz-glam",
+            "image": "shopify://shop_images/femminari-tile-glitz.jpg"
           }
         },
         "c3": {
           "type": "collection_tile",
           "settings": {
-            "collection": "bridal"
+            "collection": "bridal",
+            "image": "shopify://shop_images/femminari-tile-bridal.jpg"
           }
         },
         "c4": {
           "type": "collection_tile",
           "settings": {
-            "collection": "festive"
+            "collection": "festive",
+            "image": "shopify://shop_images/femminari-tile-festive.jpg"
           }
         },
         "c5": {
           "type": "collection_tile",
           "settings": {
-            "collection": "everyday"
+            "collection": "everyday",
+            "image": "shopify://shop_images/femminari-tile-everyday.jpg"
           }
         },
         "c6": {
           "type": "collection_tile",
           "settings": {
-            "collection": "minimal"
+            "collection": "minimal",
+            "image": "shopify://shop_images/femminari-tile-minimal.jpg"
           }
         },
         "c7": {
           "type": "collection_tile",
           "settings": {
             "collection": "gifting",
-            "image": "shopify://shop_images/Golden_Bangles_in_a_Romantic_Gift_Box.png"
+            "image": "shopify://shop_images/femminari-tile-gifting.jpg"
           }
         }
       },

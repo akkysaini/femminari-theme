@@ -53,9 +53,9 @@
           "type": "mega_menu_promo",
           "settings": {
             "menu_item": "Collections",
-            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-crystal-drops-on-model.png?v=1796576261",
             "caption": "Handcrafted heritage",
-            "link": "shopify://collections/kadas"
+            "link": "shopify://collections/kadas",
+            "image": "shopify://shop_images/femminari-bangle-rows.jpg"
           }
         },
         "promo_bridal": {
@@ -63,9 +63,9 @@
           "disabled": true,
           "settings": {
             "menu_item": "Shop by occasion",
-            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-champagne-hearts-on-model.png?v=1796576261",
             "caption": "Wedding-worthy creations",
-            "link": "shopify://collections/bridal-affair"
+            "link": "shopify://collections/bridal-affair",
+            "image": "shopify://shop_images/femminari-gold-stack-pink-dupatta.jpg"
           }
         },
         "promo_gifting": {
@@ -73,8 +73,7 @@
           "disabled": true,
           "settings": {
             "menu_item": "Gifting",
-            "image": "shopify://shop_images/Elegant_Lotus_Gift_Box_in_Golden_Light.png",
-            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261",
+            "image": "shopify://shop_images/femminari-signature-box.jpg",
             "caption": "The unboxing ritual",
             "link": "shopify://pages/gifting"
           }
@@ -84,7 +83,7 @@
           "settings": {
             "collection": "signature-collection",
             "label": "Signature",
-            "image": "shopify://shop_images/01-ivory-blooms-on-model.png"
+            "image": "shopify://shop_images/femminari-tile-signature.jpg"
           }
         },
         "drawer_tile_2": {
@@ -92,7 +91,7 @@
           "settings": {
             "collection": "limited-edition",
             "label": "1-of-1",
-            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png"
+            "image": "shopify://shop_images/femminari-tile-limited.jpg"
           }
         },
         "drawer_tile_3": {
@@ -100,7 +99,7 @@
           "settings": {
             "collection": "bridal-affair",
             "label": "Bridal",
-            "image": "shopify://shop_images/Bridal_Mehndi_and_Golden_Bangles.png"
+            "image": "shopify://shop_images/femminari-tile-bridal-affair.jpg"
           }
         },
         "drawer_tile_4": {
@@ -108,7 +107,7 @@
           "settings": {
             "collection": "wedding-wardrobe",
             "label": "Wedding",
-            "image": "shopify://shop_images/Elegant_Gold_Bangles_and_Mehndi_Styling.png"
+            "image": "shopify://shop_images/femminari-tile-wedding.jpg"
           }
         },
         "drawer_tile_5": {
@@ -116,7 +115,7 @@
           "settings": {
             "collection": "kadas",
             "label": "Kadas",
-            "image": "shopify://shop_images/04-crystal-drops-side-kada.png"
+            "image": "shopify://shop_images/femminari-tile-kadas.jpg"
           }
         }
       },
