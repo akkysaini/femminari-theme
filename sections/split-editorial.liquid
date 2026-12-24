@@ -29,6 +29,7 @@
               alt="{{ section.settings.image_alt | default: section.settings.eyebrow | escape }}"
               width="720"
               height="{{ section.settings.image_height }}"
+              {% if section.settings.image_focus == 'top' %}style="object-position: center top"{% endif %}
               loading="lazy"
               decoding="async"
             >
@@ -124,6 +125,16 @@
       "step": 20,
       "unit": "px",
       "default": 560
+    },
+    {
+      "type": "select",
+      "id": "image_focus",
+      "label": "Keep in view when the picture is cropped",
+      "options": [
+        { "value": "center", "label": "Middle" },
+        { "value": "top", "label": "Top" }
+      ],
+      "default": "center"
     },
     {
       "type": "text",

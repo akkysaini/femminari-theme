@@ -1,0 +1,178 @@
+{% comment %}
+  Section contract.
+  A row of tap-to-play videos (testimonials, unboxing, brand film). Only the poster picture
+  loads with the page; the video itself is fetched when someone presses play, and starting one
+  pauses the others. Cards without a video are hidden from customers.
+  @example
+  <!-- templates/index.json → video_testimonials -->
+{% endcomment %}
+{%- liquid
+  assign s = section.settings
+  assign band_class = 'band'
+  if s.band_surface == 'white'
+    assign band_class = 'band band-w'
+  elsif s.band_surface == 'warm'
+    assign band_class = 'band band-warm'
+  endif
+  assign ready = 0
+  for block in section.blocks
+    if block.settings.video != blank
+      assign ready = ready | plus: 1
+    endif
+  endfor
+-%}
+
+{% stylesheet %}
+  .vc-hd { max-width: 680px; margin: 0 auto 34px; text-align: center; }
+  .vc-hd .rule { margin-left: auto; margin-right: auto; }
+  .vc-hd p { margin: 0; color: var(--mu); }
+  .vc-row { display: flex; justify-content: center; gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .vc-row > li { flex: 0 1 250px; min-width: 0; }
+  .vc-wide .vc-row > li { flex-basis: 960px; }
+  .vc-box { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 16px; background: var(--ink); }
+  .vc-wide .vc-box { aspect-ratio: 16 / 9; }
+  .vc-play { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+  .vc-play:focus-visible { outline: 3px solid var(--or); outline-offset: -3px; }
+  .vc-box img, .vc-box video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .vc-box video { object-fit: contain; }
+  .vc-ic { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 8px 24px rgba(31, 20, 16, .28); transition: transform .2s ease; }
+  .vc-play:hover .vc-ic { transform: scale(1.08); }
+  .vc-cap { margin: 12px 0 0; text-align: center; font-size: 14.5px; color: var(--ink); }
+  .vc-empty { display: grid; place-items: center; height: 100%; padding: 16px; text-align: center; font-size: 14px; color: #fff; }
+
+  @media (max-width: 860px) {
+    .vc-hd { margin-bottom: 22px; }
+    .vc-many .vc-row { justify-content: flex-start; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * clamp(18px, 3.5vw, 56px)); padding: 0 clamp(18px, 3.5vw, 56px); scroll-padding-left: clamp(18px, 3.5vw, 56px); }
+    .vc-many .vc-row::-webkit-scrollbar { display: none; }
+    .vc-many .vc-row > li { flex: 0 0 56%; scroll-snap-align: start; }
+  }
+{% endstylesheet %}
+
+{%- if ready > 0 or request.design_mode -%}
+  <div class="{{ band_class }}">
+    <section class="w sec{% if s.shape == 'wide' %} vc-wide{% endif %}{% if section.blocks.size > 2 %} vc-many{% endif %}">
+      {%- if s.heading != blank -%}
+        <div class="vc-hd">
+          {%- if s.eyebrow != blank -%}
+            <div class="eye">{{ s.eyebrow | escape }}</div>
+          {%- endif -%}
+          <h2>{% render 'hl-text', text: s.heading %}</h2>
+          <div class="rule"></div>
+          {%- if s.text != blank -%}
+            <p>{{ s.text | escape }}</p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <ul class="vc-row" role="list">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.video != blank or request.design_mode -%}
+            {%- assign poster = block.settings.poster | default: block.settings.video.preview_image -%}
+            <li {{ block.shopify_attributes }}>
+              <div class="vc-box">
+                {%- if block.settings.video != blank -%}
+                  <button class="vc-play" type="button" data-fn-video aria-label="Play video: {{ block.settings.label | default: s.heading | remove: '*' | escape }}">
+                    {%- if poster != blank -%}
+                      <img
+                        src="{{ poster | image_url: width: 540 }}"
+                        srcset="{{ poster | image_url: width: 360 }} 360w, {{ poster | image_url: width: 540 }} 540w, {{ poster | image_url: width: 720 }} 720w"
+                        sizes="{% if s.shape == 'wide' %}(max-width: 1000px) 92vw, 960px{% else %}(max-width: 860px) 56vw, 250px{% endif %}"
+                        alt=""
+                        width="{{ poster.width }}"
+                        height="{{ poster.height }}"
+                        loading="lazy"
+                        decoding="async"
+                      >
+                    {%- endif -%}
+                    <span class="vc-ic" aria-hidden="true">
+                      <svg width="20" height="22" viewBox="0 0 20 22" fill="currentColor"><path d="M3 1.6v18.8a1 1 0 0 0 1.5.9l15-9.4a1 1 0 0 0 0-1.7l-15-9.4A1 1 0 0 0 3 1.6Z"/></svg>
+                    </span>
+                  </button>
+                  <template>
+                    {{- block.settings.video | video_tag: image_size: '720x', controls: true, autoplay: true, playsinline: true, muted: false, loop: false -}}
+                  </template>
+                {%- else -%}
+                  <div class="vc-empty">Choose a video to show this card</div>
+                {%- endif -%}
+              </div>
+              {%- if block.settings.label != blank -%}
+                <p class="vc-cap">{{ block.settings.label | escape }}</p>
+              {%- endif -%}
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      if (window.fnVideoCards) return;
+      window.fnVideoCards = true;
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-fn-video]');
+        if (!button) return;
+        const box = button.parentElement;
+        const video = box.querySelector('template').content.firstElementChild.cloneNode(true);
+        button.replaceWith(video);
+        video.focus();
+        const started = video.play();
+        if (started) started.catch(() => {});
+      });
+      document.addEventListener(
+        'play',
+        (event) => {
+          document.querySelectorAll('.vc-box video').forEach((video) => {
+            if (video !== event.target) video.pause();
+          });
+        },
+        true
+      );
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Video cards",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "select",
+      "id": "band_surface",
+      "label": "Background surface",
+      "options": [
+        { "value": "ivory", "label": "Ivory (#F9F6F2)" },
+        { "value": "white", "label": "White (#FFFFFF)" },
+        { "value": "warm", "label": "Warm Champagne (#F3EAE0)" }
+      ],
+      "default": "ivory"
+    },
+    {
+      "type": "select",
+      "id": "shape",
+      "label": "Video shape",
+      "options": [
+        { "value": "tall", "label": "Tall (9:16)" },
+        { "value": "wide", "label": "Wide (16:9)" }
+      ],
+      "default": "tall"
+    },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "Wrap a word in *asterisks* to set it in gold italic." },
+    { "type": "text", "id": "text", "label": "Text" }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video",
+      "settings": [
+        { "type": "video", "id": "video", "label": "Video" },
+        { "type": "image_picker", "id": "poster", "label": "Cover picture (optional)" },
+        { "type": "text", "id": "label", "label": "Caption (optional)" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Video cards", "blocks": [{ "type": "video" }, { "type": "video" }, { "type": "video" }] }]
+}
+{% endschema %}

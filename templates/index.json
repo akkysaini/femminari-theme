@@ -15,28 +15,37 @@
         "slide_1": {
           "type": "slide",
           "settings": {
-            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-first-banner.png?v=1795819847",
-            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-first-banner.png?v=1795819847",
-            "link": "/collections/all",
-            "alt": "FemmiNari — Heritage Jewellery for the Modern Woman"
+            "desktop_image": "shopify://shop_images/femminari-banner-bloom-desktop.jpg",
+            "mobile_image": "shopify://shop_images/femminari-banner-bloom-mobile.jpg",
+            "link": "shopify://collections/all",
+            "alt": "FemmiNari gold bangle stacks",
+            "heading": "Heritage jewellery for the *modern* woman",
+            "text": "Rooted in Indian craftsmanship, designed for today.",
+            "button_label": "Shop all bangles"
           }
         },
         "slide_2": {
           "type": "slide",
           "settings": {
-            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-second-banner.png?v=1795819847",
-            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-second-banner.png?v=1795819847",
-            "link": "shopify://collections/bridal-affair",
-            "alt": "FemmiNari — Timeless Artisan Elegance"
+            "desktop_image": "shopify://shop_images/femminari-banner-lotus-desktop.jpg",
+            "mobile_image": "shopify://shop_images/femminari-banner-lotus-mobile.jpg",
+            "link": "shopify://collections/wedding-wardrobe",
+            "alt": "FemmiNari green and gold bangle stack",
+            "heading": "Dressed for *every* function",
+            "text": "Festive stacks for wedding guests and celebrations.",
+            "button_label": "The Wedding Wardrobe"
           }
         },
         "slide_3": {
           "type": "slide",
           "settings": {
-            "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-third-banner.png?v=1795819846",
-            "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-third-banner.png?v=1795819847",
-            "link": "/collections/limited-edition",
-            "alt": "FemmiNari — Timeless Artistry in Every Bangle"
+            "desktop_image": "shopify://shop_images/femminari-banner-orange-desktop.jpg",
+            "mobile_image": "shopify://shop_images/femminari-banner-orange-mobile.jpg",
+            "link": "shopify://collections/everyday",
+            "alt": "FemmiNari red bangle stack",
+            "heading": "No such thing as *too many* bangles",
+            "text": "Easy stacks to wear on repeat.",
+            "button_label": "Shop everyday"
           }
         }
       },
@@ -171,8 +180,7 @@
       "settings": {
         "band_surface": "warm",
         "image_position": "left",
-        "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Artisan_Painting_an_Enamel_Bangle.png?v=1795823707",
-        "image_alt": "Artisan painting an enamel bangle",
+        "image_alt": "Rows of FemmiNari bangles in many colours",
         "image_height": 560,
         "eyebrow": "Made by hand",
         "heading_before": "Every bangle carries a story of",
@@ -182,7 +190,8 @@
         "body_2": "This is not merely jewellery. It is heritage, reimagined.",
         "button_label": "Discover the craft",
         "button_link": "/pages/about",
-        "button_style": "dark"
+        "button_style": "dark",
+        "image": "shopify://shop_images/femminari-bangle-rows.jpg"
       }
     },
     "everyday_stacks_slider": {
@@ -233,28 +242,25 @@
         "u1": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/Elegant_Lotus_Gift_Box_in_Golden_Light.png",
-            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261",
-            "title": "Wrapped with care",
-            "description": "Textured paper and silk ribbon in warm orange."
+            "image": "shopify://shop_images/femminari-signature-box.jpg",
+            "title": "Boxed with care",
+            "description": "A sturdy FemmiNari box with our name in gold."
           }
         },
         "u2": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/Handcrafted_Gold_Bangles_Gift_Set.png",
-            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-champagne-hearts-lifestyle.png?v=1796576261",
-            "title": "A note, just for them",
-            "description": "Personalised notes and fabric pouches."
+            "image": "shopify://shop_images/femminari-box-bangles.jpg",
+            "title": "Held in place",
+            "description": "Your bangles sit around a holder, so they arrive as they left us."
           }
         },
         "u3": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/Elegant_Ivory_Invitation_with_Lotus_Wax_Seal.png",
-            "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Ornate_Gold_Femminari_Monogram.png?v=1795823625",
-            "title": "Sealed with heritage",
-            "description": "Metallic embossed boxes and wax seals."
+            "image": "shopify://shop_images/femminari-box-letter.jpg",
+            "title": "A letter from Nandini",
+            "description": "A note from our founder, printed inside the lid."
           }
         }
       },
@@ -279,9 +285,8 @@
       "settings": {
         "band_surface": "white",
         "image_position": "left",
-        "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Bangle_Artisan_in_a_Warm_Studio.png?v=1795821696",
-        "image_alt": "Nandini — Founder of FemmiNari",
-        "image_height": 480,
+        "image_alt": "Nandini, founder of FemmiNari",
+        "image_height": 640,
         "eyebrow": "From the founder",
         "heading_before": "The girl",
         "heading_highlight": "behind",
@@ -290,7 +295,9 @@
         "body_2": "",
         "button_label": "Read Nandini’s story",
         "button_link": "/pages/about",
-        "button_style": "outline"
+        "button_style": "outline",
+        "image": "shopify://shop_images/femminari-founder-nandini.jpg",
+        "image_focus": "top"
       }
     },
     "reviews_marquee": {
@@ -763,6 +770,90 @@
         "view_all_label": "View all",
         "view_all_link": "/collections#shop-by-occasion"
       }
+    },
+    "video_testimonials": {
+      "type": "video-cards",
+      "blocks": {
+        "v1": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-testimonial-1.mp4",
+            "poster": "shopify://shop_images/femminari-poster-testimonial-1.jpg"
+          }
+        },
+        "v2": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-testimonial-2.mp4",
+            "poster": "shopify://shop_images/femminari-poster-testimonial-2.jpg"
+          }
+        },
+        "v3": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-testimonial-3.mp4",
+            "poster": "shopify://shop_images/femminari-poster-testimonial-3.jpg"
+          }
+        },
+        "v4": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-testimonial-4.mp4",
+            "poster": "shopify://shop_images/femminari-poster-testimonial-4.jpg"
+          }
+        },
+        "v5": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-testimonial-5.mp4",
+            "poster": "shopify://shop_images/femminari-poster-testimonial-5.jpg"
+          }
+        },
+        "v6": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-testimonial-6.mp4",
+            "poster": "shopify://shop_images/femminari-poster-testimonial-6.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "v1",
+        "v2",
+        "v3",
+        "v4",
+        "v5",
+        "v6"
+      ],
+      "settings": {
+        "band_surface": "white",
+        "shape": "tall",
+        "eyebrow": "In their words",
+        "heading": "Women who *love* their bangles",
+        "text": "Tap a video to hear from them."
+      }
+    },
+    "brand_film": {
+      "type": "video-cards",
+      "blocks": {
+        "v1": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-brand-film.mp4",
+            "poster": "shopify://shop_images/femminari-poster-brand-film.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "v1"
+      ],
+      "settings": {
+        "band_surface": "ivory",
+        "shape": "wide",
+        "eyebrow": "The FemmiNari film",
+        "heading": "Bangles, *every* way",
+        "text": ""
+      }
     }
   },
   "order": [
@@ -774,8 +865,10 @@
     "limited_edition_banner",
     "unboxing_ritual",
     "bridal_slider",
+    "brand_film",
     "made_by_hand",
     "founder_story",
+    "video_testimonials",
     "reviews_marquee",
     "1796728544cca717b9",
     "follow_gallery",
