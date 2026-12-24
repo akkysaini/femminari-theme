@@ -10,7 +10,7 @@
 {%- liquid
   assign col_desc = collection.description | strip_html
   if col_desc == blank
-    assign col_desc = 'Handcrafted Indian bangles, statement kadas, bridal stacks and 1-of-1 limited editions.'
+    assign col_desc = 'Handcrafted Indian bangles, kadas, bridal stacks and 1-of-1 limited editions.'
   endif
 
   assign per_page = section.settings.products_per_page | default: 48
@@ -116,11 +116,7 @@
           <a class="chip{% if chip_col.handle == collection.handle %} on{% endif %}" href="{{ chip_col.url }}">{{ chip_col.title | escape }}</a>
         {%- endfor -%}
       {%- else -%}
-      <a class="chip{% if collection.handle == 'everyday-stacks' %} on{% endif %}" href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
-      <a class="chip{% if collection.handle == 'statement-kadas' %} on{% endif %}" href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
-      <a class="chip{% if collection.handle == 'bridal-wedding' %} on{% endif %}" href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
-      <a class="chip{% if collection.handle == 'gifting' %} on{% endif %}" href="{{ routes.collections_url }}/gifting">Gifting</a>
-      <a class="chip{% if collection.handle == 'limited-edition' %} on{% endif %}" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+        {% render 'menu-collection-links', menu: section.settings.chip_menu, current: collection, class: 'chip' %}
       {%- endif -%}
     </div>
 
@@ -258,10 +254,17 @@
       "default": "All"
     },
     {
+      "type": "link_list",
+      "id": "chip_menu",
+      "label": "Chips menu",
+      "default": "main-menu",
+      "info": "Shows the collections from the dropdown the customer is in: categories on a category page, occasions on an occasion page."
+    },
+    {
       "type": "collection_list",
       "id": "chip_collections",
-      "label": "Category chips",
-      "info": "Pick and reorder the collections shown as chips above the products. Empty shows the five default categories.",
+      "label": "Fixed chips (optional)",
+      "info": "Pick collections here only to show the same chips on every page instead of the menu.",
       "limit": 12
     },
     {

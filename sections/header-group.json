@@ -52,20 +52,20 @@
         "promo_bangles": {
           "type": "mega_menu_promo",
           "settings": {
-            "menu_item": "Bangles",
+            "menu_item": "Collections",
             "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-crystal-drops-on-model.png?v=1796576261",
             "caption": "Handcrafted heritage",
-            "link": "/collections/statement-kadas"
+            "link": "shopify://collections/kadas"
           }
         },
         "promo_bridal": {
           "type": "mega_menu_promo",
           "disabled": true,
           "settings": {
-            "menu_item": "Bridal & Wedding",
+            "menu_item": "Shop by occasion",
             "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/01-champagne-hearts-on-model.png?v=1796576261",
             "caption": "Wedding-worthy creations",
-            "link": "/collections/bridal-wedding"
+            "link": "shopify://collections/bridal-affair"
           }
         },
         "promo_gifting": {
@@ -76,29 +76,29 @@
             "image": "shopify://shop_images/Elegant_Lotus_Gift_Box_in_Golden_Light.png",
             "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/02-ivory-blooms-lifestyle.png?v=1796576261",
             "caption": "The unboxing ritual",
-            "link": "/collections/gifting"
+            "link": "shopify://pages/gifting"
           }
         },
         "drawer_tile_1": {
           "type": "drawer_tile",
           "settings": {
-            "collection": "everyday-stacks",
-            "label": "Everyday",
-            "image": "shopify://shop_images/01-blush-drops-on-model.png"
+            "collection": "signature-collection",
+            "label": "Signature",
+            "image": "shopify://shop_images/01-ivory-blooms-on-model.png"
           }
         },
         "drawer_tile_2": {
           "type": "drawer_tile",
           "settings": {
-            "collection": "statement-kadas",
-            "label": "Kadas",
-            "image": "shopify://shop_images/04-crystal-drops-side-kada.png"
+            "collection": "limited-edition",
+            "label": "1-of-1",
+            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png"
           }
         },
         "drawer_tile_3": {
           "type": "drawer_tile",
           "settings": {
-            "collection": "bridal-wedding",
+            "collection": "bridal-affair",
             "label": "Bridal",
             "image": "shopify://shop_images/Bridal_Mehndi_and_Golden_Bangles.png"
           }
@@ -106,17 +106,17 @@
         "drawer_tile_4": {
           "type": "drawer_tile",
           "settings": {
-            "collection": "gifting",
-            "label": "Gifting",
-            "image": "shopify://shop_images/Golden_Bangles_in_a_Romantic_Gift_Box.png"
+            "collection": "wedding-wardrobe",
+            "label": "Wedding",
+            "image": "shopify://shop_images/Elegant_Gold_Bangles_and_Mehndi_Styling.png"
           }
         },
         "drawer_tile_5": {
           "type": "drawer_tile",
           "settings": {
-            "collection": "limited-edition",
-            "label": "1-of-1",
-            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png"
+            "collection": "kadas",
+            "label": "Kadas",
+            "image": "shopify://shop_images/04-crystal-drops-side-kada.png"
           }
         }
       },
@@ -138,13 +138,6 @@
         "show_mobile_extra_links": true,
         "show_search": true,
         "popular_heading": "Popular collections",
-        "popular_collections": [
-          "everyday-stacks",
-          "statement-kadas",
-          "bridal-wedding",
-          "gifting",
-          "limited-edition"
-        ],
         "show_wishlist": true,
         "show_account": true,
         "about_url": "/pages/about",

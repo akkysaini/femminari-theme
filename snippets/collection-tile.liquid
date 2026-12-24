@@ -1,0 +1,27 @@
+{% doc %}
+  Prints one collection as a linked picture tile with its title and description.
+
+  @param {object} col - The collection
+
+  @example
+  {% render 'collection-tile', col: collection %}
+{% enddoc %}
+{%- assign img = col.featured_image | default: col.products.first.featured_image -%}
+<a class="tile" href="{{ col.url }}">
+  <div class="ph r34">
+    {%- if img != blank -%}
+      <img
+        src="{{ img | image_url: width: 640 }}"
+        alt="{{ col.title | escape }}"
+        width="{{ img.width | default: 640 }}"
+        height="{{ img.height | default: 853 }}"
+        loading="lazy"
+        decoding="async"
+      >
+    {%- endif -%}
+  </div>
+  <h3>{{ col.title | escape }}</h3>
+  {%- if col.description != blank -%}
+    <p>{{ col.description | strip_html | escape }}</p>
+  {%- endif -%}
+</a>

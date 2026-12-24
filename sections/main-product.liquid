@@ -14,12 +14,33 @@
   # The product's own category for the label and breadcrumb: skips the catch-all collections
   # ("all" holds every product, "frontpage" is Shopify's home page collection).
   assign primary_col = nil
-  for col in product.collections
-    if col.handle != 'all' and col.handle != 'frontpage'
-      assign primary_col = col
+  # First choice: the first main menu collection that holds this product, so categories win over occasions.
+  for top in linklists['main-menu'].links
+    for item in top.links
+      if item.type == 'collection_link'
+        for col in product.collections
+          if col.handle == item.object.handle
+            assign primary_col = col
+            break
+          endif
+        endfor
+      endif
+      if primary_col != nil
+        break
+      endif
+    endfor
+    if primary_col != nil
       break
     endif
   endfor
+  if primary_col == nil
+    for col in product.collections
+      if col.handle != 'all' and col.handle != 'frontpage'
+        assign primary_col = col
+        break
+      endif
+    endfor
+  endif
   assign badge_label = product.metafields.femminari.badge.value | default: ''
   assign badge_tone = product.metafields.femminari.badge_tone.value | default: ''
   assign short_desc = product.metafields.femminari.short_description

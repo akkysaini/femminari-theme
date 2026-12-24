@@ -5,13 +5,7 @@
       "settings": {
         "show_all_chip": true,
         "all_chip_label": "All",
-        "chip_collections": [
-          "everyday-stacks",
-          "statement-kadas",
-          "bridal-wedding",
-          "gifting",
-          "limited-edition"
-        ]
+        "chip_menu": "main-menu"
       }
     }
   },

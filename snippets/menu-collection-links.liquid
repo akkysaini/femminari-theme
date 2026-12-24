@@ -1,0 +1,46 @@
+{% doc %}
+  Prints links to the collections grouped under one dropdown of a navigation menu, so the
+  menu in Admin is the only list to maintain. Uses the dropdown that contains the current
+  collection (for example "Shop by occasion" on the Festive page), else the first dropdown
+  that holds collections.
+
+  @param {object} menu - A linklist, e.g. linklists['main-menu']
+  @param {object} [current] - The collection being viewed
+  @param {string} [class] - Class for each link
+
+  @example
+  {% render 'menu-collection-links', menu: linklists['main-menu'], current: collection, class: 'chip' %}
+{% enddoc %}
+{%- liquid
+  assign group = nil
+  assign current_handle = current.handle | default: ''
+  for top in menu.links
+    assign has_collections = false
+    assign has_current = false
+    for child in top.links
+      if child.type == 'collection_link'
+        assign has_collections = true
+        if current_handle != '' and child.object.handle == current_handle
+          assign has_current = true
+        endif
+      endif
+    endfor
+    if has_collections and group == nil
+      assign group = top
+    endif
+    if has_current
+      assign group = top
+      break
+    endif
+  endfor
+-%}
+{%- for child in group.links -%}
+  {%- if child.type == 'collection_link' and child.object != blank -%}
+    <a
+      class="{{ class }}{% if current_handle != '' and child.object.handle == current_handle %} on{% endif %}"
+      href="{{ child.url }}"
+    >
+      {{- child.title | escape -}}
+    </a>
+  {%- endif -%}
+{%- endfor -%}

@@ -1,0 +1,76 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-enquiry",
+      "blocks": {
+        "box_1": {
+          "type": "picture",
+          "settings": {
+            "image": "shopify://shop_images/Elegant_Lotus_Gift_Box_in_Golden_Light.png",
+            "title": "Gift boxes",
+            "text": "Bangles packed in a FemmiNari box, ready to hand over."
+          }
+        },
+        "box_2": {
+          "type": "picture",
+          "settings": {
+            "image": "shopify://shop_images/Handcrafted_Gold_Bangles_Gift_Set.png",
+            "title": "Wedding favours",
+            "text": "Bangle gifts for guests, bridesmaids and family."
+          }
+        },
+        "wedding_cart": {
+          "type": "picture",
+          "settings": {
+            "title": "Wedding carts",
+            "text": "A bangle cart for your wedding functions."
+          }
+        },
+        "field_type": {
+          "type": "field",
+          "settings": {
+            "label": "What do you need?",
+            "kind": "choice",
+            "choices": "Wedding favours, Bulk order, Wedding cart, Something else"
+          }
+        },
+        "field_qty": {
+          "type": "field",
+          "settings": {
+            "label": "Quantity",
+            "kind": "number"
+          }
+        },
+        "field_date": {
+          "type": "field",
+          "settings": {
+            "label": "Date needed",
+            "kind": "date"
+          }
+        }
+      },
+      "block_order": [
+        "box_1",
+        "box_2",
+        "wedding_cart",
+        "field_type",
+        "field_qty",
+        "field_date"
+      ],
+      "settings": {
+        "eyebrow": "Wedding favours & bulk orders",
+        "intro": "Bangles for your guests, your bridesmaids or your whole team. Tell us the occasion and how many you need, and we’ll help you plan it.",
+        "form_button": "Send an enquiry",
+        "link_label": "Shop gifting stacks",
+        "link_url": "shopify://collections/gifting",
+        "form_heading": "Plan your gifting order",
+        "message_label": "Tell us about your order",
+        "success_message": "Thank you. We have your enquiry and will get back to you soon.",
+        "whatsapp_message": "Hi FemmiNari, I would like to know more about gifting and bulk orders."
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
