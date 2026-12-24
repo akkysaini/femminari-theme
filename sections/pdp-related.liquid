@@ -10,7 +10,29 @@
 {%- liquid
   assign rel_collection = section.settings.collection
   if rel_collection == blank
-    # The product's own category: skips the catch-all "all" and "frontpage" collections.
+    # The product's own category: the first main menu collection that holds it, else any collection
+    # except the catch-all "all" and "frontpage".
+    assign rel_collection = nil
+    for top in linklists['main-menu'].links
+      for item in top.links
+        if item.type == 'collection_link'
+          for col in product.collections
+            if col.handle == item.object.handle
+              assign rel_collection = col
+              break
+            endif
+          endfor
+        endif
+        if rel_collection != nil
+          break
+        endif
+      endfor
+      if rel_collection != nil
+        break
+      endif
+    endfor
+  endif
+  if rel_collection == blank
     for col in product.collections
       if col.handle != 'all' and col.handle != 'frontpage'
         assign rel_collection = col

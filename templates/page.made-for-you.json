@@ -1,0 +1,77 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-enquiry",
+      "blocks": {
+        "pic_1": {
+          "type": "picture",
+          "settings": {
+            "image": "shopify://shop_images/Elegant_Gold_Bangles_and_Mehndi_Styling.png",
+            "title": "Your occasion",
+            "text": "Tell us where you’ll wear it."
+          }
+        },
+        "pic_2": {
+          "type": "picture",
+          "settings": {
+            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png",
+            "title": "Your style",
+            "text": "Share the colours and details you like."
+          }
+        },
+        "pic_3": {
+          "type": "picture",
+          "settings": {
+            "image": "shopify://shop_images/Artisan_Painting_an_Enamel_Bangle.png",
+            "title": "Your stack",
+            "text": "We’ll help you bring it together."
+          }
+        },
+        "field_occasion": {
+          "type": "field",
+          "settings": {
+            "label": "Occasion",
+            "kind": "text"
+          }
+        },
+        "field_size": {
+          "type": "field",
+          "settings": {
+            "label": "Bangle size",
+            "kind": "choice",
+            "choices": "2.2, 2.4, 2.6, 2.8, 2.10, Not sure"
+          }
+        },
+        "field_date": {
+          "type": "field",
+          "settings": {
+            "label": "Date needed",
+            "kind": "date"
+          }
+        }
+      },
+      "block_order": [
+        "pic_1",
+        "pic_2",
+        "pic_3",
+        "field_occasion",
+        "field_size",
+        "field_date"
+      ],
+      "settings": {
+        "eyebrow": "Customised bangle stacks",
+        "intro": "Have a colour, an outfit or an idea in mind? Share it with us and we’ll help you put together a stack of your own.",
+        "form_button": "Start your stack",
+        "link_label": "Browse for ideas",
+        "link_url": "shopify://collections/all",
+        "form_heading": "Tell us about your stack",
+        "message_label": "Colours, outfit, style or anything else you have in mind",
+        "success_message": "Thank you. We have your request and will get back to you soon.",
+        "whatsapp_message": "Hi FemmiNari, I would like a customised bangle stack."
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -26,7 +26,7 @@
           "settings": {
             "desktop_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/desktop-second-banner.png?v=1795819847",
             "mobile_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/mobile-second-banner.png?v=1795819847",
-            "link": "/collections/bridal-wedding",
+            "link": "shopify://collections/bridal-affair",
             "alt": "FemmiNari — Timeless Artisan Elegance"
           }
         },
@@ -106,56 +106,32 @@
         "c1": {
           "type": "collection_tile",
           "settings": {
-            "collection": "everyday-stacks",
-            "custom_title": "Everyday Stacks",
-            "subtitle": "Stack them, mix them, make them yours.",
-            "fallback_image_url": "",
-            "fallback_url": "",
-            "image": "shopify://shop_images/01-blush-drops-on-model.png"
+            "collection": "signature-collection"
           }
         },
         "c2": {
           "type": "collection_tile",
           "settings": {
-            "collection": "statement-kadas",
-            "custom_title": "Statement Kadas",
-            "subtitle": "The finishing touch that completes the look.",
-            "fallback_image_url": "",
-            "fallback_url": "",
-            "image": "shopify://shop_images/04-crystal-drops-side-kada.png"
+            "collection": "limited-edition",
+            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png"
           }
         },
         "c3": {
           "type": "collection_tile",
           "settings": {
-            "collection": "bridal-wedding",
-            "custom_title": "Bridal & Wedding",
-            "subtitle": "For brides, bridesmaids and wedding guests.",
-            "fallback_image_url": "",
-            "fallback_url": "",
-            "image": "shopify://shop_images/Bridal_Mehndi_and_Golden_Bangles.png"
+            "collection": "bridal-affair"
           }
         },
         "c4": {
           "type": "collection_tile",
           "settings": {
-            "collection": "gifting",
-            "custom_title": "Gifting",
-            "subtitle": "Wrapped with care, remembered for years.",
-            "fallback_image_url": "",
-            "fallback_url": "",
-            "image": "shopify://shop_images/Golden_Bangles_in_a_Romantic_Gift_Box.png"
+            "collection": "wedding-wardrobe"
           }
         },
         "c5": {
           "type": "collection_tile",
           "settings": {
-            "collection": "limited-edition",
-            "custom_title": "Limited Edition",
-            "subtitle": "One pair. One design.",
-            "fallback_image_url": "",
-            "fallback_url": "",
-            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png"
+            "collection": "kadas"
           }
         }
       },
@@ -213,14 +189,14 @@
       "type": "product-slider",
       "settings": {
         "band_surface": "ivory",
-        "collection": "everyday-stacks",
+        "collection": "everyday",
         "products_limit": 8,
         "heading_before": "Everyday",
         "heading_highlight": "stacks & kadas",
         "heading_after": "",
         "subtitle": "Effortless wrist-stacking from morning coffee to festive evenings.",
         "view_all_label": "View all",
-        "view_all_link": "/collections/everyday-stacks"
+        "view_all_link": "shopify://collections/everyday"
       },
       "disabled": true
     },
@@ -241,14 +217,14 @@
       "type": "product-slider",
       "settings": {
         "band_surface": "white",
-        "collection": "bridal-wedding",
+        "collection": "bridal-affair",
         "products_limit": 8,
         "heading_before": "Bridal, gifting &",
         "heading_highlight": "1-of-1",
         "heading_after": "exclusives",
         "subtitle": "Heirloom wedding sets, wax-sealed gift boxes and singular creations.",
         "view_all_label": "View all",
-        "view_all_link": "/collections/bridal-wedding"
+        "view_all_link": "shopify://collections/bridal-affair"
       }
     },
     "unboxing_ritual": {
@@ -293,8 +269,8 @@
         "heading_before": "The",
         "heading_highlight": "unboxing",
         "heading_after": "ritual",
-        "button_label": "Shop gifting",
-        "button_link": "/collections/gifting",
+        "button_label": "Explore gifting",
+        "button_link": "shopify://pages/gifting",
         "intro": "Every FemmiNari order arrives ready to gift, with a handwritten note on us. All that’s left is the look on their face."
       }
     },
@@ -679,41 +655,41 @@
             "button_label": "Shop all bangles"
           }
         },
-        "tab-everyday": {
+        "tab-signature": {
           "type": "tab",
           "settings": {
-            "collection": "everyday-stacks",
-            "label": "Everyday Stacks"
-          }
-        },
-        "tab-kadas": {
-          "type": "tab",
-          "settings": {
-            "collection": "statement-kadas",
-            "label": "Statement Kadas"
+            "collection": "signature-collection",
+            "label": "Signature"
           }
         },
         "tab-bridal": {
           "type": "tab",
           "settings": {
-            "collection": "bridal-wedding",
-            "label": "Bridal"
+            "collection": "bridal-affair",
+            "label": "Bridal Affair"
           }
         },
-        "tab-gifting": {
+        "tab-wedding": {
           "type": "tab",
           "settings": {
-            "collection": "gifting",
-            "label": "Gifting"
+            "collection": "wedding-wardrobe",
+            "label": "Wedding Wardrobe"
+          }
+        },
+        "tab-kadas": {
+          "type": "tab",
+          "settings": {
+            "collection": "kadas",
+            "label": "Kadas"
           }
         }
       },
       "block_order": [
         "tab-all",
-        "tab-everyday",
-        "tab-kadas",
+        "tab-signature",
         "tab-bridal",
-        "tab-gifting"
+        "tab-wedding",
+        "tab-kadas"
       ],
       "settings": {
         "band_surface": "white",
@@ -722,6 +698,71 @@
         "subtitle": "Handcrafted icons and most-adored stacks, sorted by mood.",
         "products_limit": 8
       }
+    },
+    "occasion_list": {
+      "type": "collection-list",
+      "blocks": {
+        "c1": {
+          "type": "collection_tile",
+          "settings": {
+            "collection": "haldi-mehendi"
+          }
+        },
+        "c2": {
+          "type": "collection_tile",
+          "settings": {
+            "collection": "glitz-glam"
+          }
+        },
+        "c3": {
+          "type": "collection_tile",
+          "settings": {
+            "collection": "bridal"
+          }
+        },
+        "c4": {
+          "type": "collection_tile",
+          "settings": {
+            "collection": "festive"
+          }
+        },
+        "c5": {
+          "type": "collection_tile",
+          "settings": {
+            "collection": "everyday"
+          }
+        },
+        "c6": {
+          "type": "collection_tile",
+          "settings": {
+            "collection": "minimal"
+          }
+        },
+        "c7": {
+          "type": "collection_tile",
+          "settings": {
+            "collection": "gifting",
+            "image": "shopify://shop_images/Golden_Bangles_in_a_Romantic_Gift_Box.png"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7"
+      ],
+      "settings": {
+        "band_surface": "ivory",
+        "eyebrow": "Shop by occasion",
+        "heading_before": "Dressed for the",
+        "heading_highlight": "moment",
+        "view_all_label": "View all",
+        "view_all_link": "/collections#shop-by-occasion"
+      }
     }
   },
   "order": [
@@ -729,6 +770,7 @@
     "story_trust",
     "collection_list",
     "bestseller_tabs",
+    "occasion_list",
     "limited_edition_banner",
     "unboxing_ritual",
     "bridal_slider",

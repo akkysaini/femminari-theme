@@ -32,11 +32,7 @@
         <a class="chip" href="{{ col.url }}">{{ col.title | escape }}</a>
       {%- endfor -%}
     {%- else -%}
-      <a class="chip" href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
-      <a class="chip" href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
-      <a class="chip" href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
-      <a class="chip" href="{{ routes.collections_url }}/gifting">Gifting</a>
-      <a class="chip" href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+      {% render 'menu-collection-links', menu: main_menu, class: 'chip' %}
     {%- endif -%}
   </div>
 {%- endcapture -%}

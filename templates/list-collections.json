@@ -1,7 +1,10 @@
 {
   "sections": {
     "main": {
-      "type": "main-collection-list"
+      "type": "main-collection-list",
+      "settings": {
+        "menu": "main-menu"
+      }
     }
   },
   "order": [

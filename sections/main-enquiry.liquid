@@ -1,0 +1,208 @@
+{% comment %}
+  Section contract.
+  Enquiry page (Gifting, Made for You): intro, picture cards and an enquiry form that is
+  emailed to the store, with a WhatsApp button. Everything is edited in the theme editor.
+  A picture card without an image is hidden from customers until an image is added.
+  @example
+  <!-- templates/page.gifting.json → main -->
+{% endcomment %}
+{%- liquid
+  assign wa_number = settings.fn_whatsapp_number | default: '919999384431' | remove: '+' | remove: ' '
+  assign wa_text = section.settings.whatsapp_message | default: settings.fn_whatsapp_message | url_encode
+  assign support_email = settings.fn_atelier_email | default: 'care@femminari.com'
+  assign cards = section.blocks | where: 'type', 'picture'
+  assign fields = section.blocks | where: 'type', 'field'
+-%}
+
+{% stylesheet %}
+  .enq-hd { max-width: 720px; margin: 0 auto 40px; text-align: center; }
+  .enq-hd .rule { margin-left: auto; margin-right: auto; }
+  .enq-hd p { font-size: 17px; color: #4B3D34; }
+  .enq-act { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+  .enq-act .btn { margin: 0; }
+  .enq-pics { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin: 0 0 56px; padding: 0; list-style: none; }
+  .enq-pics li { flex: 1 1 280px; max-width: 460px; }
+  .enq-pics .ph { aspect-ratio: 4 / 3; margin: 0; }
+  .enq-pics h2 { margin: 16px 0 4px; font-size: 24px; }
+  .enq-pics p { margin: 0; font-size: 14.5px; color: var(--mu); }
+  .enq-empty { display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; font-size: 14px; color: var(--mu); }
+  .enq-form { max-width: 720px; margin: 0 auto; scroll-margin-top: 140px; }
+  .enq-form label { display: block; font-size: 13px; color: var(--mu); }
+  .enq-form label > span { display: block; margin-bottom: 5px; }
+  .enq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
+  .enq-form select { width: 100%; padding: 13px; margin-bottom: 12px; border: 1px solid #B9AA9D; border-radius: 2px; background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+  .enq-ok { padding: 14px 16px; border-radius: 8px; background: #EDF5EE; color: #1F5B2C; font-weight: 500; }
+  .enq-alt { margin-top: 18px; text-align: center; font-size: 14.5px; color: var(--mu); }
+
+  @media (max-width: 860px) {
+    .enq-hd { margin-bottom: 28px; }
+    .enq-hd p { font-size: 15.5px; }
+    .enq-pics { gap: 26px; margin-bottom: 40px; }
+    .enq-pics li { flex-basis: 100%; }
+    .enq-grid { grid-template-columns: 1fr; }
+  }
+{% endstylesheet %}
+
+<section class="w sec" style="padding-top:56px">
+  <div class="enq-hd">
+    {%- if section.settings.eyebrow != blank -%}
+      <div class="eye">{{ section.settings.eyebrow | escape }}</div>
+    {%- endif -%}
+    <h1>{{ page.title | escape }}</h1>
+    <div class="rule"></div>
+    {%- if section.settings.intro != blank -%}
+      <p>{{ section.settings.intro | escape }}</p>
+    {%- endif -%}
+    {%- if page.content != blank -%}
+      <div class="rte">{{ page.content }}</div>
+    {%- endif -%}
+    <div class="enq-act">
+      <a class="btn bk" href="#enquiry">{{ section.settings.form_button | default: 'Send an enquiry' | escape }}</a>
+      {%- if section.settings.link_label != blank and section.settings.link_url != blank -%}
+        <a class="btn" href="{{ section.settings.link_url }}">{{ section.settings.link_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if cards.size > 0 -%}
+    <ul class="enq-pics" role="list">
+      {%- for block in cards -%}
+        {%- if block.settings.image != blank or request.design_mode -%}
+          <li {{ block.shopify_attributes }}>
+            <div class="ph{% if block.settings.image == blank %} enq-empty{% endif %}">
+              {%- if block.settings.image != blank -%}
+                {% render 'cdn-image',
+                  image: block.settings.image,
+                  alt: block.settings.title,
+                  widths: '360,540,720,960',
+                  sizes: '(max-width: 860px) 92vw, 32vw',
+                  width: 960,
+                  height: 720
+                %}
+              {%- else -%}
+                Add a picture to show this card
+              {%- endif -%}
+            </div>
+            <h2>{{ block.settings.title | escape }}</h2>
+            {%- if block.settings.text != blank -%}
+              <p>{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+
+  <div class="enq-form" id="enquiry">
+    <h2>{{ section.settings.form_heading | default: 'Tell us what you need' | escape }}</h2>
+    <div class="rule"></div>
+    {%- form 'contact', class: 'cf2' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="enq-ok" role="status">{{ section.settings.success_message | escape }}</p>
+      {%- elsif form.errors -%}
+        <div class="warn" role="alert">{{ form.errors | default_errors }}</div>
+      {%- endif -%}
+
+      <input type="hidden" name="contact[Enquiry]" value="{{ page.title | escape }}">
+      <div class="enq-grid">
+        <label>
+          <span>Your name</span>
+          <input required name="contact[name]" autocomplete="name" value="{{ form.name | escape }}">
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="email" required name="contact[email]" autocomplete="email" value="{{ form.email | escape }}">
+        </label>
+        <label>
+          <span>Phone or WhatsApp</span>
+          <input type="tel" required name="contact[phone]" autocomplete="tel" value="{{ form.phone | escape }}">
+        </label>
+        {%- for block in fields -%}
+          {%- if block.settings.label != blank -%}
+            <label {{ block.shopify_attributes }}>
+              <span>{{ block.settings.label | escape }}</span>
+              {%- if block.settings.kind == 'choice' -%}
+                {%- assign choices = block.settings.choices | split: ',' -%}
+                <select name="contact[{{ block.settings.label | escape }}]">
+                  <option value="">Please choose</option>
+                  {%- for choice in choices -%}
+                    <option value="{{ choice | strip | escape }}">{{ choice | strip | escape }}</option>
+                  {%- endfor -%}
+                </select>
+              {%- else -%}
+                <input
+                  type="{{ block.settings.kind }}"
+                  name="contact[{{ block.settings.label | escape }}]"
+                  {% if block.settings.kind == 'number' %}
+                    min="1" inputmode="numeric"
+                  {% endif %}
+                >
+              {%- endif -%}
+            </label>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <label>
+        <span>{{ section.settings.message_label | default: 'Your message' | escape }}</span>
+        <textarea required rows="5" name="contact[body]">{{ form.body | escape }}</textarea>
+      </label>
+      <button class="add fill" type="submit">Send enquiry</button>
+    {%- endform -%}
+
+    <p class="enq-alt">
+      Prefer to chat?
+      <a class="pd-policy-link" href="https://wa.me/{{ wa_number }}?text={{ wa_text }}" target="_blank" rel="noopener noreferrer">WhatsApp us</a>
+      or email
+      <a class="pd-policy-link" href="mailto:{{ support_email | escape }}">{{ support_email | escape }}</a>
+    </p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Enquiry page",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "textarea", "id": "intro", "label": "Introduction" },
+    { "type": "text", "id": "form_button", "label": "Form button label", "default": "Send an enquiry" },
+    { "type": "text", "id": "link_label", "label": "Second button label (optional)" },
+    { "type": "url", "id": "link_url", "label": "Second button link" },
+    { "type": "header", "content": "Enquiry form" },
+    { "type": "text", "id": "form_heading", "label": "Form heading", "default": "Tell us what you need" },
+    { "type": "text", "id": "message_label", "label": "Message label", "default": "Your message" },
+    { "type": "text", "id": "success_message", "label": "Message after sending", "default": "Thank you. We have your enquiry and will get back to you soon." },
+    { "type": "text", "id": "whatsapp_message", "label": "WhatsApp starting message" }
+  ],
+  "blocks": [
+    {
+      "type": "picture",
+      "name": "Picture card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Picture", "info": "The card stays hidden on the store until a picture is added." },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "textarea", "id": "text", "label": "Text" }
+      ]
+    },
+    {
+      "type": "field",
+      "name": "Form field",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label" },
+        {
+          "type": "select",
+          "id": "kind",
+          "label": "Type",
+          "options": [
+            { "value": "text", "label": "Text" },
+            { "value": "number", "label": "Number" },
+            { "value": "date", "label": "Date" },
+            { "value": "choice", "label": "Dropdown" }
+          ],
+          "default": "text"
+        },
+        { "type": "text", "id": "choices", "label": "Dropdown choices", "info": "Separate with commas." }
+      ]
+    }
+  ]
+}
+{% endschema %}

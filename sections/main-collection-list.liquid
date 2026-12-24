@@ -1,38 +1,66 @@
+{% comment %}
+  Section contract.
+  /collections page. Shows one group of tiles for every dropdown in the chosen menu that
+  holds collections (Collections, Shop by occasion), so the menu in Admin decides what is
+  listed and in what order. Without such a menu it lists every collection.
+  @example
+  <!-- templates/list-collections.json → main -->
+{% endcomment %}
+{%- liquid
+  assign menu = section.settings.menu | default: linklists['main-menu']
+  assign groups_shown = 0
+-%}
+
+{% stylesheet %}
+  @media (min-width: 981px) {
+    .col-grid--5 { grid-template-columns: repeat(5, 1fr); }
+  }
+{% endstylesheet %}
+
 <section class="w sec" style="padding-top:48px">
   <div class="eye">Collections</div>
   <h1>Shop by <span class="hl">collection</span></h1>
   <div class="rule"></div>
 
-  <div class="g4">
-    {%- for col in collections -%}
-      {%- if col.handle != 'frontpage' and col.handle != 'all' -%}
-        {%- assign img = col.featured_image | default: col.products.first.featured_image -%}
-        <a class="tile" href="{{ col.url }}">
-          <div class="ph r34">
-            {%- if img != blank -%}
-              <img
-                src="{{ img | image_url: width: 640 }}"
-                alt="{{ col.title | escape }}"
-                width="{{ img.width | default: 640 }}"
-                height="{{ img.height | default: 853 }}"
-                loading="lazy"
-                decoding="async"
-              >
-            {%- endif -%}
-          </div>
-          <h3>{{ col.title | escape }}</h3>
-          {%- if col.description != blank -%}
-            <p>{{ col.description | strip_html | escape }}</p>
-          {%- endif -%}
-        </a>
-      {%- endif -%}
-    {%- endfor -%}
-  </div>
+  {%- for top in menu.links -%}
+    {%- assign group_links = top.links | where: 'type', 'collection_link' -%}
+    {%- if group_links.size > 0 -%}
+      {%- assign groups_shown = groups_shown | plus: 1 -%}
+      <div id="{{ top.title | handleize }}" style="scroll-margin-top:150px{% if groups_shown > 1 %};margin-top:56px{% endif %}">
+        {%- if groups_shown > 1 -%}
+          <h2 style="margin-bottom:24px">{{ top.title | escape }}</h2>
+        {%- endif -%}
+        <div class="g4{% if group_links.size == 5 %} col-grid--5{% endif %}">
+          {%- for item in group_links -%}
+            {% render 'collection-tile', col: item.object %}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if groups_shown == 0 -%}
+    <div class="g4">
+      {%- for col in collections -%}
+        {%- if col.handle != 'frontpage' and col.handle != 'all' -%}
+          {% render 'collection-tile', col: col %}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
 </section>
 
 {% schema %}
 {
   "name": "FemmiNari Collections",
-  "settings": []
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu",
+      "info": "Each dropdown in this menu that holds collections becomes a group on this page."
+    }
+  ]
 }
 {% endschema %}

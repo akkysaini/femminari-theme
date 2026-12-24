@@ -152,11 +152,7 @@
               <a href="{{ link.url }}">{{ link.title | escape }}</a>
             {%- endfor -%}
           {%- else -%}
-            <a href="{{ routes.collections_url }}/everyday-stacks">Everyday Stacks</a>
-            <a href="{{ routes.collections_url }}/statement-kadas">Statement Kadas</a>
-            <a href="{{ routes.collections_url }}/bridal-wedding">Bridal &amp; Wedding</a>
-            <a href="{{ routes.collections_url }}/gifting">Gifting</a>
-            <a href="{{ routes.collections_url }}/limited-edition">Limited Edition</a>
+            {% render 'menu-collection-links', menu: linklists['main-menu'] %}
           {%- endif -%}
         </div>
       </nav>
