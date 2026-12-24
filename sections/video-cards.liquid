@@ -3,6 +3,7 @@
   A row of tap-to-play videos (testimonials, unboxing, brand film). Only the poster picture
   loads with the page; the video itself is fetched when someone presses play, and starting one
   pauses the others. Cards without a video are hidden from customers.
+  With "Play by itself" on, videos run muted in a loop while on screen, with play and sound buttons.
   @example
   <!-- templates/index.json → video_testimonials -->
 {% endcomment %}
@@ -37,6 +38,12 @@
   .vc-box video { object-fit: contain; }
   .vc-ic { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 8px 24px rgba(31, 20, 16, .28); transition: transform .2s ease; }
   .vc-play:hover .vc-ic { transform: scale(1.08); }
+  .vc-auto video { object-fit: cover; transform: scale(1.012); }
+  .vc-ctl { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 10px; }
+  .vc-ctl button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--ink); cursor: pointer; box-shadow: 0 4px 14px rgba(31, 20, 16, .25); }
+  .vc-ctl button:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+  .vc-ctl svg { display: none; }
+  .vc-ctl .is-off .vc-i-off, .vc-ctl button:not(.is-off) .vc-i-on { display: block; }
   .vc-cap { margin: 12px 0 0; text-align: center; font-size: 14.5px; color: var(--ink); }
   .vc-empty { display: grid; place-items: center; height: 100%; padding: 16px; text-align: center; font-size: 14px; color: #fff; }
 
@@ -69,8 +76,41 @@
           {%- if block.settings.video != blank or request.design_mode -%}
             {%- assign poster = block.settings.poster | default: block.settings.video.preview_image -%}
             <li {{ block.shopify_attributes }}>
-              <div class="vc-box">
-                {%- if block.settings.video != blank -%}
+              <div class="vc-box{% if s.autoplay %} vc-auto{% endif %}">
+                {%- if block.settings.video != blank and s.autoplay -%}
+                  {%- liquid
+                    assign file = nil
+                    for source in block.settings.video.sources
+                      if source.format == 'mp4'
+                        if file == nil or source.width > file.width and source.width <= 1920
+                          assign file = source
+                        endif
+                      endif
+                    endfor
+                  -%}
+                  <video
+                    data-fn-loop
+                    src="{{ file.url }}"
+                    {% if poster != blank %}
+                      poster="{{ poster | image_url: width: 960 }}"
+                    {% endif %}
+                    aria-label="{{ block.settings.video.alt | default: s.heading | remove: '*' | escape }}"
+                    muted
+                    loop
+                    playsinline
+                    preload="none"
+                  ></video>
+                  <div class="vc-ctl">
+                    <button class="is-off" type="button" data-fn-loop-play aria-label="Play video">
+                      <svg class="vc-i-off" width="16" height="18" viewBox="0 0 20 22" fill="currentColor" aria-hidden="true"><path d="M3 1.6v18.8a1 1 0 0 0 1.5.9l15-9.4a1 1 0 0 0 0-1.7l-15-9.4A1 1 0 0 0 3 1.6Z"/></svg>
+                      <svg class="vc-i-on" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1h3.5v14H3zM9.5 1H13v14H9.5z"/></svg>
+                    </button>
+                    <button class="is-off" type="button" data-fn-loop-sound aria-label="Turn sound on">
+                      <svg class="vc-i-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg>
+                      <svg class="vc-i-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
+                    </button>
+                  </div>
+                {%- elsif block.settings.video != blank -%}
                   <button class="vc-play" type="button" data-fn-video aria-label="Play video: {{ block.settings.label | default: s.heading | remove: '*' | escape }}">
                     {%- if poster != blank -%}
                       <img
@@ -122,12 +162,65 @@
       document.addEventListener(
         'play',
         (event) => {
-          document.querySelectorAll('.vc-box video').forEach((video) => {
-            if (video !== event.target) video.pause();
-          });
+          if (!event.target.closest('.vc-box') || event.target.muted) return;
+          hush(event.target);
         },
         true
       );
+
+      // Only one video is heard at a time: looping films go silent, the others stop.
+      function hush(current) {
+        document.querySelectorAll('.vc-box video').forEach((video) => {
+          if (video === current) return;
+          if (video.matches('[data-fn-loop]')) video.muted = true;
+          else video.pause();
+        });
+      }
+
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const watcher = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(({ target, isIntersecting }) => {
+            if (!isIntersecting) target.pause();
+            else if (!target.fnStopped) target.play().catch(() => {});
+          });
+        },
+        { threshold: 0.25 }
+      );
+
+      function setUp(root) {
+        root.querySelectorAll('[data-fn-loop]').forEach((video) => {
+          if (video.fnReady) return;
+          video.fnReady = true;
+          video.fnStopped = calm;
+          video.muted = true;
+          const playButton = video.parentElement.querySelector('[data-fn-loop-play]');
+          const soundButton = video.parentElement.querySelector('[data-fn-loop-sound]');
+          const show = () => {
+            playButton.classList.toggle('is-off', video.paused);
+            playButton.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+            soundButton.classList.toggle('is-off', video.muted);
+            soundButton.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off');
+          };
+          ['play', 'pause', 'volumechange'].forEach((name) => video.addEventListener(name, show));
+          playButton.addEventListener('click', () => {
+            video.fnStopped = !video.paused;
+            if (video.paused) video.play().catch(() => {});
+            else video.pause();
+          });
+          soundButton.addEventListener('click', () => {
+            video.muted = !video.muted;
+            if (!video.muted) hush(video);
+          });
+          show();
+          watcher.observe(video);
+        });
+      }
+
+      const start = () => setUp(document);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+      else start();
+      document.addEventListener('shopify:section:load', (event) => setUp(event.target));
     })();
   </script>
 {%- endif -%}
@@ -157,6 +250,13 @@
         { "value": "wide", "label": "Wide (16:9)" }
       ],
       "default": "tall"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Play by itself, in a loop",
+      "info": "Starts without sound. Customers get play and sound buttons.",
+      "default": false
     },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
     { "type": "text", "id": "heading", "label": "Heading", "info": "Wrap a word in *asterisks* to set it in gold italic." },

@@ -218,8 +218,8 @@
         "body": "Our limited-edition creations are made just once, never to be recreated, so that particular FemmiNari stack is yours alone.",
         "button_label": "Shop limited edition",
         "button_link": "/collections/limited-edition",
-        "image_url": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png?v=1795821469",
-        "image_alt": "Limited edition Kundan bangles on burgundy velvet"
+        "image_alt": "A matching pair of gold bangle stacks with maroon dahlias",
+        "image": "shopify://shop_images/femminari-limited-edition-pair.jpg"
       }
     },
     "bridal_slider": {
@@ -852,7 +852,8 @@
         "shape": "wide",
         "eyebrow": "The FemmiNari film",
         "heading": "Bangles, *every* way",
-        "text": ""
+        "text": "",
+        "autoplay": true
       }
     }
   },
