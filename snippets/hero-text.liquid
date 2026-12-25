@@ -1,0 +1,26 @@
+{% doc %}
+  Text laid over one hero slide. Prints nothing when the slide has no heading, so banners
+  with text already in the picture stay as they are. Uses spans because it sits in the slide link.
+
+  @param {object} block - The slide block (heading, text, button_label)
+
+  @example
+  {% render 'hero-text', block: block %}
+{% enddoc %}
+{%- if block.settings.heading != blank -%}
+  {%- assign parts = block.settings.heading | escape | split: '*' -%}
+  <span class="sd-tx">
+    <span class="sd-h">
+      {%- for part in parts -%}
+        {%- assign odd = forloop.index0 | modulo: 2 -%}
+        {%- if odd == 1 -%}<em>{{ part }}</em>{%- else -%}{{ part }}{%- endif -%}
+      {%- endfor -%}
+    </span>
+    {%- if block.settings.text != blank -%}
+      <span class="sd-p">{{ block.settings.text | escape }}</span>
+    {%- endif -%}
+    {%- if block.settings.button_label != blank -%}
+      <span class="sd-b">{{ block.settings.button_label | escape }}</span>
+    {%- endif -%}
+  </span>
+{%- endif -%}

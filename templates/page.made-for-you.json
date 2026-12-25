@@ -6,7 +6,7 @@
         "pic_1": {
           "type": "picture",
           "settings": {
-            "image": "shopify://shop_images/Elegant_Gold_Bangles_and_Mehndi_Styling.png",
+            "image": "shopify://shop_images/femminari-festive-stacks.jpg",
             "title": "Your occasion",
             "text": "Tell us where you’ll wear it."
           }
@@ -14,7 +14,7 @@
         "pic_2": {
           "type": "picture",
           "settings": {
-            "image": "shopify://shop_images/Luxurious_Kundan_Bangles_on_Burgundy_Velvet.png",
+            "image": "shopify://shop_images/femminari-bangle-rows.jpg",
             "title": "Your style",
             "text": "Share the colours and details you like."
           }
@@ -22,7 +22,7 @@
         "pic_3": {
           "type": "picture",
           "settings": {
-            "image": "shopify://shop_images/Artisan_Painting_an_Enamel_Bangle.png",
+            "image": "shopify://shop_images/femminari-pastel-stack.jpg",
             "title": "Your stack",
             "text": "We’ll help you bring it together."
           }
