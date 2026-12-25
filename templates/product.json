@@ -240,11 +240,11 @@
       ],
       "settings": {
         "band_surface": "ivory",
-        "eyebrow": "Verified reviews",
+        "eyebrow": "Customer reviews",
         "heading_before": "Reviews &",
         "heading_highlight": "ratings",
         "heading_after": "",
-        "subtitle": "Share your experience or read verified wearer notes and photos."
+        "subtitle": "Share your experience or read what other customers say."
       }
     },
     "pdp_faq": {
