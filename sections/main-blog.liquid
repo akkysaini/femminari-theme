@@ -18,7 +18,7 @@
 
   <div class="col-hero jr-hero">
     <div>
-      <div class="eye">{{ section.settings.eyebrow | default: 'The FemmiNari journal' | escape }}</div>
+      <div class="eye">{{ section.settings.eyebrow | default: 'The Femminari journal' | escape }}</div>
       <h1>
         {%- if current_tags -%}
           {{ current_tags | join: ', ' | escape }}
@@ -171,13 +171,13 @@
 
 {% schema %}
 {
-  "name": "FemmiNari Journal",
+  "name": "Femminari Journal",
   "settings": [
     {
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "The FemmiNari journal"
+      "default": "The Femminari journal"
     },
     {
       "type": "text",

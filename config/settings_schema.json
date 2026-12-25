@@ -2119,13 +2119,13 @@
     ]
   },
   {
-    "name": "FemmiNari Brand",
+    "name": "Femminari Brand",
     "settings": [
       {
         "type": "text",
         "id": "fn_logo_url",
         "label": "Brand logo CDN URL",
-        "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/main-logo.png?v=1796033579"
+        "default": "https://cdn.shopify.com/s/files/1/1031/7368/5557/files/main-logo-by-nandini.png?v=1798160351"
       },
       {
         "type": "text",
@@ -2150,7 +2150,7 @@
         "type": "text",
         "id": "fn_whatsapp_message",
         "label": "WhatsApp prefilled message",
-        "default": "Hi FemmiNari, I would love to know more about your bangles!"
+        "default": "Hi Femminari, I would love to know more about your bangles!"
       },
       {
         "type": "text",

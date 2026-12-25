@@ -11,7 +11,7 @@
     "main": {
       "type": "main-blog",
       "settings": {
-        "eyebrow": "The FemmiNari journal",
+        "eyebrow": "The Femminari journal",
         "description": "Styling notes, sizing help, bridal inspiration and everything else we love about bangles.",
         "posts_per_page": 12,
         "feature_first": true,
