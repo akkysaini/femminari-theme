@@ -19,10 +19,12 @@
 >
 
 {%- liquid
-  assign og_title = page_title | default: shop.name
+  # The brand is always spelled Femminari, even if the store name in admin is not.
+  assign brand_name = shop.name | replace: 'FemmiNari', 'Femminari'
+  assign og_title = page_title | default: brand_name | replace: 'FemmiNari', 'Femminari'
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
-  assign og_description = page_description | default: shop.description | default: shop.name
+  assign og_description = page_description | default: shop.description | default: brand_name
 
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -35,7 +37,7 @@
 
 <meta
   property="og:site_name"
-  content="{{ shop.name }}"
+  content="{{ brand_name }}"
 >
 <meta
   property="og:url"
@@ -107,7 +109,7 @@
   {{ page_title }}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- unless page_title contains brand_name %} &ndash; {{ brand_name }}{% endunless -%}
 </title>
 
 <link

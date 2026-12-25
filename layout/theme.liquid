@@ -9,12 +9,17 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    {%- liquid
+      # The brand is always spelled Femminari, even if the store name in admin is not.
+      assign brand_name = shop.name | replace: 'FemmiNari', 'Femminari'
+      assign brand_title = page_title | replace: 'FemmiNari', 'Femminari'
+    -%}
     <title>
-      {{ page_title }}
-      {%- if request.page_type == "index" and page_title == shop.name %} &ndash; {{ "femminari.meta.home_title_suffix" | t }}{% endif -%}
+      {{ brand_title }}
+      {%- if request.page_type == "index" and brand_title == brand_name %} &ndash; {{ "femminari.meta.home_title_suffix" | t }}{% endif -%}
       {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
       {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+      {%- unless brand_title contains brand_name %} &ndash; {{ brand_name }}{% endunless -%}
     </title>
 
     {% render "seo-meta" %}

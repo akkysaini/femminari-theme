@@ -1,4 +1,6 @@
 {%- liquid
+  # The brand is always spelled Femminari, even if the store name in admin is not.
+  assign brand_name = shop.name | replace: 'FemmiNari', 'Femminari'
   assign logo_url = settings.fn_logo_url
   if settings.logo != blank
     assign logo_url = settings.logo | image_url: width: 380
@@ -50,21 +52,21 @@
       {% render 'icon', name: 'menu', size: 22 %}
     </button>
 
-    <a class="lg" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }} home">
+    <a class="lg" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }} home">
       {%- if logo_url != blank -%}
         <img
           src="{{ logo_url }}"
           {% if logo_srcset != blank %}
             srcset="{{ logo_srcset }}" sizes="(max-width: 980px) 144px, 190px"
           {% endif %}
-          alt="{{ shop.name | escape }}"
+          alt="{{ brand_name | escape }}"
           width="190"
           height="52"
           loading="eager"
           fetchpriority="high"
         >
       {%- else -%}
-        <span class="logo">{{ shop.name }}</span>
+        <span class="logo">{{ brand_name }}</span>
       {%- endif -%}
     </a>
 
@@ -301,11 +303,11 @@
 
 <aside id="fn-menu-drawer" class="dr lf mdr" aria-label="Mobile menu">
   <div class="mdr-hd">
-    <a class="mdr-logo" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+    <a class="mdr-logo" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }}">
       {%- if logo_url != blank -%}
-        <img src="{{ logo_url }}"{% if logo_srcset != blank %} srcset="{{ logo_srcset }}" sizes="140px"{% endif %} alt="{{ shop.name | escape }}" width="140" height="30" loading="lazy">
+        <img src="{{ logo_url }}"{% if logo_srcset != blank %} srcset="{{ logo_srcset }}" sizes="140px"{% endif %} alt="{{ brand_name | escape }}" width="140" height="30" loading="lazy">
       {%- else -%}
-        {{ shop.name | escape }}
+        {{ brand_name | escape }}
       {%- endif -%}
     </a>
     <button class="mdr-x" type="button" data-fn-close aria-label="{{ 'actions.close' | t }}">

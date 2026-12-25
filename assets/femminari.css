@@ -2313,27 +2313,174 @@ a.bar-it:hover {
   color: var(--or) !important;
 }
 
-.fn-jdgm-sec {
-  --jdgm-primary-color: #EAB325;
-  --jdgm-secondary-color: #1F1410;
+/* The widget sets its colours inline, so they are overridden here with !important.
+   The review form opens in a pop-up outside the section (.jdgm-write-review-modal). */
+.jm-review-widget,
+.jm-review-item,
+.jdgm-modal__overlay {
+  --jm-review-widget-star-and-histogram-color: var(--or) !important;
+  --jm-review-widget-button-color: var(--ink) !important;
+  --jm-review-widget-button-text-color: #fff !important;
+  --jm-review-widget-text-color: var(--ink) !important;
+  --jm-review-widget-lighter-text-color: var(--mu) !important;
+  --jm-widget-primary-color: var(--ink) !important;
+  --jm-review-widget-form-button-color: var(--ink) !important;
+  --jm-review-widget-form-button-text-color: #fff !important;
+  --jm-review-widget-form-text-color: var(--ink) !important;
+  --jm-review-widget-form-field-background-color: var(--iv) !important;
 }
 
-.fn-jdgm-sec .jdgm-rev-widg {
-  border: 1px solid var(--ln);
-  border-radius: 16px;
-  padding: clamp(18px, 3vw, 32px);
-  background: #fff;
+.fn-jdgm-sec #judgeme_product_reviews {
+  max-width: none !important;
+}
+
+.fn-jdgm-sec .jm-review-widget {
   font-family: 'Jost', system-ui, sans-serif;
 }
 
-.fn-jdgm-sec .jdgm-write-rev-link,
-.fn-jdgm-sec .jdgm-ask-question-btn {
-  border-radius: 999px !important;
-  font-family: 'Jost', system-ui, sans-serif !important;
+/* The section already has its own heading */
+.fn-jdgm-sec .jm-review-widget-minimal-header__title {
+  display: none;
+}
+
+.fn-jdgm-sec .jm-review-widget__header {
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--ln);
+}
+
+.fn-jdgm-sec .jm-average-rating-display .jm-text {
+  font-size: 15px !important;
+  color: var(--mu);
+}
+
+.fn-jdgm-sec .jm-average-rating-display .jm-text:first-of-type {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 46px !important;
+  font-variant-numeric: lining-nums;
   font-weight: 500 !important;
-  letter-spacing: .06em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.fn-jdgm-sec .jm-average-rating-display .jm-text:first-of-type::after {
+  content: '★';
+  margin-left: 6px;
+  font-family: system-ui, sans-serif;
+  font-size: 24px;
+  vertical-align: 5px;
+  color: var(--or);
+}
+
+.jdgm-write-review-modal .jdgm-star {
+  color: var(--or) !important;
+}
+
+.jdgm-write-review-modal__btn {
+  border-color: var(--ink) !important;
+  border-radius: 2px !important;
+  color: var(--ink) !important;
+}
+
+.jdgm-write-review-modal__btn--repeat-write-another,
+.jdgm-write-review-modal__nav-btn-next,
+.jdgm-write-review-modal__nav-btn-close {
+  background: var(--ink) !important;
+  border-color: var(--ink) !important;
+  border-radius: 2px !important;
+  color: #fff !important;
+}
+
+.fn-jdgm-sec .jm-review-widget__header .jm-button--primary {
+  min-height: 46px;
+  padding-inline: 30px !important;
+  border-radius: 2px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: .12em;
   text-transform: uppercase;
-  font-size: 12px !important;
+}
+
+.fn-jdgm-sec .jm-custom-answer-filter,
+.fn-jdgm-sec .jm-sort-filter__select {
+  min-width: 46px !important;
+  height: 46px;
+  border: 1px solid var(--ln) !important;
+  border-radius: 2px !important;
+  background-color: #fff;
+}
+
+.fn-jdgm-sec .jdgm-review-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px !important;
+}
+
+.fn-jdgm-sec .jdgm-review-list > * {
+  margin: 0 !important;
+}
+
+/* Five reviews per page: the one left over fills its row */
+.fn-jdgm-sec .jdgm-review-list > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.fn-jdgm-sec .jm-review-widget__body {
+  margin-top: -20px;
+}
+
+.fn-jdgm-sec .jm-pagination-controls {
+  margin-top: 16px;
+}
+
+.fn-jdgm-sec .jm-review-item {
+  height: 100%;
+  padding: 26px 28px !important;
+  border: 1px solid var(--ln) !important;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.fn-jdgm-sec .jm-review-item .jm-star-rating__font-icon {
+  font-size: 18px !important;
+}
+
+.fn-jdgm-sec .jm-reviewer-avatar__initial {
+  background: #F3EAE0 !important;
+  color: var(--ot);
+}
+
+.fn-jdgm-sec .jm-reviewer-info__name {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+}
+
+.fn-jdgm-sec .jm-review-content__title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 23px !important;
+  font-weight: 600 !important;
+  line-height: 1.25;
+}
+
+.fn-jdgm-sec .jm-review-content__body {
+  font-size: 15.5px !important;
+  line-height: 1.6;
+  color: var(--mu);
+}
+
+@media (max-width: 860px) {
+  .fn-jdgm-sec .jdgm-review-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px !important;
+  }
+
+  .fn-jdgm-sec .jm-review-item {
+    padding: 20px !important;
+  }
+
+  .fn-jdgm-sec .jm-review-content__title {
+    font-size: 21px !important;
+  }
 }
 
 .pd-pay {

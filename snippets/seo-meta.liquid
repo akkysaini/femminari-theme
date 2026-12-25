@@ -13,7 +13,9 @@
   {% render 'seo-meta' %}
 {% enddoc %}
 {%- liquid
-  assign og_title = page_title | default: shop.name
+  # The brand is always spelled Femminari, even if the store name in admin is not.
+  assign brand_name = shop.name | replace: 'FemmiNari', 'Femminari'
+  assign og_title = page_title | default: brand_name | replace: 'FemmiNari', 'Femminari'
   assign og_type = 'website'
   if request.page_type == 'product'
     assign og_type = 'product'
@@ -59,7 +61,7 @@
   endif
 -%}
 <meta name="description" content="{{ desc | escape }}">
-<meta property="og:site_name" content="{{ shop.name | escape }}">
+<meta property="og:site_name" content="{{ brand_name | escape }}">
 <meta property="og:url" content="{{ canonical_url }}">
 <meta property="og:title" content="{{ og_title | escape }}">
 <meta property="og:type" content="{{ og_type }}">
@@ -93,7 +95,7 @@
         {
           "@type": "Organization",
           "@id": {{ shop.url | append: '/#organization' | json }},
-          "name": {{ shop.name | json }},
+          "name": {{ brand_name | json }},
           "url": {{ shop.url | json }},
           {%- if org_logo != blank %}
           "logo": {{ org_logo | json }},
@@ -103,7 +105,7 @@
         {
           "@type": "WebSite",
           "@id": {{ shop.url | append: '/#website' | json }},
-          "name": {{ shop.name | json }},
+          "name": {{ brand_name | json }},
           "url": {{ shop.url | json }},
           "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
           "potentialAction": {

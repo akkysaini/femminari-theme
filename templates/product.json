@@ -108,6 +108,39 @@
         "view_all_link": "shopify://collections/all"
       }
     },
+    "pdp_unboxing": {
+      "type": "video-cards",
+      "blocks": {
+        "v1": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-gift-box.mp4",
+            "poster": "shopify://shop_images/femminari-poster-gift-box.jpg",
+            "label": "Inside a Femminari gift box"
+          }
+        },
+        "v2": {
+          "type": "video",
+          "settings": {
+            "video": "shopify://files/videos/femminari-safe-packing-light.mp4",
+            "poster": "shopify://shop_images/femminari-poster-safe-packing.jpg",
+            "label": "How we pack for delivery"
+          }
+        }
+      },
+      "block_order": [
+        "v1",
+        "v2"
+      ],
+      "settings": {
+        "band_surface": "white",
+        "shape": "tall",
+        "eyebrow": "See it for yourself",
+        "heading": "What *arrives* at the door",
+        "text": "",
+        "autoplay": true
+      }
+    },
     "pdp_reviews": {
       "type": "reviews-marquee",
       "blocks": {
@@ -207,11 +240,11 @@
       ],
       "settings": {
         "band_surface": "ivory",
-        "eyebrow": "Verified reviews",
+        "eyebrow": "Customer reviews",
         "heading_before": "Reviews &",
         "heading_highlight": "ratings",
         "heading_after": "",
-        "subtitle": "Share your experience or read verified wearer notes and photos."
+        "subtitle": "Share your experience or read what other customers say."
       }
     },
     "pdp_faq": {
@@ -331,6 +364,7 @@
   "order": [
     "main",
     "pdp_related",
+    "pdp_unboxing",
     "pdp_reviews",
     "pdp_judgeme",
     "pdp_faq"
