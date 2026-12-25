@@ -122,7 +122,7 @@
         "v2": {
           "type": "video",
           "settings": {
-            "video": "shopify://files/videos/femminari-safe-packing.mp4",
+            "video": "shopify://files/videos/femminari-safe-packing-light.mp4",
             "poster": "shopify://shop_images/femminari-poster-safe-packing.jpg",
             "label": "How we pack for delivery"
           }
