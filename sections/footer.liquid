@@ -1,4 +1,6 @@
 {%- liquid
+  # The brand is always spelled Femminari, even if the store name in admin is not.
+  assign brand_name = shop.name | replace: 'FemmiNari', 'Femminari'
   assign logo_url = settings.fn_logo_url
   if settings.logo != blank
     assign logo_url = settings.logo | image_url: width: 320
@@ -67,14 +69,14 @@
     <div class="ft-top">
       <div class="ft-brand" id="fl">
         {%- if logo_url != blank -%}
-          <a class="ft-logo-link" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+          <a class="ft-logo-link" href="{{ routes.root_url }}" aria-label="{{ brand_name | escape }}">
             <img
               class="ft-brand-logo"
               src="{{ logo_url }}"
               {% if logo_srcset != blank %}
                 srcset="{{ logo_srcset }}" sizes="210px"
               {% endif %}
-              alt="{{ shop.name | escape }}"
+              alt="{{ brand_name | escape }}"
               width="210"
               height="45"
               loading="lazy"
@@ -242,7 +244,7 @@
 
     <div class="cp">
       <div class="cp-meta">
-        <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}. All rights reserved.</span>
+        <span>© {{ 'now' | date: '%Y' }} {{ brand_name | escape }}. All rights reserved.</span>
         <span class="cp-sep" aria-hidden="true">·</span>
         <span class="cp-love">Designed with 💖</span>
       </div>
