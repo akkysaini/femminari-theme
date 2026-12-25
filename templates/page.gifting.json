@@ -8,7 +8,7 @@
           "settings": {
             "image": "shopify://shop_images/femminari-gift-boxes-colours.jpg",
             "title": "Gift boxes",
-            "text": "FemmiNari boxes with our name in gold."
+            "text": "Femminari boxes with our name in gold."
           }
         },
         "box_2": {
@@ -66,7 +66,7 @@
         "form_heading": "Plan your gifting order",
         "message_label": "Tell us about your order",
         "success_message": "Thank you. We have your enquiry and will get back to you soon.",
-        "whatsapp_message": "Hi FemmiNari, I would like to know more about gifting and bulk orders."
+        "whatsapp_message": "Hi Femminari, I would like to know more about gifting and bulk orders."
       }
     },
     "videos": {
@@ -77,7 +77,7 @@
           "settings": {
             "video": "shopify://files/videos/femminari-gift-box.mp4",
             "poster": "shopify://shop_images/femminari-poster-gift-box.jpg",
-            "label": "Inside a FemmiNari gift box"
+            "label": "Inside a Femminari gift box"
           }
         },
         "v2": {

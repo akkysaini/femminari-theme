@@ -60,11 +60,10 @@
         },
         "promo_bridal": {
           "type": "mega_menu_promo",
-          "disabled": true,
           "settings": {
             "menu_item": "Shop by occasion",
             "caption": "Wedding-worthy creations",
-            "link": "shopify://collections/bridal-affair",
+            "link": "shopify://collections/bridal",
             "image": "shopify://shop_images/femminari-gold-stack-pink-dupatta.jpg"
           }
         },

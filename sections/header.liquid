@@ -37,6 +37,8 @@
   </div>
 {%- endcapture -%}
 
+{%- comment -%} The slot keeps the header's height while its menu row is pinned (desktop, on scroll up). {%- endcomment -%}
+<div class="hd-slot" id="hd-slot">
 <header class="hdw" id="hd">
   <div class="w h1r">
     <button
@@ -271,6 +273,7 @@
     </nav>
   {%- endif -%}
 </header>
+</div>
 
 <nav class="bb" aria-label="Mobile navigation">
   <a class="bi{% if template.name == 'index' %} on{% endif %}" href="{{ routes.root_url }}">
@@ -472,7 +475,7 @@
 
 {% schema %}
 {
-  "name": "FemmiNari Header",
+  "name": "Femminari Header",
   "settings": [
     {
       "type": "header",

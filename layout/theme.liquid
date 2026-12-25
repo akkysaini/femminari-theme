@@ -58,7 +58,7 @@
     {{ 'femminari.css' | asset_url | stylesheet_tag: preload: true }}
 
     <script>
-      window.FemmiNariRoutes = {
+      window.FemminariRoutes = {
         cartAdd: '{{ routes.cart_add_url | append: ".js" }}',
         cartChange: '{{ routes.cart_change_url | append: ".js" }}',
         cartUpdate: '{{ routes.cart_update_url | append: ".js" }}',
@@ -125,13 +125,13 @@
     <div id="ts" role="status" aria-live="polite"></div>
 
     {%- if settings.fn_whatsapp_number != blank -%}
-      {%- assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode -%}
+      {%- assign wa_msg = settings.fn_whatsapp_message | default: 'Hi Femminari, I would love to know more about your bangles!' | url_encode -%}
       <a
         class="wa-fab"
         href="https://wa.me/{{ settings.fn_whatsapp_number | remove: '+' | remove: ' ' }}?text={{ wa_msg }}"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Chat with FemmiNari on WhatsApp"
+        aria-label="Chat with Femminari on WhatsApp"
       >
         <span class="wa-fab-inner" aria-hidden="true">
           {% render 'icon', name: 'whatsapp', size: 30 %}

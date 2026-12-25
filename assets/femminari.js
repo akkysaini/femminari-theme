@@ -19,7 +19,7 @@
       suggestUrl: '/search/suggest.json',
       checkoutUrl: '/checkout'
     },
-    window.FemmiNariRoutes || {}
+    window.FemminariRoutes || {}
   );
   const JSON_HEADERS = { 'Content-Type': 'application/json', Accept: 'application/json' };
 
@@ -262,7 +262,7 @@
       <div class="qsz-hd">
         ${data.image ? `<img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.title)}">` : ''}
         <div>
-          <div class="eye" style="margin-bottom:4px">${escapeHtml(data.type || 'FemmiNari')}</div>
+          <div class="eye" style="margin-bottom:4px">${escapeHtml(data.type || 'Femminari')}</div>
           <h3 style="margin:0;font-size:24px">${escapeHtml(data.title)}</h3>
           <p style="margin:4px 0 0;color:var(--mu)">${data.priceFormatted}</p>
         </div>
@@ -786,7 +786,7 @@
             ${p.image ? `<img src="${escapeHtml(cdnWidth(p.image, 160))}" alt="" width="64" height="64" loading="lazy">` : ''}
             <div>
               <b style="font-weight:500">${escapeHtml(p.title)}</b>
-              <small>${escapeHtml(p.type || 'FemmiNari')}${priceStr ? ' · ' + priceStr : ''}</small>
+              <small>${escapeHtml(p.type || 'Femminari')}${priceStr ? ' · ' + priceStr : ''}</small>
             </div>
           </a>`;
         })
@@ -1558,9 +1558,58 @@
     }
   });
 
-  window.addEventListener('scroll', () => {
-    $('#hd')?.classList.toggle('scrolled', window.scrollY > 10);
-  }, { passive: true });
+  /* Desktop menu row: scrolls away with the page, then pins to the top as soon as the
+     visitor scrolls up. It unpins at the exact point where it meets its normal place. */
+  const desktopHeader = window.matchMedia('(min-width: 861px)');
+  let lastScrollY = window.scrollY;
+
+  function updateHeader() {
+    const y = Math.max(0, window.scrollY);
+    const hd = $('#hd');
+    const slot = $('#hd-slot');
+    const row = hd && $('.h1r', hd);
+    if (!hd || !slot || !row) return;
+    hd.classList.toggle('scrolled', y > 10);
+
+    const unpin = () => {
+      hd.classList.remove('pinned', 'up');
+      slot.style.height = '';
+    };
+    if (!desktopHeader.matches || !$('.nr', hd)) {
+      unpin();
+      lastScrollY = y;
+      return;
+    }
+
+    const hiddenRow = row.offsetHeight - 6;
+    const slotTop = slot.getBoundingClientRect().top + y;
+    const delta = y - lastScrollY;
+    if (y <= slotTop + hiddenRow) {
+      unpin();
+    } else if (delta < -4 && !hd.classList.contains('up')) {
+      if (!hd.classList.contains('pinned')) {
+        slot.style.height = slot.offsetHeight + 'px';
+        hd.style.setProperty('--hd-row', hiddenRow + 'px');
+        hd.classList.add('pinned');
+        void hd.offsetHeight; // start the slide from its hidden position
+      }
+      hd.classList.add('up');
+    } else if (delta > 4 && !$('.ni:hover', hd)) {
+      hd.classList.remove('up');
+    }
+    if (Math.abs(delta) > 4) lastScrollY = y;
+  }
+
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  desktopHeader.addEventListener('change', updateHeader);
+  // Keyboard focus moving back into the header brings it on screen.
+  document.addEventListener('focusin', e => {
+    const hd = $('#hd');
+    if (!hd?.classList.contains('pinned') || !hd.contains(e.target)) return;
+    if (!e.target.matches(':focus-visible')) return;
+    if (e.target.closest('.h1r')) window.scrollTo({ top: 0 });
+    else hd.classList.add('up');
+  });
 
   window.addEventListener('pageshow', e => {
     if (e.persisted) restoreBagIfNeeded();

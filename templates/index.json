@@ -18,7 +18,7 @@
             "desktop_image": "shopify://shop_images/femminari-banner-bloom-desktop.jpg",
             "mobile_image": "shopify://shop_images/femminari-banner-bloom-mobile.jpg",
             "link": "shopify://collections/all",
-            "alt": "FemmiNari gold bangle stacks",
+            "alt": "Femminari gold bangle stacks",
             "heading": "Heritage jewellery for the *modern* woman",
             "text": "Rooted in Indian craftsmanship, designed for today.",
             "button_label": "Shop all bangles"
@@ -30,7 +30,7 @@
             "desktop_image": "shopify://shop_images/femminari-banner-lotus-desktop.jpg",
             "mobile_image": "shopify://shop_images/femminari-banner-lotus-mobile.jpg",
             "link": "shopify://collections/wedding-wardrobe",
-            "alt": "FemmiNari green and gold bangle stack",
+            "alt": "Femminari green and gold bangle stack",
             "heading": "Dressed for *every* function",
             "text": "Festive stacks for wedding guests and celebrations.",
             "button_label": "The Wedding Wardrobe"
@@ -42,7 +42,7 @@
             "desktop_image": "shopify://shop_images/femminari-banner-orange-desktop.jpg",
             "mobile_image": "shopify://shop_images/femminari-banner-orange-mobile.jpg",
             "link": "shopify://collections/everyday",
-            "alt": "FemmiNari red bangle stack",
+            "alt": "Femminari red bangle stack",
             "heading": "No such thing as *too many* bangles",
             "text": "Easy stacks to wear on repeat.",
             "button_label": "Shop everyday"
@@ -100,8 +100,8 @@
       ],
       "settings": {
         "band_surface": "white",
-        "eyebrow": "The FemmiNari story",
-        "lead_before": "FemmiNari is more than a name. It is a declaration of",
+        "eyebrow": "The Femminari story",
+        "lead_before": "Femminari is more than a name. It is a declaration of",
         "lead_highlight": "feminine grace",
         "lead_after": "and the living legacy of Indian artisanal mastery.",
         "button_label": "Read our story",
@@ -184,7 +184,7 @@
       "settings": {
         "band_surface": "warm",
         "image_position": "left",
-        "image_alt": "Rows of FemmiNari bangles in many colours",
+        "image_alt": "Rows of Femminari bangles in many colours",
         "image_height": 560,
         "eyebrow": "Made by hand",
         "heading_before": "Every bangle carries a story of",
@@ -219,7 +219,7 @@
         "band_surface": "ivory",
         "eyebrow": "Limited edition",
         "heading": "One pair. One design. Entirely yours.",
-        "body": "Our limited-edition creations are made just once, never to be recreated, so that particular FemmiNari stack is yours alone.",
+        "body": "Our limited-edition creations are made just once, never to be recreated, so that particular Femminari stack is yours alone.",
         "button_label": "Shop limited edition",
         "button_link": "/collections/limited-edition",
         "image_alt": "A matching pair of gold bangle stacks with maroon dahlias",
@@ -248,7 +248,7 @@
           "settings": {
             "image": "shopify://shop_images/femminari-signature-box.jpg",
             "title": "Boxed with care",
-            "description": "A sturdy FemmiNari box with our name in gold."
+            "description": "A sturdy Femminari box with our name in gold."
           }
         },
         "u2": {
@@ -281,7 +281,7 @@
         "heading_after": "ritual",
         "button_label": "Explore gifting",
         "button_link": "shopify://pages/gifting",
-        "intro": "Every FemmiNari order arrives ready to gift, with a handwritten note on us. All that’s left is the look on their face."
+        "intro": "Every Femminari order arrives ready to gift, with a handwritten note on us. All that’s left is the look on their face."
       }
     },
     "founder_story": {
@@ -289,13 +289,13 @@
       "settings": {
         "band_surface": "white",
         "image_position": "left",
-        "image_alt": "Nandini, founder of FemmiNari",
+        "image_alt": "Nandini, founder of Femminari",
         "image_height": 640,
         "eyebrow": "From the founder",
         "heading_before": "The girl",
         "heading_highlight": "behind",
         "heading_after": "the bangles.",
-        "body_1": "Hi, I’m Nandini, founder of FemmiNari, a girl with a soft spot for pretty bangles, big dreams and the belief that getting dressed should always be a little fun.",
+        "body_1": "Hi, I’m Nandini, founder of Femminari, a girl with a soft spot for pretty bangles, big dreams and the belief that getting dressed should always be a little fun.",
         "body_2": "",
         "button_label": "Read Nandini’s story",
         "button_link": "/pages/about",
@@ -510,7 +510,7 @@
             "category": "Sizing & Fit",
             "icon": "ruler",
             "question": "How do I find my right bangle size?",
-            "answer": "FemmiNari sets are crafted in Indian bangle sizes 2.2 (57 mm), 2.4 (64 mm), 2.6 (70 mm), 2.8 (76 mm) and 2.10 (83 mm). Measure the widest part of your hand with your thumb tucked in and match it to the closest inner diameter before ordering.",
+            "answer": "Femminari sets are crafted in Indian bangle sizes 2.2 (57 mm), 2.4 (64 mm), 2.6 (70 mm), 2.8 (76 mm) and 2.10 (83 mm). Measure the widest part of your hand with your thumb tucked in and match it to the closest inner diameter before ordering.",
             "action_type": "size_guide",
             "action_label": "Open Bangle Size Guide"
           }
@@ -587,7 +587,7 @@
             "category": "Returns & Replacements",
             "icon": "refresh",
             "question": "What is your return, exchange, and refund policy?",
-            "answer": "Because FemmiNari bangles are handcrafted accessories, we don’t offer returns, exchanges or refunds for a change of mind or if the selected size doesn’t fit. If your set arrives damaged, defective, incomplete or incorrect, contact us with your order number, checkout phone number and a short unboxing video — we will arrange a replacement at no extra cost (or help you choose another set if the same one is unavailable).",
+            "answer": "Because Femminari bangles are handcrafted accessories, we don’t offer returns, exchanges or refunds for a change of mind or if the selected size doesn’t fit. If your set arrives damaged, defective, incomplete or incorrect, contact us with your order number, checkout phone number and a short unboxing video — we will arrange a replacement at no extra cost (or help you choose another set if the same one is unavailable).",
             "action_type": "refund_policy",
             "action_label": "Read Returns, Exchanges & Refunds policy"
           }
@@ -610,7 +610,7 @@
             "category": "Craft & Gifting",
             "icon": "gift",
             "question": "What packaging comes with my bangles, and can I add a gift note?",
-            "answer": "Depending on the set, your order arrives in either a signature FemmiNari pouch or a FemmiNari gift box (listed in the Packaging & Gifting tab on every product page). You can add a complimentary handwritten gift note on any order at no extra cost.",
+            "answer": "Depending on the set, your order arrives in either a signature Femminari pouch or a Femminari gift box (listed in the Packaging & Gifting tab on every product page). You can add a complimentary handwritten gift note on any order at no extra cost.",
             "action_type": "custom_link",
             "action_label": "Browse Gifting favourites",
             "custom_url": "/collections/gifting"
@@ -860,7 +860,7 @@
       "settings": {
         "band_surface": "ivory",
         "shape": "wide",
-        "eyebrow": "The FemmiNari film",
+        "eyebrow": "The Femminari film",
         "heading": "Bangles, *every* way",
         "text": "",
         "autoplay": true

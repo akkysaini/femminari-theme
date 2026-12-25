@@ -1,7 +1,7 @@
 {%- liquid
   assign support_email = settings.fn_atelier_email | default: 'care@femminari.com'
   assign support_phone_raw = settings.fn_whatsapp_number | default: '919999384431' | remove: '+' | remove: ' '
-  assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode
+  assign wa_msg = settings.fn_whatsapp_message | default: 'Hi Femminari, I would love to know more about your bangles!' | url_encode
 -%}
 
 <section class="w sec" style="padding-top:56px;max-width:860px">
@@ -132,7 +132,7 @@
 
 {% schema %}
 {
-  "name": "FemmiNari Contact & Help",
+  "name": "Femminari Contact & Help",
   "settings": [
     {
       "type": "text",

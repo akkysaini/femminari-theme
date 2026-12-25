@@ -207,6 +207,28 @@ a.bar-it:hover {
   box-shadow: 0 8px 24px rgba(31, 20, 16, .08);
 }
 
+/* Desktop: scrolling up pins the menu row to the top. The logo row stays above the screen. */
+@media (min-width: 861px) {
+  .hdw.pinned {
+    position: fixed;
+    top: calc(var(--hd-row, 70px) * -1);
+    left: 0;
+    right: 0;
+    transform: translateY(-100%);
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+
+  .hdw.pinned.up {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hdw.pinned {
+    transition: none;
+  }
+}
+
 .h1r {
   display: grid;
   grid-template-columns: 190px 1fr auto;

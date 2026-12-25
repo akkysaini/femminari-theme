@@ -26,7 +26,7 @@
     assign phone_tail = wa_number | slice: 7, 5
     assign phone_label = phone_label | append: phone_tail
   endif
-  assign wa_msg = settings.fn_whatsapp_message | default: 'Hi FemmiNari, I would love to know more about your bangles!' | url_encode
+  assign wa_msg = settings.fn_whatsapp_message | default: 'Hi Femminari, I would love to know more about your bangles!' | url_encode
 
   assign shop_menu = linklists[section.settings.shop_menu]
   assign atelier_menu = linklists[section.settings.atelier_menu]
@@ -35,7 +35,7 @@
     assign policies_menu = linklists['footer']
   endif
 
-  # Journal link: the picked blog, else the default FemmiNari journal.
+  # Journal link: the picked blog, else the default Femminari journal.
   assign journal = section.settings.journal_blog
   if journal == blank
     assign journal = blogs['bangle-diaries']
@@ -282,7 +282,7 @@
 
 {% schema %}
 {
-  "name": "FemmiNari Footer",
+  "name": "Femminari Footer",
   "settings": [
     {
       "type": "text",
@@ -381,7 +381,7 @@
       "id": "contact_heading",
       "label": "Contact column heading",
       "default": "Say hello",
-      "info": "Phone, email and hours come from Theme settings → FemmiNari Brand."
+      "info": "Phone, email and hours come from Theme settings → Femminari Brand."
     },
     {
       "type": "header",
