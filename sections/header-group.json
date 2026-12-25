@@ -55,7 +55,7 @@
             "menu_item": "Collections",
             "caption": "Handcrafted heritage",
             "link": "shopify://collections/kadas",
-            "image": "shopify://shop_images/femminari-bangle-rows.jpg"
+            "image": "shopify://shop_images/femminari-pearl-classic-kadas-1.jpg"
           }
         },
         "promo_bridal": {
@@ -83,7 +83,7 @@
           "settings": {
             "collection": "signature-collection",
             "label": "Signature",
-            "image": "shopify://shop_images/femminari-tile-signature.jpg"
+            "image": "shopify://shop_images/femminari-champagne-shimmer-2.jpg"
           }
         },
         "drawer_tile_2": {
@@ -91,7 +91,7 @@
           "settings": {
             "collection": "limited-edition",
             "label": "1-of-1",
-            "image": "shopify://shop_images/femminari-tile-limited.jpg"
+            "image": "shopify://shop_images/femminari-ivory-dome-2.jpg"
           }
         },
         "drawer_tile_3": {
@@ -99,7 +99,7 @@
           "settings": {
             "collection": "bridal-affair",
             "label": "Bridal",
-            "image": "shopify://shop_images/femminari-tile-bridal-affair.jpg"
+            "image": "shopify://shop_images/femminari-champagne-hearts-2.jpg"
           }
         },
         "drawer_tile_4": {
@@ -107,7 +107,7 @@
           "settings": {
             "collection": "wedding-wardrobe",
             "label": "Wedding",
-            "image": "shopify://shop_images/femminari-tile-wedding.jpg"
+            "image": "shopify://shop_images/femminari-pearl-weave-2.jpg"
           }
         },
         "drawer_tile_5": {
@@ -115,7 +115,7 @@
           "settings": {
             "collection": "kadas",
             "label": "Kadas",
-            "image": "shopify://shop_images/femminari-tile-kadas.jpg"
+            "image": "shopify://shop_images/femminari-crystal-chimes-kadas-1.jpg"
           }
         }
       },
