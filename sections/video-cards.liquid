@@ -80,9 +80,13 @@
                 {%- if block.settings.video != blank and s.autoplay -%}
                   {%- liquid
                     assign file = nil
+                    assign widest = 1920
+                    if s.shape == 'tall'
+                      assign widest = 720
+                    endif
                     for source in block.settings.video.sources
                       if source.format == 'mp4'
-                        if file == nil or source.width > file.width and source.width <= 1920
+                        if file == nil or source.width > file.width and source.width <= widest
                           assign file = source
                         endif
                       endif
@@ -92,7 +96,7 @@
                     data-fn-loop
                     src="{{ file.url }}"
                     {% if poster != blank %}
-                      poster="{{ poster | image_url: width: 960 }}"
+                      poster="{% if s.shape == 'tall' %}{{ poster | image_url: width: 540 }}{% else %}{{ poster | image_url: width: 960 }}{% endif %}"
                     {% endif %}
                     aria-label="{{ block.settings.video.alt | default: s.heading | remove: '*' | escape }}"
                     muted
